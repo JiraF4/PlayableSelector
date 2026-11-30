@@ -46,7 +46,7 @@ $grp SCR_AIGroup : "{25CA78D4E661F9B8}Prefabs/Groups/INDFOR/Group_FIA_AmmoTeam_P
   coords 1405.449 36.04 2377.214
  }
  {
-  coords 1377.662 36.04 2388.349
+  coords 1257.653 38.545 2366.241
  }
 }
 SCR_EditorRestrictionZoneEntity : "{6144B0BE2EAC6897}PrefabsEditable/RestrictionZone/E_EditorRestrictionZoneMedium.et" {
@@ -54,6 +54,30 @@ SCR_EditorRestrictionZoneEntity : "{6144B0BE2EAC6897}PrefabsEditable/Restriction
 }
 Turret : "{66B35D82EB9B4E28}Prefabs/Weapons/Tripods/6T7/Deployable_Tripod_6T7_NSV_SPP.et" {
  coords 1398.232 35.925 2371.196
+}
+PolylineShapeEntity : "{7019844BAD5C4DD8}Prefabs/PolyZone/PolyZone_Border.et" {
+ components {
+  PS_PolyZone "{60E90266F25533F6}" {
+   m_cPolygonColor 1 0 0 1
+   m_cPolygonBorderColor 1 0 0 1
+   m_bReversed 0
+  }
+ }
+ coords 1250.307 39 2375.987
+ Points {
+  ShapePoint "{60E90266E922A02A}" {
+   Position -3.541 0 -6.565
+  }
+  ShapePoint "{6AFD6254044A8238}" {
+   Position -22.588 0 13.516
+  }
+  ShapePoint "{6AFD625404821435}" {
+   Position 2.161 0 25.048
+  }
+  ShapePoint "{6AFD62540750634B}" {
+   Position 13.837 0 4.479
+  }
+ }
 }
 SCR_AIGroup : "{704B4E4EC7C56B55}Prefabs/Groups/BLUFOR/Group_US_AmmoTeam_P.et" {
  coords 1615.499 41.336 2271.03
@@ -104,6 +128,10 @@ $grp Vehicle : "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et" {
  }
  BTR3 {
   coords 1405.874 36.013 2373.17
+ }
+ BTR4 {
+  coords 1260.338 39 2369.641
+  angles 0 -52 0
  }
 }
 $grp SCR_AIGroup : "{D1B420D921CC6CD4}Prefabs/Groups/OPFOR/Group_USSR_PlatoonHQ_P.et" {

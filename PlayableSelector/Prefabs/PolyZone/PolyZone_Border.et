@@ -26,7 +26,7 @@ PolylineShapeEntity : "{BD11B8FAA469D169}Prefabs/PolyZone/PolyZone.et" {
    m_polyZoneEffect PS_PolyZoneEffectRestricted "{60FD050E0DC2A2AB}" {
     m_fKillTime 30
    }
-   m_bReversed 1
+   m_bAliveOnly 1
    m_bDebug 0
   }
  }
