@@ -58,8 +58,15 @@ FrameWidgetClass {
     SizeY 39
     OffsetBottom -39
    }
+   "no focus" 1
+   style blank
    components {
     SCR_ButtonBaseComponent "{5EC27C6316E21DD3}" {
+     m_BackgroundDefault 0.007 0.012 0.014 1
+     m_BackgroundHovered 0.098 0.098 0.098 1
+     m_BackgroundSelected 0.007 0.012 0.014 1
+     m_BackgroundSelectedHovered 0.098 0.098 0.098 1
+     m_BackgroundClicked 0.007 0.012 0.014 1
     }
    }
    {
@@ -69,7 +76,7 @@ FrameWidgetClass {
      }
      {
       ImageWidgetClass "{5EBEE964499F395A}" {
-       Name "MissionDescriptionHeaderBackground"
+       Name "Background"
        Slot FrameWidgetSlot "{5EAF5684AADFB3B7}" {
         PositionX 0
         OffsetLeft 0
@@ -92,8 +99,8 @@ FrameWidgetClass {
         OffsetTop 0
         SizeX 480
         OffsetRight -480
-        SizeY 44
-        OffsetBottom -44
+        SizeY 39
+        OffsetBottom -39
        }
        Color 0.761 0.392 0.078 1
        style outline_2px
