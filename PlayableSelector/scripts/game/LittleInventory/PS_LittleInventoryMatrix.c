@@ -74,11 +74,11 @@ class PS_LittleInventoryMatrix
 	
 	void Reset()
 	{
-		for (int x = 0; x < m_iMaxRows; x++)
+		for (int row = 0; row < m_iMaxRows; row++)
 		{
-			for (int y = 0; y < m_iMaxColumns; y++)
+			for (int column = 0; column < m_iMaxColumns; column++)
 			{
-				m_bMatrix[y][x] = false;
+				m_bMatrix[row][column] = false;
 			}
 		}
 	}

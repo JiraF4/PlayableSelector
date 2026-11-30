@@ -61,6 +61,8 @@ modded class SCR_AIGroup : ChimeraAIGroup
 	int GetCallsignNum()
 	{
 		SCR_CallsignGroupComponent callsignComponent = SCR_CallsignGroupComponent.Cast(FindComponent(SCR_CallsignGroupComponent));
+		if (!callsignComponent)
+			return 0;
 		int company, platoon, squad;
 		callsignComponent.GetCallsignIndexes(company, platoon, squad);
 		return 1000000 * company + 1000 * platoon + 1 * squad;

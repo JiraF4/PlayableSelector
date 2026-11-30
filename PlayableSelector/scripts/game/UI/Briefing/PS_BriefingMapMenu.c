@@ -56,7 +56,8 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 		m_hGameModeHeader = PS_GameModeHeader.Cast(m_wGameModeHeader.FindHandler(PS_GameModeHeader));
 		
 		m_wMissionDescription = GetRootWidget().FindAnyWidget("MissionDescriptionFrame");
-		m_hMissionDescription = PS_MissionDescriptionUI.Cast(m_wGameModeHeader.FindHandler(PS_MissionDescriptionUI));
+		if (m_wMissionDescription)
+			m_hMissionDescription = PS_MissionDescriptionUI.Cast(m_wMissionDescription.FindHandler(PS_MissionDescriptionUI));
 		
 		m_wSteps = GetRootWidget().FindAnyWidget("StepsFrame");
 		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());

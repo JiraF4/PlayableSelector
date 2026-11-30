@@ -216,7 +216,7 @@ class PS_LobbyLoadoutPreview : SCR_WLibComponentBase
 				string name = magazineUIInfo.GetAmmoType();
 				if (name != "") {
 					if (magazinessCount.Contains(name)){
-						magazinessCount[name] = weaponsCount[name] + 1;
+						magazinessCount[name] = magazinessCount[name] + 1;
 					}else{
 						magazinessCount[name] = 1;
 					}
