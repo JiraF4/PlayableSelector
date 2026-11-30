@@ -7,6 +7,14 @@ class PS_SpectatorMenu: MenuBase
 {
 	static const ResourceName SPECTATOR_PING_ENTITY = "{142A242B49F28F6A}Prefabs/Spectator/SpectatorPingEntity.et";
 	static const ResourceName SPECTATOR_PING_SOUND = "{C64C37176ED1AD1D}Sounds/Spectator/HonkSounds.acp";
+	protected static const ResourceName DAMAGE_STATE_ICON_LAYOUT = "{19A8157C2CA02EFB}UI/layouts/Damage/DamageStateIcon.layout";
+	protected static const ResourceName DAMAGE_STATE_CONFIG_PATH = "{01E150D909447632}Configs/Damage/DamageStateConfig.conf";
+	protected static const float STATUS_CONDITION_ICON_SIZE = 24.0;
+	protected static const float STATUS_TOOLTIP_OFFSET_X = 18.0;
+	protected static const float STATUS_TOOLTIP_OFFSET_Y = 8.0;
+
+	[Attribute(DAMAGE_STATE_CONFIG_PATH, desc: "Config to get visual data from", params: "conf class=SCR_DamageStateConfig")]
+	protected ref SCR_DamageStateConfig m_DamageStateConfig;
 	
 	protected SCR_ChatPanel m_ChatPanel;
 	
@@ -60,6 +68,26 @@ class PS_SpectatorMenu: MenuBase
 	
 	protected PS_SpectatorLabelIcon m_SelectedLabel;
 	protected vector m_vSelectedPosition;
+
+	// Single shared hover status card (client-only, populated for the hovered character icon).
+	protected Widget m_wStatusTooltip;
+	protected TextWidget m_wStatusPlayerName;
+	protected Widget m_wStatusHealthRow;
+	protected TextWidget m_wStatusHealthValue;
+	protected Widget m_wStatusHealthFill;
+	protected Widget m_wStatusHealthEmpty;
+	protected Widget m_wStatusBloodRow;
+	protected TextWidget m_wStatusBloodValue;
+	protected Widget m_wStatusBloodFill;
+	protected Widget m_wStatusBloodEmpty;
+	protected Widget m_wStatusConditionsRow;
+	protected Widget m_wStatusConditionsIcons;
+	protected TextWidget m_wStatusConditionsText;
+	protected PS_SpectatorLabelIconCharacter m_StatusTooltipOwner;
+	protected ref array<ref SCR_DamageStateInfo> m_aDamageStateUiInfo = {};
+	protected ref array<EDamageType> m_aLastActiveDamageTypes = {};
+	protected int m_iLastConditionMode = -1;
+	protected bool m_bLastTooltipUnconscious = false;
 	
 	static void ResetTarget()
 	{
@@ -230,6 +258,29 @@ class PS_SpectatorMenu: MenuBase
 		m_wSidesRatio = GetRootWidget().FindAnyWidget("SidesRatio");
 		m_wGameTimerText = TextWidget.Cast(GetRootWidget().FindAnyWidget("GameTimerText"));
 		m_wVoNOverlay = GetRootWidget().FindAnyWidget("SpectatorVoNOverlay");
+
+		m_wStatusTooltip = GetRootWidget().FindAnyWidget("PS_StatusTooltip");
+		if (m_wStatusTooltip)
+		{
+			m_wStatusPlayerName = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusPlayerName"));
+			m_wStatusHealthRow = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthRow");
+			m_wStatusHealthValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusHealthValue"));
+			m_wStatusHealthFill = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthFill");
+			m_wStatusHealthEmpty = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthEmpty");
+			m_wStatusBloodRow = m_wStatusTooltip.FindAnyWidget("PS_StatusBloodRow");
+			m_wStatusBloodValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusBloodValue"));
+			m_wStatusBloodFill = m_wStatusTooltip.FindAnyWidget("PS_StatusBloodFill");
+			m_wStatusBloodEmpty = m_wStatusTooltip.FindAnyWidget("PS_StatusBloodEmpty");
+			m_wStatusConditionsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsRow");
+			m_wStatusConditionsIcons = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsIcons");
+			m_wStatusConditionsText = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsText"));
+			FrameSlot.SetSizeToContent(m_wStatusTooltip, true);
+			m_wStatusTooltip.SetVisible(false);
+		}
+		if (!m_DamageStateConfig)
+			m_DamageStateConfig = SCR_DamageStateConfig.Cast(SCR_BaseContainerTools.CreateInstanceFromPrefab(DAMAGE_STATE_CONFIG_PATH));
+		if (m_DamageStateConfig)
+			m_DamageStateConfig.GetDamageStateInfoArray(m_aDamageStateUiInfo);
 		
 		m_bNavigationSwitchSpectatorUI = SCR_InputButtonComponent.Cast(GetRootWidget().FindAnyWidget("NavigationSwitchSpectatorUI").FindHandler(SCR_InputButtonComponent));
 		m_bNavigationSwitchSpectatorUI.m_OnClicked.Insert(Action_SwitchSpectatorUI);
@@ -459,6 +510,7 @@ class PS_SpectatorMenu: MenuBase
 		
 		// Clear static self-reference so that ResetTarget() and other external
 		// callers do not dereference a destroyed menu instance after close.
+		ClearStatusTooltip_C(null);
 		s_SpectatorMenu = null;
 
 		m_mLastSpectateRequestTime.Clear();
@@ -538,6 +590,7 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.ActivateContext("MapContext");
 		
 		UpdateIcons();
+		UpdateStatusTooltip_C();
 		
 		WorkspaceWidget slideWs = GetGame().GetWorkspace();
 		int slideMouseX, slideMouseY;
@@ -723,6 +776,8 @@ class PS_SpectatorMenu: MenuBase
 		m_wIconsFrame.SetVisible(visible);
 		m_wSidesRatioFrame.SetVisible(visible);
 		if (m_wVoNOverlay) m_wVoNOverlay.SetVisible(visible);
+		if (!visible)
+			ClearStatusTooltip_C(null);
 		SyncCameraWidgetVisibility(visible);
 	}
 
@@ -838,6 +893,7 @@ class PS_SpectatorMenu: MenuBase
 	
 	void OpenMap()
 	{
+		ClearStatusTooltip_C(null);
 		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
 		if (camera)
 			camera.SetInputEnabled(false);
@@ -872,5 +928,344 @@ class PS_SpectatorMenu: MenuBase
 		m_wMapFrame.SetVisible(false);
 		
 		m_MapEntity.CloseMap();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void ShowStatusTooltip_C(PS_SpectatorLabelIconCharacter owner)
+	{
+		if (!owner || !m_wStatusTooltip)
+			return;
+
+		if (!IsUIVisible() || (m_MapEntity && m_MapEntity.IsOpen()))
+		{
+			ClearStatusTooltip_C(null);
+			return;
+		}
+
+		if (!owner.IsStatusTooltipEligible_C())
+		{
+			ClearStatusTooltip_C(owner);
+			return;
+		}
+
+		if (m_StatusTooltipOwner != owner)
+		{
+			m_aLastActiveDamageTypes.Clear();
+			m_iLastConditionMode = -1;
+			m_bLastTooltipUnconscious = false;
+			ClearStatusConditionIcons_C();
+			m_StatusTooltipOwner = owner;
+		}
+
+		UpdateStatusTooltip_C();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Clears the status card only when owner is null or matches the active hover owner.
+	void ClearStatusTooltip_C(PS_SpectatorLabelIconCharacter owner)
+	{
+		if (owner && m_StatusTooltipOwner != owner)
+			return;
+
+		m_StatusTooltipOwner = null;
+		m_aLastActiveDamageTypes.Clear();
+		m_iLastConditionMode = -1;
+		m_bLastTooltipUnconscious = false;
+		ClearStatusConditionIcons_C();
+
+		if (m_wStatusTooltip)
+			m_wStatusTooltip.SetVisible(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ClearStatusConditionIcons_C()
+	{
+		if (!m_wStatusConditionsIcons)
+			return;
+
+		SCR_WidgetHelper.RemoveAllChildren(m_wStatusConditionsIcons);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddStatusConditionIcon_C(SCR_DamageStateUIInfo uiInfo)
+	{
+		if (!m_wStatusConditionsIcons || !uiInfo)
+			return;
+
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		if (!ws)
+			return;
+
+		Widget iconWidget = ws.CreateWidgets(DAMAGE_STATE_ICON_LAYOUT, m_wStatusConditionsIcons);
+		if (!iconWidget)
+			return;
+
+		iconWidget.SetFlags(WidgetFlags.IGNORE_CURSOR);
+		SCR_DamageStateUIComponent stateUI = SCR_DamageStateUIComponent.Cast(iconWidget.FindHandler(SCR_DamageStateUIComponent));
+		if (!stateUI)
+		{
+			iconWidget.RemoveFromHierarchy();
+			return;
+		}
+
+		stateUI.SetSize(STATUS_CONDITION_ICON_SIZE);
+		stateUI.SetVisuals(uiInfo);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateStatusTooltip_C()
+	{
+		if (!m_StatusTooltipOwner || !m_wStatusTooltip)
+			return;
+
+		if (!IsUIVisible() || (m_MapEntity && m_MapEntity.IsOpen()) || !m_StatusTooltipOwner.IsStatusTooltipEligible_C())
+		{
+			ClearStatusTooltip_C(null);
+			return;
+		}
+
+		SCR_ChimeraCharacter character = m_StatusTooltipOwner.GetCharacter_C();
+		if (!character)
+		{
+			ClearStatusTooltip_C(null);
+			return;
+		}
+
+		vector iconScreenPos;
+		if (!m_StatusTooltipOwner.GetScreenPosition_C(iconScreenPos))
+		{
+			ClearStatusTooltip_C(null);
+			return;
+		}
+
+		if (m_wStatusPlayerName)
+			m_wStatusPlayerName.SetText(m_StatusTooltipOwner.GetStatusPlayerName_C());
+
+		DamageManagerComponent damageManager = DamageManagerComponent.Cast(character.FindComponent(DamageManagerComponent));
+		SCR_CharacterDamageManagerComponent charDamageManager = SCR_CharacterDamageManagerComponent.Cast(damageManager);
+		SCR_CharacterControllerComponent controller = m_StatusTooltipOwner.GetControllerComponent_C();
+		bool isDead = damageManager && damageManager.GetState() == EDamageState.DESTROYED;
+
+		bool showHealth = damageManager && damageManager.IsDamageHandlingEnabled() && !isDead;
+		if (m_wStatusHealthRow)
+			m_wStatusHealthRow.SetVisible(showHealth);
+		if (showHealth)
+		{
+			float health = Math.Clamp(damageManager.GetHealthScaled(), 0.0, 1.0);
+			SetStatusBarValue_C(m_wStatusHealthFill, m_wStatusHealthEmpty, health);
+			if (m_wStatusHealthValue)
+				m_wStatusHealthValue.SetText(string.Format("%1%%", Math.Round(health * 100)));
+		}
+
+		HitZone bloodHitZone;
+		if (charDamageManager)
+			bloodHitZone = charDamageManager.GetBloodHitZone();
+		bool showBlood = bloodHitZone && !isDead;
+		if (m_wStatusBloodRow)
+			m_wStatusBloodRow.SetVisible(showBlood);
+		if (showBlood)
+		{
+			float bloodLevel = Math.InverseLerp(bloodHitZone.GetDamageStateThreshold(ECharacterBloodState.DESTROYED), 1.0, bloodHitZone.GetHealthScaled());
+			bloodLevel = Math.Clamp(bloodLevel, 0.0, 1.0);
+			SetStatusBarValue_C(m_wStatusBloodFill, m_wStatusBloodEmpty, bloodLevel);
+			if (m_wStatusBloodFill)
+			{
+				bool isBleeding = charDamageManager && charDamageManager.IsBleeding();
+				if (isBleeding)
+					m_wStatusBloodFill.SetColor(Color.FromRGBA(217, 56, 46, 255));
+				else
+					m_wStatusBloodFill.SetColor(Color.FromRGBA(226, 167, 65, 255));
+			}
+			if (m_wStatusBloodValue)
+				m_wStatusBloodValue.SetText(string.Format("%1%%", Math.Round(bloodLevel * 100)));
+		}
+
+		UpdateStatusConditions_C(damageManager, charDamageManager, controller, isDead);
+
+		m_wStatusTooltip.SetVisible(true);
+		PositionStatusTooltip_C(iconScreenPos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetStatusBarValue_C(Widget fillWidget, Widget emptyWidget, float value)
+	{
+		float clamped = Math.Clamp(value, 0.0, 1.0);
+		if (fillWidget)
+		{
+			bool showFill = clamped > 0.001;
+			fillWidget.SetVisible(showFill);
+			if (showFill)
+				LayoutSlot.SetFillWeight(fillWidget, clamped);
+		}
+		if (emptyWidget)
+		{
+			bool showEmpty = clamped < 0.999;
+			emptyWidget.SetVisible(showEmpty);
+			if (showEmpty)
+				LayoutSlot.SetFillWeight(emptyWidget, 1.0 - clamped);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateStatusConditions_C(DamageManagerComponent damageManager, SCR_CharacterDamageManagerComponent charDamageManager, SCR_CharacterControllerComponent controller, bool isDead)
+	{
+		if (!m_wStatusConditionsRow)
+			return;
+
+		if (isDead)
+		{
+			string deadLabel = "#PS_SpectatorStatus_Dead";
+			SCR_DamageStateUIInfo deathUiInfo;
+			if (m_DamageStateConfig)
+			{
+				deathUiInfo = m_DamageStateConfig.GetDeathStateUiInfo();
+				if (deathUiInfo && !deathUiInfo.GetName().IsEmpty())
+					deadLabel = deathUiInfo.GetName();
+			}
+
+			if (m_iLastConditionMode != 2)
+			{
+				m_iLastConditionMode = 2;
+				m_bLastTooltipUnconscious = false;
+				m_aLastActiveDamageTypes.Clear();
+				ClearStatusConditionIcons_C();
+				AddStatusConditionIcon_C(deathUiInfo);
+			}
+
+			if (m_wStatusConditionsText)
+				m_wStatusConditionsText.SetText(WidgetManager.Translate(deadLabel));
+			m_wStatusConditionsRow.SetVisible(true);
+			return;
+		}
+
+		bool isUnconscious = controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED;
+		array<EDamageType> activeTypes = {};
+		array<string> conditionLabels = {};
+
+		if (isUnconscious)
+		{
+			string unconLabel = "#PS_SpectatorStatus_Unconscious";
+			if (m_DamageStateConfig && m_DamageStateConfig.GetUnconciousStateUiInfo() && !m_DamageStateConfig.GetUnconciousStateUiInfo().GetName().IsEmpty())
+				unconLabel = m_DamageStateConfig.GetUnconciousStateUiInfo().GetName();
+			conditionLabels.Insert(WidgetManager.Translate(unconLabel));
+		}
+
+		if (damageManager)
+		{
+			if (!m_aDamageStateUiInfo.IsEmpty())
+			{
+				foreach (SCR_DamageStateInfo damageStateInfo : m_aDamageStateUiInfo)
+				{
+					bool isDps = false;
+					if (damageStateInfo.m_eDamageType != EDamageType.BLEEDING)
+						isDps = damageManager.IsDamagedOverTime(damageStateInfo.m_eDamageType);
+					else
+						isDps = charDamageManager && charDamageManager.IsBleeding();
+
+					if (!isDps)
+						continue;
+
+					activeTypes.Insert(damageStateInfo.m_eDamageType);
+					if (damageStateInfo.m_UiInfo && !damageStateInfo.m_UiInfo.GetName().IsEmpty())
+						conditionLabels.Insert(WidgetManager.Translate(damageStateInfo.m_UiInfo.GetName()));
+					else if (damageStateInfo.m_eDamageType == EDamageType.BLEEDING)
+						conditionLabels.Insert(WidgetManager.Translate("#PS_SpectatorStatus_Bleeding"));
+					else
+						conditionLabels.Insert(typename.EnumToString(EDamageType, damageStateInfo.m_eDamageType));
+				}
+			}
+			else if (charDamageManager && charDamageManager.IsBleeding())
+			{
+				activeTypes.Insert(EDamageType.BLEEDING);
+				conditionLabels.Insert(WidgetManager.Translate("#PS_SpectatorStatus_Bleeding"));
+			}
+		}
+
+		if (!isUnconscious && activeTypes.IsEmpty())
+		{
+			if (m_iLastConditionMode != 0)
+			{
+				m_iLastConditionMode = 0;
+				m_bLastTooltipUnconscious = false;
+				m_aLastActiveDamageTypes.Clear();
+				ClearStatusConditionIcons_C();
+			}
+			m_wStatusConditionsRow.SetVisible(false);
+			return;
+		}
+
+		bool changed = (m_iLastConditionMode != 1) || (m_bLastTooltipUnconscious != isUnconscious) || (activeTypes.Count() != m_aLastActiveDamageTypes.Count());
+		if (!changed)
+		{
+			for (int i = 0; i < activeTypes.Count(); i++)
+			{
+				if (activeTypes[i] != m_aLastActiveDamageTypes[i])
+				{
+					changed = true;
+					break;
+				}
+			}
+		}
+
+		if (changed)
+		{
+			ClearStatusConditionIcons_C();
+			if (m_DamageStateConfig)
+			{
+				if (isUnconscious)
+					AddStatusConditionIcon_C(m_DamageStateConfig.GetUnconciousStateUiInfo());
+				foreach (EDamageType dmgType : activeTypes)
+					AddStatusConditionIcon_C(m_DamageStateConfig.GetUiInfo(dmgType));
+			}
+			m_iLastConditionMode = 1;
+			m_bLastTooltipUnconscious = isUnconscious;
+			m_aLastActiveDamageTypes.Copy(activeTypes);
+		}
+
+		if (m_wStatusConditionsText)
+		{
+			string joined;
+			for (int i = 0; i < conditionLabels.Count(); i++)
+			{
+				if (i > 0)
+					joined += ", ";
+				joined += conditionLabels[i];
+			}
+			m_wStatusConditionsText.SetText(joined);
+		}
+		m_wStatusConditionsRow.SetVisible(true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PositionStatusTooltip_C(vector iconScreenPos)
+	{
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		if (!ws || !m_wStatusTooltip)
+			return;
+
+		float rawW, rawH;
+		m_wStatusTooltip.GetScreenSize(rawW, rawH);
+		float cardW = ws.DPIUnscale(rawW);
+		float cardH = ws.DPIUnscale(rawH);
+		if (cardW <= 0)
+			cardW = 230.0;
+		if (cardH <= 0)
+			cardH = 110.0;
+
+		float screenW = ws.DPIUnscale(ws.GetWidth());
+		float screenH = ws.DPIUnscale(ws.GetHeight());
+		float margin = 8.0;
+
+		float posX = iconScreenPos[0] + STATUS_TOOLTIP_OFFSET_X;
+		if (posX + cardW > screenW - margin)
+			posX = iconScreenPos[0] - cardW - STATUS_TOOLTIP_OFFSET_X;
+		posX = Math.Clamp(posX, margin, Math.Max(margin, screenW - cardW - margin));
+
+		float posY = iconScreenPos[1] + STATUS_TOOLTIP_OFFSET_Y;
+		if (posY + cardH > screenH - margin)
+			posY = iconScreenPos[1] - cardH - STATUS_TOOLTIP_OFFSET_Y;
+		posY = Math.Clamp(posY, margin, Math.Max(margin, screenH - cardH - margin));
+
+		FrameSlot.SetPos(m_wStatusTooltip, posX, posY);
 	}
 }

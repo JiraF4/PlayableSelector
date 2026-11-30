@@ -1679,4 +1679,44 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{68B1C2D300000001}" {
+   Id "PS_SpectatorStatus_Health"
+   Target_en_us "Health"
+   Target_ru_ru "Здоровье"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D300000002}" {
+   Id "PS_SpectatorStatus_Blood"
+   Target_en_us "Blood"
+   Target_ru_ru "Кровь"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D300000003}" {
+   Id "PS_SpectatorStatus_Unconscious"
+   Target_en_us "Unconscious"
+   Target_ru_ru "Без сознания"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D300000004}" {
+   Id "PS_SpectatorStatus_Dead"
+   Target_en_us "Dead"
+   Target_ru_ru "Погиб"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D300000005}" {
+   Id "PS_SpectatorStatus_Bleeding"
+   Target_en_us "Bleeding"
+   Target_ru_ru "Кровотечение"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
 }

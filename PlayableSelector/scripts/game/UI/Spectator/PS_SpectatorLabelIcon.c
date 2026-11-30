@@ -27,6 +27,8 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 	
 	protected bool m_bForceShowName;
 	protected bool m_bSelected;
+	protected vector m_vScreenPos;
+	protected bool m_bHasScreenPos;
 	
 	vector m_vWorldPosition;
 	vector GetWorldPosition()
@@ -107,9 +109,12 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 		
 		if (screenPosition[2] < 0)
 		{
+			m_bHasScreenPos = false;
 			m_wRoot.SetOpacity(0.0);
 			return;
 		}
+		m_vScreenPos = screenPosition;
+		m_bHasScreenPos = true;
 		if (m_fDistanceToIcon > m_fMaxIconDistance)
 		{
 			m_wRoot.SetOpacity(0.0);
@@ -169,6 +174,35 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 		}
 	}
 	
+	bool GetScreenPosition_C(out vector screenPos)
+	{
+		if (!m_bHasScreenPos)
+			return false;
+		screenPos = m_vScreenPos;
+		return true;
+	}
+
+	bool IsStatusTooltipEligible_C()
+	{
+		if (!m_eEntity || !m_wRoot || !m_bHasScreenPos)
+			return false;
+		if (!m_wRoot.IsVisibleInHierarchy() || m_wRoot.GetOpacity() <= 0.0)
+			return false;
+		if (m_fDistanceToIcon > 120.0 && !m_bSelected)
+			return false;
+
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		if (!ws)
+			return false;
+
+		float screenW = ws.DPIUnscale(ws.GetWidth());
+		float screenH = ws.DPIUnscale(ws.GetHeight());
+		if (m_vScreenPos[0] < 0 || m_vScreenPos[0] > screenW || m_vScreenPos[1] < 0 || m_vScreenPos[1] > screenH)
+			return false;
+
+		return true;
+	}
+
 	void UpdateLabel()
 	{
 		

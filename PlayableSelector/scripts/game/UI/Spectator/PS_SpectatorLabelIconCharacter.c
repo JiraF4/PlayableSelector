@@ -126,10 +126,111 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 	}
 	
 	// --------------------------------------------------------------------------------------------------------------------------------
+	override bool OnMouseEnter(Widget w, int x, int y)
+	{
+		bool res = super.OnMouseEnter(w, x, y);
+		if (IsStatusTooltipEligible_C() && PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.ShowStatusTooltip_C(this);
+		return res;
+	}
+
+	override bool OnMouseLeave(Widget w, Widget enterW, int x, int y)
+	{
+		bool res = super.OnMouseLeave(w, enterW, x, y);
+		if (PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.ClearStatusTooltip_C(this);
+		return res;
+	}
+
+	override bool IsStatusTooltipEligible_C()
+	{
+		if (!super.IsStatusTooltipEligible_C())
+			return false;
+
+		if (!m_eChimeraCharacter)
+			return false;
+
+		if (m_wOverlayCircle && !m_wOverlayCircle.IsVisible())
+			return false;
+
+		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (gameModeCoop && gameModeCoop.GetFriendliesSpectatorOnly())
+		{
+			if (!m_cPlayableComponent || !m_PlayableManager)
+				return false;
+			PlayerController pc = GetGame().GetPlayerController();
+			if (!pc)
+				return false;
+			if (m_cPlayableComponent.GetFactionKey() != m_PlayableManager.GetPlayerFactionKeyRemembered(pc.GetPlayerId()))
+				return false;
+		}
+
+		return true;
+	}
+
+	SCR_ChimeraCharacter GetCharacter_C()
+	{
+		return m_eChimeraCharacter;
+	}
+
+	SCR_CharacterControllerComponent GetControllerComponent_C()
+	{
+		return m_ControllerComponent;
+	}
+
+	SCR_EditableCharacterComponent GetEditableCharacterComponent_C()
+	{
+		return m_EditableCharacterComponent;
+	}
+
+	string GetStatusPlayerName_C()
+	{
+		if (!m_sLastLabelText.IsEmpty())
+			return m_sLastLabelText;
+
+		if (m_cPlayableComponent && m_PlayableManager)
+		{
+			int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0)
+				playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0 && m_eChimeraCharacter)
+			{
+				PlayerManager pm = GetGame().GetPlayerManager();
+				if (pm)
+					playerId = pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter);
+			}
+			string name;
+			if (playerId > 0)
+				name = m_PlayableManager.GetPlayerName(playerId);
+			if (name.IsEmpty())
+				name = m_cPlayableComponent.GetName();
+			if (!name.IsEmpty())
+				return name;
+		}
+
+		if (m_EditableCharacterComponent)
+		{
+			SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
+			if (uiInfo)
+				return uiInfo.GetName();
+		}
+
+		return string.Empty;
+	}
+
 	override void SetEntity(IEntity entity, string boneName)
 	{
+		if (PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.ClearStatusTooltip_C(this);
+
 		super.SetEntity(entity, boneName);
 		m_eChimeraCharacter = SCR_ChimeraCharacter.Cast(entity);
+		m_cPlayableComponent = null;
+		m_ControllerComponent = null;
+		m_EditableCharacterComponent = null;
+		if (!m_eChimeraCharacter)
+			return;
+
 		m_cPlayableComponent = PS_PlayableComponent.Cast(m_eChimeraCharacter.FindComponent(PS_PlayableComponent));
 		m_ControllerComponent = SCR_CharacterControllerComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_CharacterControllerComponent));
 		m_EditableCharacterComponent = SCR_EditableCharacterComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_EditableCharacterComponent));

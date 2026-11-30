@@ -619,5 +619,306 @@ FrameWidgetClass {
     }
    }
   }
+  OverlayWidgetClass "{68B1C2D400000001}" {
+   Name "PS_StatusTooltip"
+   "Z Order" 20
+   "Ignore Cursor" 1
+   Clipping False
+   Slot FrameWidgetSlot "{68B1C2D400000002}" {
+    OffsetLeft 0
+    OffsetTop 0
+    SizeX 100
+    OffsetRight -100
+    SizeY 30
+    OffsetBottom -30
+    SizeToContent 1
+   }
+   {
+    BlurWidgetClass "{68B1C2D40000002D}" {
+     Name "PS_StatusTooltipBlur"
+     "Ignore Cursor" 1
+     Slot OverlayWidgetSlot "{68B1C2D40000002E}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     Intensity 0.85
+    }
+    ImageWidgetClass "{68B1C2D400000005}" {
+     Name "PS_StatusTooltipBg"
+     "Ignore Cursor" 1
+     Slot OverlayWidgetSlot "{68B1C2D400000006}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     Color 0.015 0.018 0.022 0.84
+    }
+    VerticalLayoutWidgetClass "{68B1C2D400000007}" {
+     Name "PS_StatusTooltipContent"
+     "Ignore Cursor" 1
+     Slot OverlayWidgetSlot "{68B1C2D400000008}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+      Padding 12 8 12 10
+     }
+     {
+      TextWidgetClass "{68B1C2D400000009}" {
+       Name "PS_StatusPlayerName"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D40000000A}" {
+        HorizontalAlign 3
+        Padding 0 0 0 4
+       }
+       Text ""
+       "Font Size" 15
+       "Min Font Size" 14
+       Color 1 1 1 1
+      }
+      SizeLayoutWidgetClass "{68B1C2D40000002F}" {
+       Name "PS_StatusDividerWrap"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D400000030}" {
+        HorizontalAlign 3
+        Padding 0 0 0 6
+       }
+       AllowHeightOverride 1
+       HeightOverride 1
+       {
+        ImageWidgetClass "{68B1C2D400000031}" {
+         Name "PS_StatusDivider"
+         "Ignore Cursor" 1
+         Slot AlignableSlot "{68B1C2D400000032}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         Color 0.886 0.655 0.255 0.65
+        }
+       }
+      }
+      HorizontalLayoutWidgetClass "{68B1C2D40000000B}" {
+       Name "PS_StatusHealthRow"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D40000000C}" {
+        HorizontalAlign 3
+        Padding 0 0 0 4
+       }
+       {
+        TextWidgetClass "{68B1C2D40000000D}" {
+         Name "PS_StatusHealthLabel"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D40000000E}" {
+          HorizontalAlign 0
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+          Padding 0 0 12 0
+         }
+         Text "#PS_SpectatorStatus_Health"
+         "Font Size" 13
+         "Min Font Size" 12
+         Color 0.88 0.88 0.88 1
+        }
+        SizeLayoutWidgetClass "{68B1C2D400000011}" {
+         Name "PS_StatusHealthBarWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D400000012}" {
+          VerticalAlign 1
+          Padding 0 0 8 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 100
+         AllowHeightOverride 1
+         HeightOverride 4
+         {
+          HorizontalLayoutWidgetClass "{68B1C2D400000029}" {
+           Name "PS_StatusHealthBarRow"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D40000002A}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           {
+            ImageWidgetClass "{68B1C2D400000015}" {
+             Name "PS_StatusHealthFill"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D400000016}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+              SizeMode Fill
+              FillWeight 1
+             }
+             Color 0.886 0.655 0.255 1
+            }
+            ImageWidgetClass "{68B1C2D400000013}" {
+             Name "PS_StatusHealthEmpty"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D400000014}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+              SizeMode Fill
+              FillWeight 0
+             }
+             Color 0.65 0.65 0.65 0.55
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{68B1C2D400000033}" {
+         Name "PS_StatusHealthValueWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D400000034}" {
+          VerticalAlign 1
+         }
+         AllowMinDesiredWidth 1
+         MinDesiredWidth 36
+         {
+          TextWidgetClass "{68B1C2D40000000F}" {
+           Name "PS_StatusHealthValue"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D400000010}" {
+            HorizontalAlign 2
+            VerticalAlign 1
+           }
+           Text "100%"
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.886 0.655 0.255 1
+           "Horizontal Alignment" Right
+          }
+         }
+        }
+       }
+      }
+      HorizontalLayoutWidgetClass "{68B1C2D400000017}" {
+       Name "PS_StatusBloodRow"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D400000018}" {
+        HorizontalAlign 3
+        Padding 0 0 0 2
+       }
+       {
+        TextWidgetClass "{68B1C2D400000019}" {
+         Name "PS_StatusBloodLabel"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D40000001A}" {
+          HorizontalAlign 0
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+          Padding 0 0 12 0
+         }
+         Text "#PS_SpectatorStatus_Blood"
+         "Font Size" 13
+         "Min Font Size" 12
+         Color 0.88 0.88 0.88 1
+        }
+        SizeLayoutWidgetClass "{68B1C2D40000001D}" {
+         Name "PS_StatusBloodBarWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D40000001E}" {
+          VerticalAlign 1
+          Padding 0 0 8 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 100
+         AllowHeightOverride 1
+         HeightOverride 4
+         {
+          HorizontalLayoutWidgetClass "{68B1C2D40000002B}" {
+           Name "PS_StatusBloodBarRow"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D40000002C}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           {
+            ImageWidgetClass "{68B1C2D400000021}" {
+             Name "PS_StatusBloodFill"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D400000022}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+              SizeMode Fill
+              FillWeight 1
+             }
+             Color 0.886 0.655 0.255 1
+            }
+            ImageWidgetClass "{68B1C2D40000001F}" {
+             Name "PS_StatusBloodEmpty"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D400000020}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+              SizeMode Fill
+              FillWeight 0
+             }
+             Color 0.65 0.65 0.65 0.55
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{68B1C2D400000035}" {
+         Name "PS_StatusBloodValueWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D400000036}" {
+          VerticalAlign 1
+         }
+         AllowMinDesiredWidth 1
+         MinDesiredWidth 36
+         {
+          TextWidgetClass "{68B1C2D40000001B}" {
+           Name "PS_StatusBloodValue"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D40000001C}" {
+            HorizontalAlign 2
+            VerticalAlign 1
+           }
+           Text "100%"
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.886 0.655 0.255 1
+           "Horizontal Alignment" Right
+          }
+         }
+        }
+       }
+      }
+      HorizontalLayoutWidgetClass "{68B1C2D400000023}" {
+       Name "PS_StatusConditionsRow"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D400000024}" {
+        HorizontalAlign 3
+        Padding 0 4 0 0
+       }
+       {
+        HorizontalLayoutWidgetClass "{68B1C2D400000025}" {
+         Name "PS_StatusConditionsIcons"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D400000026}" {
+          VerticalAlign 1
+          Padding 0 0 6 0
+         }
+        }
+        TextWidgetClass "{68B1C2D400000027}" {
+         Name "PS_StatusConditionsText"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D400000028}" {
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+         }
+         Text ""
+         "Font Size" 13
+         "Min Font Size" 12
+         Color 1 0.85 0.35 1
+         Wrap 1
+        }
+       }
+      }
+     }
+    }
+   }
+  }
  }
 }

@@ -67,8 +67,14 @@ class PS_SpectatorLabel : ScriptComponent
 	void RemoveLabel()
 	{
 		if (!m_wRootLabel) return;
-		
+
+		PS_SpectatorLabelIconCharacter charIcon = PS_SpectatorLabelIconCharacter.Cast(m_hLabelIcon);
+		if (charIcon && PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.ClearStatusTooltip_C(charIcon);
+
 		m_wRootLabel.RemoveFromHierarchy();
+		m_wRootLabel = null;
+		m_hLabelIcon = null;
 	}
 	
 	protected Widget m_wRootMarker;
