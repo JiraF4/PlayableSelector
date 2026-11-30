@@ -1655,4 +1655,28 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{68A1B2C300000001}" {
+   Id "PS-StageTimer_Slotting"
+   Target_en_us "Slotting!"
+   Target_ru_ru "Слотинг!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68A1B2C300000002}" {
+   Id "PS-StageTimer_Briefing"
+   Target_en_us "Starting briefing!"
+   Target_ru_ru "Старт на брифинг!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68A1B2C300000003}" {
+   Id "PS-StageTimer_Game"
+   Target_en_us "Starting game!"
+   Target_ru_ru "Старт в игру!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
 }

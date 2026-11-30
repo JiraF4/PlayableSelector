@@ -376,11 +376,11 @@ class PS_StageTimerManager : SCR_BaseGameModeComponent
 		switch (currentState)
 		{
 			case SCR_EGameModeState.PREGAME:
-				return "Слотинг!";
+				return "#PS-StageTimer_Slotting";
 			case SCR_EGameModeState.SLOTSELECTION:
-				return "Старт на брифинг!";
+				return "#PS-StageTimer_Briefing";
 			case SCR_EGameModeState.BRIEFING:
-				return "Старт в игру!";
+				return "#PS-StageTimer_Game";
 		}
 		return "";
 	}
