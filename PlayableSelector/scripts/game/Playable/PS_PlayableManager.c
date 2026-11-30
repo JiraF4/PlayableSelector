@@ -64,6 +64,15 @@ class PS_PlayableManager : ScriptComponent
 	protected ref map<string, FactionKey> m_mReconnectFaction = new map<string, FactionKey>();
 	protected ref map<string, bool> m_mReconnectPin = new map<string, bool>();
 	protected ref map<string, string> m_mReconnectName = new map<string, string>();
+	/**
+	 * @issue BUG-79
+	 * @cause Transient int-keyed maps grew unboundedly across reconnects and lost identity-scoped state when pruned.
+	 * @solution Maintain server-only persistent state keyed by identity GUID alongside transient playerId projections.
+	 */
+	protected ref map<string, bool> m_playersPinByGuid = new map<string, bool>();
+	protected ref map<string, FactionKey> m_playersFactionByGuid = new map<string, FactionKey>();
+	protected ref map<string, string> m_playersLastNameByGuid = new map<string, string>();
+	protected ref map<string, RplId> m_playersPlayableByGuid = new map<string, RplId>();
 	// Diagnostic only: connect-time world-time (ms) per RECONNECTING playerId, so the reconnect -> Global ->
 	// group/Command VoN transition can be logged with elapsed timing (TraceReconnectConnect + RestorePlayerReconnectData).
 	protected ref map<int, float> m_mReconnectTraceTime = new map<int, float>();
@@ -250,6 +259,38 @@ class PS_PlayableManager : ScriptComponent
 			return;
 		}
 		s_CurrentPlayableController = m_CurrentPlayerController.PS_GetPLayableComponent();
+	}
+
+	/**
+	 * @issue BUG-79
+	 * @cause PS_PlayableManager did not unsubscribe its GameMode events or cancel its start timer on entity teardown.
+	 * @solution Unsubscribe player/role listeners, cancel start timer on server, and clear callqueue/singleton in OnDelete.
+	 */
+	override void OnDelete(IEntity owner)
+	{
+		if (m_GameModeCoop)
+		{
+			m_GameModeCoop.GetOnPlayerConnected().Remove(OnPlayerConnected);
+			m_GameModeCoop.GetOnPlayerDisconnected().Remove(OnPlayerDisconnected);
+			m_GameModeCoop.GetOnPlayerRoleChange().Remove(OnPlayerRoleChange);
+		}
+		if (m_CallQueue)
+			m_CallQueue.Remove(LateInit);
+		if (Replication.IsServer())
+			CancelStartTimer_S();
+		if (s_Instance == this)
+			s_Instance = null;
+		super.OnDelete(owner);
+	}
+
+	protected string GetPlayerGuid_S(int playerId)
+	{
+		if (!Replication.IsServer() || playerId <= 0)
+			return "";
+		BackendApi backendApi = GetGame().GetBackendApi();
+		if (!backendApi)
+			return "";
+		return backendApi.GetPlayerIdentityId(playerId);
 	}
 	// --------------------------------------------------------------------------------------------
 	// Read max players count from server config
@@ -616,6 +657,10 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayerFactionKey(int playerId, FactionKey factionKey)
 	{
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid != "" && factionKey != "")
+			m_playersFactionByGuid[guid] = factionKey;
+
 		FactionKey previousFaction = GetPlayerFactionKey(playerId);
 		if (previousFaction != "" && previousFaction != factionKey && previousFaction == GetSlotFactionForPlayer(playerId))
 			ResetCommanderReadyForSlotChange_S(GetPlayableByPlayer(playerId), -1);
@@ -888,6 +933,9 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayerName(int playerId, string playerName)
 	{
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid != "" && playerName != "")
+			m_playersLastNameByGuid[guid] = playerName;
 		RPC_SetPlayerName(playerId, playerName);
 		Rpc(RPC_SetPlayerName, playerId, playerName);
 	}
@@ -1082,6 +1130,9 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayablePlayer(RplId playableId, int playerId)
 	{
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid != "" && playableId != RplId.Invalid())
+			m_playersPlayableByGuid[guid] = playableId;
 		RplId previousPlayable = RplId.Invalid();
 		if (playerId > 0)
 			previousPlayable = GetPlayableByPlayer(playerId);
@@ -1160,6 +1211,9 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayerPlayable(int playerId, RplId playableId)
 	{
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid != "" && playableId != RplId.Invalid())
+			m_playersPlayableByGuid[guid] = playableId;
 		RplId previousPlayable = RplId.Invalid();
 		if (playerId > 0)
 			previousPlayable = GetPlayableByPlayer(playerId);
@@ -1192,6 +1246,11 @@ class PS_PlayableManager : ScriptComponent
 				SetPlayerFactionKey(playerId, slot.GetFactionKey());
 		}
 	}
+	/**
+	 * @issue BUG-131, BUG-79
+	 * @cause Reassigning a playable left m_playersPlayable[oldPlayerId] pointing to the stolen slot, and releasing a disconnected player's slot left dead entries.
+	 * @solution Invalidate m_playersPlayable[oldPlayerId] when it still points to playableId, and prune disconnected slot maps when releasing to Invalid.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
 	protected void RPC_SetPlayerPlayable(int playerId, RplId playableId)
 	{
@@ -1208,6 +1267,8 @@ class PS_PlayableManager : ScriptComponent
 		m_playersPlayable[playerId] = playableId;
 		int oldPlayerId = m_playablePlayers[playableId];
 		m_playablePlayers[playableId] = playerId;
+		if (playableId != RplId.Invalid() && oldPlayerId > 0 && oldPlayerId != playerId && GetPlayableByPlayer(oldPlayerId) == playableId)
+			m_playersPlayable[oldPlayerId] = RplId.Invalid();
 
 		// Remember last valid
 		if (playableId != RplId.Invalid()) {
@@ -1225,6 +1286,15 @@ class PS_PlayableManager : ScriptComponent
 		PS_PlayableContainer playableComponent = m_aPlayables.Get(playableId);
 		if (playableComponent)
 			playableComponent.InvokeOnPlayerChanged(oldPlayerId, playerId);
+
+		// Prune transient per-playerId slot state once a disconnected player's slot is released.
+		PS_EPlayableControllerState playerState;
+		if (playableId == RplId.Invalid() && playerId > 0 && m_playersStates.Find(playerId, playerState) && playerState == PS_EPlayableControllerState.Disconected)
+		{
+			m_playersPlayable.Remove(playerId);
+			m_playersStates.Remove(playerId);
+			m_playersFaction.Remove(playerId);
+		}
 	}
 	
 	// ------------------------------ Current playable controller ----------------------------------
@@ -1342,6 +1412,9 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayerPin(int playerId, bool pined)
 	{
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid != "")
+			m_playersPinByGuid[guid] = pined;
 		RPC_SetPlayerPin(playerId, pined);
 		Rpc(RPC_SetPlayerPin, playerId, pined);
 	}
@@ -1416,6 +1489,20 @@ class PS_PlayableManager : ScriptComponent
 	// Already replicated to clients by vanilla, just raise custom event
 	protected void OnPlayerConnected(int playerId)
 	{
+		if (Replication.IsServer())
+		{
+			string guid = GetPlayerGuid_S(playerId);
+			if (guid != "" && !m_mReconnectFaction.Contains(guid))
+			{
+				bool pinned;
+				if (m_playersPinByGuid.Find(guid, pinned) && pinned && !GetPlayerPin(playerId))
+					SetPlayerPin(playerId, true);
+				string lastName;
+				if (m_playersLastNameByGuid.Find(guid, lastName) && lastName != "" && !m_playersLastName.Contains(playerId))
+					SetPlayerName(playerId, lastName);
+			}
+		}
+
 		RplId playableId = GetPlayableByPlayer(playerId);
 		PS_PlayableContainer playableContainer = GetPlayableById(playableId);
 		if (playableContainer)
@@ -1430,6 +1517,11 @@ class PS_PlayableManager : ScriptComponent
 		Rpc(RPC_OnPlayerDisconnected, playerId, cause, timeout);
 		RPC_OnPlayerDisconnected(playerId, cause, timeout);
 	}
+	/**
+	 * @issue BUG-79
+	 * @cause Historical playerId-keyed maps grew without bound across reconnects.
+	 * @solution Prune historical maps after Invoke; keep slot-hold maps until slot release and keep m_mReconnectCancelled (BUG-56).
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
 	protected void RPC_OnPlayerDisconnected(int playerId, KickCauseCode cause, int timeout)
 	{
@@ -1438,6 +1530,13 @@ class PS_PlayableManager : ScriptComponent
 		if (playableContainer)
 			playableContainer.GetOnPlayerDisconnected().Invoke(playerId);
 		m_eOnPlayerDisconnected.Invoke(playerId, cause, timeout);
+
+		m_playersPin.Remove(playerId);
+		m_playersLastName.Remove(playerId);
+		m_playersFactionRemembered.Remove(playerId);
+		m_playablePlayersRemembered.Remove(playerId);
+		if (Replication.IsServer())
+			m_mReconnectTraceTime.Remove(playerId);
 	}
 
 	// --------------------------------------------------------------------------------------------
@@ -1851,8 +1950,15 @@ class PS_PlayableManager : ScriptComponent
 		m_playablePlayers.Clear();
 		foreach (int playerId, RplId playableId : m_playersPlayable)
 		{
-			if (playerId > 0 && m_aPlayables.Contains(playableId))
+			if (playerId > 0 && playableId != RplId.Invalid() && m_aPlayables.Contains(playableId))
+			{
+				if (m_playablePlayers.Contains(playableId))
+				{
+					Print(string.Format("[PS_PlayableManager] RplLoad slot %1 collision between player %2 and %3; keeping %2", playableId, m_playablePlayers[playableId], playerId), LogLevel.WARNING);
+					continue;
+				}
 				m_playablePlayers[playableId] = playerId;
+			}
 		}
 		foreach (RplId id : lockedIds)
 			m_playablePlayers[id] = -2;

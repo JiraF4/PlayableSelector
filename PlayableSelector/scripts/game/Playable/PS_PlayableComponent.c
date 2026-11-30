@@ -208,7 +208,8 @@ class PS_PlayableComponent : ScriptComponent
 			}
 
 			RplComponent rpl = RplComponent.Cast(GetOwner().FindComponent(RplComponent));
-			rpl.EnableStreaming(true);
+			if (rpl)
+				rpl.EnableStreaming(true);
 		}
 
 		if (Replication.IsServer() && m_CharacterDamageManagerComponent)
@@ -361,10 +362,20 @@ class PS_PlayableComponent : ScriptComponent
 
 	}
 
-	void ~PS_PlayableComponent()
+	/**
+	 * @issue BUG-111
+	 * @cause Network unregister ran from GC destructor ~PS_PlayableComponent() instead of entity lifecycle.
+	 * @solution Move server-side RemoveFromList() into OnDelete() and keep destructor empty.
+	 */
+	override void OnDelete(IEntity owner)
 	{
 		if (Replication.IsServer())
 			RemoveFromList();
+		super.OnDelete(owner);
+	}
+
+	void ~PS_PlayableComponent()
+	{
 	}
 
 	// Send our precision data, we need it on clients

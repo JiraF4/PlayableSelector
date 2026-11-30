@@ -226,14 +226,19 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_FactionLockSwitch);
 	}
+	/**
+	 * @issue BUG-129
+	 * @cause playerRole == EPlayerRole.NONE allowed non-admin GAME_MASTER players to pass.
+	 * @solution Gate with IsAdminCaller() (SCR_Global.IsAdmin).
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_FactionLockSwitch()
 	{
 		// only admins can change faction lock
-		PlayerManager playerManager = GetGame().GetPlayerManager();
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		EPlayerRole playerRole = playerManager.GetPlayerRoles(thisPlayerController.GetPlayerId());
-		if (playerRole == EPlayerRole.NONE)
+		if (!thisPlayerController)
+			return;
+		if (!IsAdminCaller())
 		{
 			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=FactionLockSwitch",
 				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()));
@@ -241,7 +246,8 @@ class PS_PlayableControllerComponent : ScriptComponent
 		}
 
 		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		gameMode.FactionLockSwitch();
+		if (gameMode)
+			gameMode.FactionLockSwitch();
 	}
 
 	// ------ FreezeTimer & HardFreeze ------
@@ -751,24 +757,41 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_ChangeFactionKey, playerId, factionKey)
 	}
+	/**
+	 * @issue BUG-120, BUG-129
+	 * @cause Unvalidated factionKey could poison balance maps and EPlayerRole.NONE allowed GAME_MASTER bypass.
+	 * @solution Gate target/pin via IsAdminCaller() and validate non-empty factionKey against FactionManager.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_ChangeFactionKey(int playerId, FactionKey factionKey)
 	{
-		PlayerManager playerManager = GetGame().GetPlayerManager();
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-
-		// If not admin you can change only herself
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		EPlayerRole playerRole = playerManager.GetPlayerRoles(thisPlayerController.GetPlayerId());
+		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!playableManager || !thisPlayerController || !gameModeCoop)
+			return;
+
+		int callerId = thisPlayerController.GetPlayerId();
+		bool isAdmin = IsAdminCaller();
+
+		if (callerId != playerId && !isAdmin)
+			return;
+		if (playableManager.GetPlayerPin(playerId) && !isAdmin)
+			return;
+
+		if (factionKey != "")
+		{
+			FactionManager factionManager = GetGame().GetFactionManager();
+			if (!factionManager || !factionManager.GetFactionByKey(factionKey))
+			{
+				PrintFormat("[PS_AntiCheat] INVALID_FACTION: %1 faction='%2'",
+					PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), factionKey);
+				return;
+			}
+		}
 
 		// Check faction balance
-		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (!SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()) && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
-			return;
-
-		if (thisPlayerController.GetPlayerId() != playerId && playerRole == EPlayerRole.NONE)
-			return;
-		if (playableManager.GetPlayerPin(playerId) && playerRole == EPlayerRole.NONE)
+		if (!isAdmin && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
 			return;
 
 		playableManager.SetPlayerFactionKey(playerId, factionKey);
@@ -816,9 +839,24 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_GetArmaIdFromServer_Server, playerId);
 	}
+	/**
+	 * @issue BUG-110
+	 * @cause Any client could request and receive any other player's identity GUID.
+	 * @solution Allow only self or IsAdminCaller(); log and drop unauthorized requests.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_GetArmaIdFromServer_Server(int playerId)
 	{
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!thisPlayerController)
+			return;
+		int callerId = thisPlayerController.GetPlayerId();
+		if (playerId != callerId && !IsAdminCaller())
+		{
+			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=GetArmaIdFromServer target=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId);
+			return;
+		}
 		string playerUUID = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
 		Rpc(RPC_GetArmaIdFromServer_Owner, playerUUID);
 	}
@@ -838,9 +876,24 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_RequestPlayerGuid_Server, playerId);
 	}
+	/**
+	 * @issue BUG-110
+	 * @cause Any client could request and receive any other player's identity GUID.
+	 * @solution Allow only self or IsAdminCaller(); log and drop unauthorized requests.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_RequestPlayerGuid_Server(int playerId)
 	{
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!thisPlayerController)
+			return;
+		int callerId = thisPlayerController.GetPlayerId();
+		if (playerId != callerId && !IsAdminCaller())
+		{
+			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=RequestPlayerGuid target=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId);
+			return;
+		}
 		string playerGuid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
 		Rpc(RPC_RequestPlayerGuid_Owner, playerGuid);
 	}
@@ -1238,11 +1291,31 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_ForceSwitch, playerId);
 	}
+	/**
+	 * @issue BUG-108
+	 * @cause RPC_ForceSwitch accepted any target playerId without verifying caller identity or admin role.
+	 * @solution Allow only self or IsAdminCaller(); reject invalid non-admin target IDs and log attempts.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_ForceSwitch(int playerId)
 	{
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!thisPlayerController)
+			return;
+		int callerId = thisPlayerController.GetPlayerId();
+		bool isAdmin = IsAdminCaller();
+		if (!isAdmin && playerId != callerId)
+		{
+			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=ForceSwitch target=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId);
+			return;
+		}
+		if (!isAdmin && playerId <= 0)
+			return;
+
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		playableManager.ForceSwitch(playerId)
+		if (playableManager)
+			playableManager.ForceSwitch(playerId);
 	}
 
 	// Server: ask the owning client to enter the spectator camera/menu. Used on death - the player
@@ -1380,15 +1453,20 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_KickPlayer, playerId)
 	}
+	/**
+	 * @issue BUG-129
+	 * @cause playerRole == EPlayerRole.NONE allowed GAME_MASTER players to kick others.
+	 * @solution Gate strictly with IsAdminCaller().
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RPC_KickPlayer(int playerId)
 	{
 		PlayerManager playerManager = GetGame().GetPlayerManager();
-
-		// If not admin you can change only herself
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		EPlayerRole playerRole = playerManager.GetPlayerRoles(thisPlayerController.GetPlayerId());
-		if (playerRole == EPlayerRole.NONE)
+		if (!playerManager || !thisPlayerController)
+			return;
+
+		if (!IsAdminCaller())
 		{
 			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=KickPlayer target=%2",
 				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()),
@@ -1404,16 +1482,20 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_SetPlayerState, playerId, state)
 	}
+	/**
+	 * @issue BUG-129
+	 * @cause playerRole == EPlayerRole.NONE allowed GAME_MASTER players to mutate another player's ready state.
+	 * @solution Gate cross-player state changes with IsAdminCaller().
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RPC_SetPlayerState(int playerId, PS_EPlayableControllerState state)
 	{
-		PlayerManager playerManager = GetGame().GetPlayerManager();
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-
-		// If not admin you can change only herself
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		EPlayerRole playerRole = playerManager.GetPlayerRoles(thisPlayerController.GetPlayerId());
-		if (thisPlayerController.GetPlayerId() != playerId && playerRole == EPlayerRole.NONE)
+		if (!playableManager || !thisPlayerController)
+			return;
+
+		if (thisPlayerController.GetPlayerId() != playerId && !IsAdminCaller())
 			return;
 
 		playableManager.SetPlayerState(playerId, state);
@@ -1494,21 +1576,36 @@ class PS_PlayableControllerComponent : ScriptComponent
 	{
 		Rpc(RPC_SetPlayerPlayable, playerId, playableId);
 	}
+	/**
+	 * @issue BUG-109, BUG-129
+	 * @cause Missing caller-vs-target check, EPlayerRole.NONE bypass for GAME_MASTER, and unguarded playableContainer/character/damageManager dereferences.
+	 * @solution Validate caller == target || IsAdminCaller() and pin before RplId.Invalid(), then null-guard container/component/character/damageManager.
+	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RPC_SetPlayerPlayable(int playerId, RplId playableId)
 	{
-		PlayerManager playerManager = GetGame().GetPlayerManager();
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!playableManager || !thisPlayerController)
+			return;
+
+		int callerId = thisPlayerController.GetPlayerId();
+		bool isAdmin = IsAdminCaller();
+
+		if (callerId != playerId && !isAdmin)
+		{
+			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=SetPlayerPlayable target=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId);
+			return;
+		}
 
 		// You can't change playable if pinned and not admin
-		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		EPlayerRole playerRole = playerManager.GetPlayerRoles(thisPlayerController.GetPlayerId());
-		if (playableManager.GetPlayerPin(playerId) && playerRole == EPlayerRole.NONE)
+		if (playableManager.GetPlayerPin(playerId) && !isAdmin)
 			return;
 
 		// don't check other staff if empty playable
 		if (playableId == RplId.Invalid()) {
-			if (playerId != thisPlayerController.GetPlayerId())
+			if (playerId != callerId)
 				playableManager.NotifyKick(playerId);
 			playableManager.SetPlayerPlayable(playerId, playableId);
 			PS_VoNRoomsManager vonManager = PS_VoNRoomsManager.GetInstance();
@@ -1520,25 +1617,32 @@ class PS_PlayableControllerComponent : ScriptComponent
 		// Check faction balance
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 		PS_PlayableContainer playableContainer = playableManager.GetPlayableById(playableId);
-		if (playableContainer)
-		{
-			FactionKey factionKey = playableContainer.GetFactionKey();
-			if (playerId >= 0 && !SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()) && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
-				return;
-		}
+		if (!playableContainer)
+			return;
 
-		SCR_ChimeraCharacter playableCharacter = SCR_ChimeraCharacter.Cast(playableContainer.GetPlayableComponent().GetOwner());
+		FactionKey factionKey = playableContainer.GetFactionKey();
+		if (playerId >= 0 && !isAdmin && gameModeCoop && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
+			return;
+
+		PS_PlayableComponent playableComp = playableContainer.GetPlayableComponent();
+		if (!playableComp)
+			return;
+		SCR_ChimeraCharacter playableCharacter = SCR_ChimeraCharacter.Cast(playableComp.GetOwner());
+		if (!playableCharacter)
+			return;
+		DamageManagerComponent damageManager = playableCharacter.GetDamageManager();
+		if (!damageManager || damageManager.IsDestroyed())
+			return;
 
 		// Check is playable already selected or dead
 		int curretPlayerId = playableManager.GetPlayerByPlayable(playableId);
-		if (playableCharacter.GetDamageManager().IsDestroyed() || (curretPlayerId != -1 && curretPlayerId != playerId)) {
+		if (curretPlayerId != -1 && curretPlayerId != playerId)
 			return;
-		}
 
 		playableManager.SetPlayerPlayable(playerId, playableId);
 
 		// Pin player if setted by admin
-		if (playerId != thisPlayerController.GetPlayerId())
+		if (isAdmin && playerId != callerId)
 			playableManager.SetPlayerPin(playerId, true);
 	}
 

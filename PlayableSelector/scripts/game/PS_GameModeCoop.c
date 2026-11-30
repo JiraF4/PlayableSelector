@@ -1296,11 +1296,16 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 	}
 
+	/**
+	 * @issue BUG-120
+	 * @cause Dividing by playables[factionKey] == 0 caused Division by zero, and decrementing an absent currentFaction inserted stale entries.
+	 * @solution Allow empty factionKeyPlayer immediately, decrement currentFaction only when present, and skip factions with playables <= 0.
+	 */
 	bool CanJoinFaction(FactionKey factionKeyPlayer, FactionKey currentFaction)
 	{
 		if (m_iFactionsBalance == -1)
 			return true;
-		if (factionKeyPlayer == currentFaction)
+		if (factionKeyPlayer == currentFaction || factionKeyPlayer == "")
 			return true;
 
 		map<FactionKey, int> players = new map<FactionKey, int>();
@@ -1320,7 +1325,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			if (playerId > 0)
 				players[factionKey] = players[factionKey] + 1;
 		}
-		if (currentFaction != "")
+		if (currentFaction != "" && players.Contains(currentFaction))
 			players[currentFaction] = players[currentFaction] - 1;
 
 		float maxFaction = 0;
@@ -1332,12 +1337,16 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		int minFaction = 999;
 		foreach (FactionKey factionKey, int count : players)
 		{
-			int scaledCount = players[factionKey] * (maxFaction / playables[factionKey]);
+			int factionPlayables;
+			if (!playables.Find(factionKey, factionPlayables) || factionPlayables <= 0)
+				continue;
+			int scaledCount = players[factionKey] * (maxFaction / factionPlayables);
 			if (minFaction > scaledCount)
 				minFaction = scaledCount;
 		}
 
-		int currentCount = players[factionKeyPlayer];
+		int currentCount = 0;
+		players.Find(factionKeyPlayer, currentCount);
 		int diff = currentCount - minFaction;
 
 		return diff <= m_iFactionsBalance;
@@ -1800,8 +1809,6 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 		if (state != SCR_EGameModeState.NULL && state != currentState)
 			return;
-		if (currentState == SCR_EGameModeState.SLOTSELECTION && m_bShowCutscene && !m_CutsceneManager)
-			return;
 
 		float now = GetGame().GetWorld().GetWorldTime();
 		if (now - m_fLastAdvanceTime < 100.0)
@@ -1871,13 +1878,26 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			case SCR_EGameModeState.PREGAME:
 				SetGameModeState(SCR_EGameModeState.SLOTSELECTION);
 				break;
+			/**
+			 * @issue BUG-115
+			 * @cause Missing PS_CutsceneManager with m_bShowCutscene blocked SLOTSELECTION advance in AdvanceGameState_S or threw VME in AdvanceGameState.
+			 * @solution Check m_CutsceneManager inside AdvanceGameState and fall back to BRIEFING with an error log when absent.
+			 */
 			case SCR_EGameModeState.SLOTSELECTION:
 				if (m_bShowCutscene)
 				{
-					SetGameModeState(SCR_EGameModeState.CUTSCENE);
-					GetGame().GetCallqueue().CallLater(AdvanceGameState, m_CutsceneManager.GetCutsceneTime() + 400, false, SCR_EGameModeState.CUTSCENE);
-					if (RplSession.Mode() == RplMode.Dedicated)
-						PS_CutsceneManager.GetInstance().RunCutscene(0);
+					if (m_CutsceneManager)
+					{
+						SetGameModeState(SCR_EGameModeState.CUTSCENE);
+						GetGame().GetCallqueue().CallLater(AdvanceGameState, m_CutsceneManager.GetCutsceneTime() + 400, false, SCR_EGameModeState.CUTSCENE);
+						if (RplSession.Mode() == RplMode.Dedicated)
+							PS_CutsceneManager.GetInstance().RunCutscene(0);
+					}
+					else
+					{
+						Print("[PS_GameModeCoop] m_bShowCutscene is enabled but PS_CutsceneManager is missing; falling back to BRIEFING.", LogLevel.ERROR);
+						SetGameModeState(SCR_EGameModeState.BRIEFING);
+					}
 				}
 				else
 					SetGameModeState(SCR_EGameModeState.BRIEFING);
@@ -2161,6 +2181,11 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return m_bDisableChat;
 	}
 
+	bool GetDisableVanillaGroupMenu()
+	{
+		return m_bDisableVanillaGroupMenu;
+	}
+
 	bool IsFactionLockMode()
 	{
 		return m_bFactionLock;
@@ -2299,12 +2324,19 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_bTeamSwitch = canOpenLobbyInGame;
 	}
 
+	/**
+	 * @issue BUG-113
+	 * @cause m_bMarkersOnlyOnBriefing and m_bRemoveSquadMarkers were omitted from JIP RplSave/RplLoad.
+	 * @solution Append both booleans symmetrically at the end of RplSave and RplLoad.
+	 */
 	// ------------------------------------------ JIP Replication ------------------------------------------
 	override bool RplSave(ScriptBitWriter writer)
 	{
 		writer.WriteBool(m_bFactionLock);
 		writer.WriteInt(m_iFreezeTime);
 		writer.WriteInt(m_iReconnectTime);
+		writer.WriteBool(m_bMarkersOnlyOnBriefing);
+		writer.WriteBool(m_bRemoveSquadMarkers);
 
 		return true;
 	}
@@ -2314,6 +2346,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadBool(m_bFactionLock);
 		reader.ReadInt(m_iFreezeTime);
 		reader.ReadInt(m_iReconnectTime);
+		reader.ReadBool(m_bMarkersOnlyOnBriefing);
+		reader.ReadBool(m_bRemoveSquadMarkers);
 
 		return true;
 	}
