@@ -14,6 +14,7 @@ class PS_DebriefingFactionReportWidgetComponent : SCR_ScriptedWidgetComponent
 	
 	ref array<PS_DebriefingObjectiveWidgetComponent> m_aObjectives = {};
 	ref array<PS_DebriefingLossesWidgetComponent> m_aLosses = {};
+	protected ref array<PS_Objective> m_aSubscribedObjectives = {};
 	
 	//------------------------------------------------------------------------------------------------
 	override void HandlerAttached(Widget w)
@@ -31,7 +32,13 @@ class PS_DebriefingFactionReportWidgetComponent : SCR_ScriptedWidgetComponent
 	//------------------------------------------------------------------------------------------------
 	override void HandlerDeattached(Widget w)
 	{
-		
+		foreach (PS_Objective objective : m_aSubscribedObjectives)
+		{
+			if (objective)
+				objective.GetOnObjectiveUpdate().Remove(UpdateResult);
+		}
+		m_aSubscribedObjectives.Clear();
+		super.HandlerDeattached(w);
 	}
 	
 	void SetFaction(Faction faction)
@@ -64,6 +71,7 @@ class PS_DebriefingFactionReportWidgetComponent : SCR_ScriptedWidgetComponent
 			m_aObjectives.Insert(objectiveHandler);
 			objectiveHandler.SetObjective(objective);
 			objective.GetOnObjectiveUpdate().Insert(UpdateResult);
+			m_aSubscribedObjectives.Insert(objective);
 		}
 		if (outObjectives.Count() == 0)
 			m_wRoot.SetVisible(false);

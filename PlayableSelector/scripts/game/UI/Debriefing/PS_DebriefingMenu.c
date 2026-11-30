@@ -19,10 +19,12 @@ class PS_DebriefingMenu : ChimeraMenuBase
 	
 	float m_fOpacity = 0;
 	float m_fFadeOpacity = 1;
+	protected bool m_bClosed = false;
 	
 	// -------------------- Menu events --------------------
 	override void OnMenuOpen()
 	{
+		m_bClosed = false;
 		m_wBodyHorizontalLayout = HorizontalLayoutWidget.Cast(GetRootWidget().FindAnyWidget("BodyHorizontalLayout"));
 		
 		m_wFade = ImageWidget.Cast(GetRootWidget().FindAnyWidget("Fade"));
@@ -36,12 +38,15 @@ class PS_DebriefingMenu : ChimeraMenuBase
 				
 		FillFactions();
 		Update();
+		GetGame().GetCallqueue().Remove(UpdateCycle);
 		GetGame().GetCallqueue().CallLater(UpdateCycle, 100);
 		
 	}
 	
 	void UpdateCycle() 
 	{
+		if (m_bClosed)
+			return;
 		Update();
 		GetGame().GetCallqueue().CallLater(UpdateCycle, 100);
 	}
@@ -72,6 +77,8 @@ class PS_DebriefingMenu : ChimeraMenuBase
 
 	override void OnMenuClose()
 	{
+		m_bClosed = true;
+		GetGame().GetCallqueue().Remove(UpdateCycle);
 		GetGame().GetInputManager().RemoveActionListener("MenuBack", EActionTrigger.DOWN, Action_Exit);
 	}
 	

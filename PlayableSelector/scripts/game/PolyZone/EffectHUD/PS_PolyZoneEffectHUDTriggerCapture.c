@@ -12,7 +12,11 @@ class PS_PolyZoneEffectHUDTriggerCapture : PS_PolyZoneEffectHUD
 	override void Update(float timeSlice)
 	{
 		SCR_ChimeraCharacter chimeraCharacter = SCR_ChimeraCharacter.Cast(SCR_PlayerController.GetLocalControlledEntity());
+		if (!chimeraCharacter)
+			return;
 		Faction faction = chimeraCharacter.GetFaction();
+		if (!faction || !m_PolyZoneObjectiveTriggerCapture)
+			return;
 		FactionKey factionKey = faction.GetFactionKey();
 		if (m_PolyZoneObjectiveTriggerCapture.IsCurrentFaction(factionKey))
 		{

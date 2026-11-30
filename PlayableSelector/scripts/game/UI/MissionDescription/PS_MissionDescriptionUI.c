@@ -11,6 +11,7 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 	protected TextWidget m_wMissionDescriptionHeaderText;
 	
 	protected SCR_InputButtonComponent m_hNavigationSwitchMissionDescription;
+	protected SCR_ButtonBaseComponent m_hMissionDescriptionHeaderButton;
 	protected PS_MissionDescription m_rPreviousMapDescription;
 	protected PS_MissionDescription m_rCurrentMapDescription;
 	
@@ -43,13 +44,18 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 			if (inputManager)
 				inputManager.RemoveActionListener("SwitchMissionDescription", EActionTrigger.DOWN, Action_SwitchMissionDescription);
 		}
+		if (m_hNavigationSwitchMissionDescription)
+			m_hNavigationSwitchMissionDescription.m_OnClicked.Remove(Action_SwitchMissionDescription);
+		if (m_hMissionDescriptionHeaderButton)
+			m_hMissionDescriptionHeaderButton.m_OnClicked.Remove(MissionDescriptionHeaderButtonClicked);
 		super.HandlerDeattached(w);
 	}
 	
 	void AddOnClick()
 	{
-		SCR_ButtonBaseComponent missionDescriptionHeaderButtonHandler = SCR_ButtonBaseComponent.Cast(m_wMissionDescriptionHeaderButton.FindHandler(SCR_ButtonBaseComponent));
-		missionDescriptionHeaderButtonHandler.m_OnClicked.Insert(MissionDescriptionHeaderButtonClicked);
+		m_hMissionDescriptionHeaderButton = SCR_ButtonBaseComponent.Cast(m_wMissionDescriptionHeaderButton.FindHandler(SCR_ButtonBaseComponent));
+		if (m_hMissionDescriptionHeaderButton)
+			m_hMissionDescriptionHeaderButton.m_OnClicked.Insert(MissionDescriptionHeaderButtonClicked);
 	}
 	
 	void RemoveCurrentContent(PS_MissionDescription mapDescription)

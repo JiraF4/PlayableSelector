@@ -44,6 +44,28 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 		
 		GetGame().GetCallqueue().CallLater(AddOnClick, 0);
 	}
+
+	override void HandlerDeattached(Widget w)
+	{
+		UnsubscribeEvents();
+		super.HandlerDeattached(w);
+	}
+
+	protected void UnsubscribeEvents()
+	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(AddOnClick);
+		if (m_OnClicked)
+			m_OnClicked.Remove(AlivePlayerButtonClicked);
+		if (m_PlayableContainer)
+		{
+			m_PlayableContainer.GetOnPlayerChange().Remove(UpdatePlayerWrap);
+			m_PlayableContainer.GetOnDamageStateChanged().Remove(UpdateDammage);
+			m_PlayableContainer.GetOnUnregister().Remove(RemoveSelf);
+		}
+		if (m_AlivePlayerList)
+			m_AlivePlayerList.GetOnShowDead().Remove(UpdateShowDead);
+	}
 	
 	void AddOnClick()
 	{
@@ -144,6 +166,7 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 	
 	void RemoveSelf()
 	{
+		UnsubscribeEvents();
 		m_wRoot.RemoveFromHierarchy();
 		m_AliveGroup.OnAliveRemoved(m_PlayableContainer);
 		m_AlivePlayerList.OnAliveRemoved(m_PlayableContainer);

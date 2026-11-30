@@ -14,6 +14,7 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 	protected TextWidget m_wHeaderText;
 	
 	protected int height = 32;
+	protected ref array<PS_ContextAction> m_aActions = {};
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -26,6 +27,31 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 		
 		GetGame().GetInputManager().AddActionListener("MouseLeft", EActionTrigger.UP, CloseMenu);
 		GetGame().GetInputManager().AddActionListener("MouseRight", EActionTrigger.DOWN, CloseMenu);
+	}
+
+	override void HandlerDeattached(Widget w)
+	{
+		if (GetGame())
+		{
+			InputManager inputManager = GetGame().GetInputManager();
+			if (inputManager)
+			{
+				inputManager.RemoveActionListener("MouseLeft", EActionTrigger.UP, CloseMenu);
+				inputManager.RemoveActionListener("MouseRight", EActionTrigger.DOWN, CloseMenu);
+			}
+			ScriptCallQueue callQueue = GetGame().GetCallqueue();
+			if (callQueue)
+				callQueue.Remove(MoveFromOffscreen);
+		}
+		foreach (PS_ContextAction action : m_aActions)
+		{
+			if (action && action.GetOnOnContextAction())
+				action.GetOnOnContextAction().Clear();
+		}
+		m_aActions.Clear();
+		if (s_wContextMenuWidget == w)
+			s_wContextMenuWidget = null;
+		super.HandlerDeattached(w);
 	}
 	
 	static PS_ContextMenu CreateContextMenuOnMousePosition(Widget rootWidget, string contextName)
@@ -80,6 +106,7 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 		Widget contextActionWidget = GetGame().GetWorkspace().CreateWidgets(CONTEXT_ACTION_PREFAB, m_wActionsVerticalLayout);
 		PS_ContextAction contextAction = PS_ContextAction.Cast(contextActionWidget.FindHandler(PS_ContextAction));
 		contextAction.Init(icon, quad, name, actionName, contextActionData);
+		m_aActions.Insert(contextAction);
 		height += 24;
 		return contextAction;
 	}

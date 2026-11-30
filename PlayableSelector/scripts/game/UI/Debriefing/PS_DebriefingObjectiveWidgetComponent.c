@@ -24,6 +24,15 @@ class PS_DebriefingObjectiveWidgetComponent : SCR_ScriptedWidgetComponent
 		
 		m_wCompleteButtonHandler.m_OnClicked.Insert(CompleteButtonClicked);
 	}
+
+	override void HandlerDeattached(Widget w)
+	{
+		if (m_Objective)
+			m_Objective.GetOnObjectiveUpdate().Remove(UpdateInfo);
+		if (m_wCompleteButtonHandler)
+			m_wCompleteButtonHandler.m_OnClicked.Remove(CompleteButtonClicked);
+		super.HandlerDeattached(w);
+	}
 	
 	void SetObjective(PS_Objective objective)
 	{

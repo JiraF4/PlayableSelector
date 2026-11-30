@@ -17,6 +17,14 @@ class PS_SidesRation : SCR_ScriptedWidgetComponent
 		
 		UpdateInfo(0, "", "");	
 	}
+
+	override void HandlerDeattached(Widget w)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (playableManager)
+			playableManager.m_eOnFactionChange.Remove(UpdateInfo);
+		super.HandlerDeattached(w);
+	}
 	
 	void UpdateInfo(int _playerId, FactionKey _factionKey, FactionKey _factionKeyOld)
 	{
@@ -39,14 +47,17 @@ class PS_SidesRation : SCR_ScriptedWidgetComponent
 				factionsCount[factionKey] = 1;
 		}
 		
+		array<FactionKey> toRemove = {};
 		foreach (FactionKey factionKey, PS_SidesRatioLine sidesRatioLine : m_RatioLines)
 		{
 			if (!factionsCount.Contains(factionKey))
 			{
 				sidesRatioLine.GetRootWidget().RemoveFromHierarchy();
-				m_RatioLines.Remove(factionKey);
+				toRemove.Insert(factionKey);
 			}
 		}
+		foreach (FactionKey factionKey : toRemove)
+			m_RatioLines.Remove(factionKey);
 		
 		foreach (FactionKey factionKey, int count : factionsCount)
 		{

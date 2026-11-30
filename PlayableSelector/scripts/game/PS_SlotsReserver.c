@@ -8,7 +8,12 @@ class PS_ReservedPlayerIdentitiesConfig: JsonApiStruct
 {
 	ref array<string> GUIDS = new array<string>;
 	
-	void DSGameConfig()
+	/**
+	 * @issue BUG-112
+	 * @cause Constructor was named DSGameConfig() instead of PS_ReservedPlayerIdentitiesConfig(), so RegV("GUIDS") never executed.
+	 * @solution Rename constructor to match class name.
+	 */
+	void PS_ReservedPlayerIdentitiesConfig()
 	{
 		RegV("GUIDS");
 	}
@@ -45,6 +50,9 @@ class PS_SlotsReserver : ScriptComponent
 					m_aPlayerIdentities.Insert(GUID);
 				}
 			}
+		Print(string.Format("[PS_SlotsReserver] Loaded %1 reserved GUID(s)", m_aPlayerIdentities.Count()), LogLevel.NORMAL);
+		if (m_bEnabled && m_aPlayerIdentities.IsEmpty())
+			Print("[PS_SlotsReserver] Enabled with 0 reserved GUIDs configured.", LogLevel.WARNING);
 		
 		DSSession dSSession = GetGame().GetBackendApi().GetDSSession();
 		if (dSSession)
