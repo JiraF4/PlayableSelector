@@ -26,10 +26,6 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 	protected PS_EventHandlerComponent m_LabelEventHandler;
 	
 	protected float m_fClickIgnoreTime;
-	// TEMP_DIAG: temporary fields for spectator nickname investigation
-	protected int m_iDiagLastPlayerId = -999;
-	protected bool m_bDiagLoggedNoPlayable = false;
-	protected bool m_bDiagLoggedEmptyName = false;
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -164,98 +160,40 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		uiInfo.SetIconTo(m_wSpectatorLabelIcon);
 	}
 	
-	// TEMP_DIAG: log label state on hover/select to diagnose missing nicknames
-	protected void DiagLogState(string reason)
-	{
-		RplId rplId = RplId.Invalid();
-		if (m_cPlayableComponent)
-			rplId = m_cPlayableComponent.GetRplId();
-		float labelOp = -1;
-		bool labelVis = false;
-		if (m_wSpectatorLabel)
-		{
-			labelOp = m_wSpectatorLabel.GetOpacity();
-			labelVis = m_wSpectatorLabel.IsVisible();
-		}
-		string part1 = string.Format("[PS_SpecDiag][%1] ent=%2 hasPC=%3 rpl=%4 pid=%5 text='%6'",
-			reason, m_eChimeraCharacter, m_cPlayableComponent != null, rplId, m_iDiagLastPlayerId, m_sLastLabelText);
-		string part2 = string.Format("dist=%1 labelOp=%2 labelVis=%3 rootOp=%4 sel=%5 hover=%6 dead=%7",
-			m_fDistanceToIcon, labelOp, labelVis, m_wRoot.GetOpacity(), m_bSelected, m_bForceShowName, m_bDead);
-		Print(part1 + " " + part2, LogLevel.NORMAL);
-	}
-
-	override void SetSelected(bool selected)
-	{
-		bool changed = (selected != m_bSelected);
-		super.SetSelected(selected);
-		if (selected && changed)
-			DiagLogState("Select");
-	}
-
-	override bool OnMouseEnter(Widget w, int x, int y)
-	{
-		bool res = super.OnMouseEnter(w, x, y);
-		DiagLogState("Hover");
-		return res;
-	}
-
 	override void UpdateLabel()
 	{
-		if (!m_cPlayableComponent)
+		if (m_cPlayableComponent)
 		{
-			if (!m_bDiagLoggedNoPlayable)
+			// RichTextWidget inside a SizeToContent container skips layout/mesh rebuild while hidden in hierarchy;
+			// resetting the cache when hidden forces SetText to re-apply once the spectator UI is shown again.
+			if (!m_wSpectatorLabelText || !m_wSpectatorLabelText.IsVisibleInHierarchy())
 			{
-				m_bDiagLoggedNoPlayable = true;
-				DiagLogState("NoPlayable");
+				m_sLastLabelText = "";
 			}
-		}
-		else
-		{
-			int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
-			// Fallback: if the RplId was never registered (e.g. clone-and-teleport from unstuck mod),
-			// try the LIVE mapping, then resolve from the entity's network owner.
-			if (playerId <= 0)
-				playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
-			if (playerId <= 0 && m_eChimeraCharacter)
+			else
 			{
-				int ownerId = GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(m_eChimeraCharacter);
-				if (ownerId > 0)
-					playerId = ownerId;
-			}
-			string newText;
-			bool hasText = false;
-			if (playerId > 0)
-			{
-				string playerName = m_PlayableManager.GetPlayerName(playerId);
-				if (playerName != "")
+				int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
+				// Fallback: if the RplId was never registered (e.g. clone-and-teleport from unstuck mod),
+				// try the LIVE mapping, then resolve from the entity's network owner.
+				if (playerId <= 0)
+					playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
+				if (playerId <= 0 && m_eChimeraCharacter)
 				{
-					newText = playerName;
-					hasText = true;
-					m_bDiagLoggedEmptyName = false;
+					int ownerId = GetGame().GetPlayerManager().GetPlayerIdFromControlledEntity(m_eChimeraCharacter);
+					if (ownerId > 0)
+						playerId = ownerId;
 				}
-				else if (!m_bDiagLoggedEmptyName)
+				string newText;
+				if (playerId > 0)
+					newText = m_PlayableManager.GetPlayerName(playerId);
+				if (newText == "")
+					newText = m_cPlayableComponent.GetName();
+				// Only touch the widget when the text actually changed (was an unconditional SetText every frame).
+				if (newText != m_sLastLabelText)
 				{
-					m_bDiagLoggedEmptyName = true;
-					m_iDiagLastPlayerId = playerId;
-					DiagLogState("EmptyName");
+					m_wSpectatorLabelText.SetText(newText);
+					m_sLastLabelText = newText;
 				}
-				// name not ready yet: keep current text (matches the old "do nothing" branch)
-			} else {
-				newText = m_cPlayableComponent.GetName();
-				hasText = true;
-			}
-			// Only touch the widget when the text actually changed (was an unconditional SetText every frame).
-			if (hasText && newText != m_sLastLabelText)
-			{
-				m_wSpectatorLabelText.SetText(newText);
-				m_sLastLabelText = newText;
-				m_iDiagLastPlayerId = playerId;
-				DiagLogState("SetText");
-			}
-			else if (playerId != m_iDiagLastPlayerId)
-			{
-				m_iDiagLastPlayerId = playerId;
-				DiagLogState("PidChanged");
 			}
 		}
 
