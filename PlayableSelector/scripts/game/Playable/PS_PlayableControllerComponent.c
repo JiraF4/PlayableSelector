@@ -283,6 +283,72 @@ class PS_PlayableControllerComponent : ScriptComponent
 		freezeManager.StartHardFreeze_S(seconds);
 	}
 
+	// ------ StageTimer ------
+	void StageTimerPause()
+	{
+		Rpc(RpcAsk_StageTimerPause);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	void RpcAsk_StageTimerPause()
+	{
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=StageTimerPause", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()));
+			return;
+		}
+
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (stageTimer)
+			stageTimer.Pause_S();
+	}
+
+	void StageTimerStart()
+	{
+		Rpc(RpcAsk_StageTimerStart);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	void RpcAsk_StageTimerStart()
+	{
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=StageTimerStart", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()));
+			return;
+		}
+
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (stageTimer)
+			stageTimer.Start_S();
+	}
+
+	void StageTimerSet(int seconds, bool isRelative)
+	{
+		Rpc(RpcAsk_StageTimerSet, seconds, isRelative);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	void RpcAsk_StageTimerSet(int seconds, bool isRelative)
+	{
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=StageTimerSet", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()));
+			return;
+		}
+
+		seconds = Math.Clamp(seconds, -86400, 86400);
+
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (stageTimer)
+			stageTimer.AdjustTimer_S(seconds, isRelative);
+	}
+
 	void FreezeTimerAdvance(int time)
 	{
 		Rpc(RPC_FreezeTimerAdvance, time);

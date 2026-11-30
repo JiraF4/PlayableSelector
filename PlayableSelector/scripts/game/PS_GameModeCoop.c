@@ -45,6 +45,71 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", UIWidgets.EditBox, "", category: "")]
 	int m_iDisableTime;
 
+	[Attribute("1", UIWidgets.CheckBox, "Enable automatic stage transition timer.", category: "Reforger Lobby")]
+	protected bool m_bStageTimerEnabled;
+
+	[Attribute("1", UIWidgets.CheckBox, "Send system notification 3 seconds before automatic stage transition.", category: "Reforger Lobby")]
+	protected bool m_bStageTimerNotifications;
+
+	[Attribute("1", UIWidgets.CheckBox, "Show elapsed stage timer on active stage button when auto-advance is disabled.", category: "Reforger Lobby")]
+	protected bool m_bStageElapsedTimerEnabled;
+
+	[Attribute("8", UIWidgets.EditBox, "Minimum players required to start the PREGAME stage timer. 0 starts immediately.", category: "Reforger Lobby")]
+	protected int m_iStageMinPlayers;
+
+	[Attribute("0", UIWidgets.EditBox, "Auto-advance duration for Mission Preview (PREGAME) in ms. 0 to disable.", category: "Reforger Lobby")]
+	protected int m_iStagePreviewTime;
+
+	[Attribute("0", UIWidgets.EditBox, "Auto-advance duration for Lobby (SLOTSELECTION) in ms. 0 to disable.", category: "Reforger Lobby")]
+	protected int m_iStageSlotsTime;
+
+	[Attribute("600000", UIWidgets.EditBox, "Auto-advance duration for Briefing in ms. 0 to disable.", category: "Reforger Lobby")]
+	protected int m_iStageBriefingTime;
+
+	[Attribute("0", UIWidgets.EditBox, "Auto-advance duration for Debriefing in ms. 0 to disable.", category: "Reforger Lobby")]
+	protected int m_iStageDebriefingTime;
+
+	bool IsStageTimerManagedExternally()
+	{
+		return false;
+	}
+
+	bool IsStageTimerEnabled()
+	{
+		return m_bStageTimerEnabled && !IsStageTimerManagedExternally();
+	}
+
+	bool IsStageTimerNotificationsEnabled()
+	{
+		return m_bStageTimerNotifications;
+	}
+
+	bool IsStageElapsedTimerEnabled()
+	{
+		return m_bStageElapsedTimerEnabled;
+	}
+
+	int GetStageMinPlayers()
+	{
+		return m_iStageMinPlayers;
+	}
+
+	int GetStageTimerDurationMs(SCR_EGameModeState state)
+	{
+		switch (state)
+		{
+			case SCR_EGameModeState.PREGAME:
+				return m_iStagePreviewTime;
+			case SCR_EGameModeState.SLOTSELECTION:
+				return m_iStageSlotsTime;
+			case SCR_EGameModeState.BRIEFING:
+				return m_iStageBriefingTime;
+			case SCR_EGameModeState.DEBRIEFING:
+				return m_iStageDebriefingTime;
+		}
+		return 0;
+	}
+
 	[Attribute("0", UIWidgets.CheckBox, "Disables text chat for alive players on game stage. Admins can always see text chat.", category: "Reforger Lobby")]
 	protected bool m_bDisableChat;
 
@@ -230,6 +295,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				srvScenario,
 				srvPlayerLimit,
 				srvIsModded);
+
+			PS_StageTimerManager stageTimer = PS_StageTimerManager.Cast(FindComponent(PS_StageTimerManager));
+			if (stageTimer)
+				stageTimer.Initialize_S(this);
 		}
 
 		// Disable vanilla team-kill auto-kick: the lobby mod handles its own kill tracking
@@ -408,6 +477,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		invoker.Insert(CopyAllMarkersToClipboard_Callback);
 		invoker = chatPanelManager.GetCommandInvoker("lmc");
 		invoker.Insert(LoadAllMarkersToClipboard_Callback);
+		invoker = chatPanelManager.GetCommandInvoker("start");
+		invoker.Insert(StageTimerStart_Callback);
+		invoker = chatPanelManager.GetCommandInvoker("pause");
+		invoker.Insert(StageTimerPause_Callback);
+		invoker = chatPanelManager.GetCommandInvoker("timer");
+		invoker.Insert(StageTimerSet_Callback);
 	}
 	
 	
@@ -580,6 +655,84 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 
 		playableController.HardFreeze(0);
+	}
+
+	void StageTimerStart_Callback(SCR_ChatPanel panel, string data)
+	{
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (!stageTimer || !stageTimer.IsTimerEnabled())
+			return;
+
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playerController)
+			return;
+
+		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
+		if (playableController)
+			playableController.StageTimerStart();
+	}
+
+	void StageTimerPause_Callback(SCR_ChatPanel panel, string data)
+	{
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (!stageTimer || !stageTimer.IsTimerEnabled())
+			return;
+
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playerController)
+			return;
+
+		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
+		if (playableController)
+			playableController.StageTimerPause();
+	}
+
+	void StageTimerSet_Callback(SCR_ChatPanel panel, string data)
+	{
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (!stageTimer || !stageTimer.IsTimerEnabled())
+			return;
+
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playerController)
+			return;
+
+		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
+		if (!playableController)
+			return;
+
+		data = data.Trim();
+		if (data.IsEmpty())
+			return;
+
+		if (data.StartsWith("+") || data.StartsWith("-"))
+		{
+			string numStr = data.Substring(1, data.Length() - 1).Trim();
+			int delta = numStr.ToInt();
+			if (delta <= 0)
+				return;
+
+			if (data.StartsWith("-"))
+				delta = -delta;
+
+			playableController.StageTimerSet(delta, true);
+			return;
+		}
+
+		int seconds = data.ToInt();
+		if (seconds <= 0)
+			return;
+
+		playableController.StageTimerSet(seconds, false);
 	}
 
 	void SpawnPosition_Callback(SCR_ChatPanel panel, string data)
@@ -1442,6 +1595,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				playableManager.CancelStartTimer_S();
 		}
 		m_OnGameStateChange.Invoke(state);
+		if (Replication.IsServer())
+		{
+			PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+			if (stageTimer)
+				stageTimer.OnGameStateChanged_S(state);
+		}
 
 		PS_VoNRoomsManager vonMgr = PS_VoNRoomsManager.GetInstance();
 		if (Replication.IsServer() && vonMgr)

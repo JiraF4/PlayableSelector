@@ -60,12 +60,26 @@ ButtonWidgetClass {
          Name "StateText"
          Slot OverlayWidgetSlot "{5EB10008D4DC6DB3}" {
           HorizontalAlign 0
-          Padding 8 8 16 8
+          Padding 8 8 12 8
          }
          Color 0.216 0.216 0.216 1
          Text "MISSION PREVIEW"
          "Font Size" 20
          "Min Font Size" 20
+        }
+        TextWidgetClass "{5EB10003D5163632}" {
+         Name "StageTimerText"
+         Slot OverlayWidgetSlot "{5EB10008D4DC6DB4}" {
+          HorizontalAlign 2
+          VerticalAlign 1
+          Padding 0 8 8 8
+         }
+         "Is Visible" 0
+         Color 1 1 1 1
+         Text "00:00"
+         "Font Size" 16
+         "Min Font Size" 16
+         "Horizontal Alignment" Right
         }
        }
       }

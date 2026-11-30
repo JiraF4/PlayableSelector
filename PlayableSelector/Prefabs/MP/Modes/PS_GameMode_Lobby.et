@@ -43,6 +43,8 @@ PS_GameModeCoop : "{0F307326459A1395}Prefabs/MP/Modes/GameMode_Base.et" {
   }
   PS_FreezeManager "{E2F3A4B5C6D70123}" {
   }
+  PS_StageTimerManager "{E2F3A4B5C6D70124}" {
+  }
   PS_TrackerManager "{F1A2B3C4D5E60001}" {
   }
 

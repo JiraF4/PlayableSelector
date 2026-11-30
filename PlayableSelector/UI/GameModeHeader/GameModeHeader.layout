@@ -132,17 +132,37 @@ FrameWidgetClass {
        {
         SizeLayoutWidgetClass "{5EB2902E629DFD43}" {
          Prefab "{5EB2902E629DFD43}"
+         WidthOverride 196
          {
           FrameWidgetClass "{5EB100017BC764F4}" {
            Prefab "{5EB100017BC764F4}"
            {
+            ImageWidgetClass "{5EB10001224C7F50}" {
+             Prefab "{5EB10001224C7F50}"
+             Slot FrameWidgetSlot "{5EB100028E787477}" {
+              SizeX 196
+              OffsetRight -196
+             }
+            }
             OverlayWidgetClass "{5EB1000388A8E58A}" {
              Prefab "{5EB1000388A8E58A}"
+             Slot FrameWidgetSlot "{5EB1000388A8E5FE}" {
+              SizeX 196
+              OffsetRight -196
+             }
              {
               TextWidgetClass "{5EB10003D5163631}" {
                Prefab "{5EB10003D5163631}"
                Text "#PS-GameModeHeader_Preview"
               }
+             }
+            }
+            ImageWidgetClass "{60D306FC2F8F4C3A}" {
+             Prefab "{60D306FC2F8F4C3A}"
+             Slot FrameWidgetSlot "{5EA8C93CB43A445D}" {
+              PositionX 169
+              OffsetLeft 169
+              OffsetRight -193
              }
             }
            }
