@@ -183,6 +183,7 @@ class PS_MissionDataPlayerKill : JsonApiStruct
 	int Time;
 	int SystemTime;
 	float Distance;
+	bool TeamKill;
 
 	void PS_MissionDataPlayerKill()
 	{

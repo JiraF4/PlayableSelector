@@ -1075,64 +1075,53 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 		killInfo.m_iMatchTimeSeconds = Math.Round(GetElapsedTime());
 
-		// Resolve victim faction: in-world entity first, then slot prefab, then player faction
-		FactionKey victimFaction = "";
-		if (playerEntity)
-		{
-			SCR_ChimeraCharacter vChar = SCR_ChimeraCharacter.Cast(playerEntity);
-			if (vChar && vChar.GetFaction())
-				victimFaction = vChar.GetFaction().GetFactionKey();
-			else
-			{
-				FactionAffiliationComponent fAffil = FactionAffiliationComponent.Cast(playerEntity.FindComponent(FactionAffiliationComponent));
-				if (fAffil && fAffil.GetAffiliatedFaction())
-					victimFaction = fAffil.GetAffiliatedFaction().GetFactionKey();
-			}
-		}
-		if (victimFaction == "" && playerId > 0 && pm)
-		{
-			victimFaction = pm.GetSlotFactionForPlayer(playerId);
-			if (victimFaction == "")
-				victimFaction = pm.GetPlayerFactionKey(playerId);
-			if (victimFaction == "")
-				victimFaction = pm.GetPlayerFactionKeyRemembered(playerId);
-		}
+		// Resolve victim and killer factions: in-world entity first, then slot prefab, then player faction
+		FactionKey victimFaction = ResolveKillParticipantFaction(playerId, playerEntity, pm);
 		killInfo.m_sVictimFactionKey = victimFaction;
 
-		// Resolve killer faction: in-world entity (character or vehicle), then slot prefab, then player faction
-		FactionKey killerFaction = "";
-		if (killerEntity)
-		{
-			SCR_ChimeraCharacter kChar = SCR_ChimeraCharacter.Cast(killerEntity);
-			if (kChar && kChar.GetFaction())
-				killerFaction = kChar.GetFaction().GetFactionKey();
-			else
-			{
-				FactionAffiliationComponent fAffil = FactionAffiliationComponent.Cast(killerEntity.FindComponent(FactionAffiliationComponent));
-				if (fAffil && fAffil.GetAffiliatedFaction())
-					killerFaction = fAffil.GetAffiliatedFaction().GetFactionKey();
-			}
-		}
-		if (killerFaction == "" && killerPlayerId > 0 && pm)
-		{
-			killerFaction = pm.GetSlotFactionForPlayer(killerPlayerId);
-			if (killerFaction == "")
-				killerFaction = pm.GetPlayerFactionKey(killerPlayerId);
-			if (killerFaction == "")
-				killerFaction = pm.GetPlayerFactionKeyRemembered(killerPlayerId);
-		}
+		FactionKey killerFaction = ResolveKillParticipantFaction(killerPlayerId, killerEntity, pm);
 		killInfo.m_sKillerFactionKey = killerFaction;
 
-		if (playerId > 0 && killerPlayerId > 0 && pm)
-		{
-			if (victimFaction != "" && victimFaction == killerFaction && playerId != killerPlayerId)
-				killInfo.m_bIsTeamKill = true;
-		}
+		killInfo.m_bIsTeamKill = IsAlliedKill(playerId, killerPlayerId, victimFaction, killerFaction);
 
 		string killData = BuildKillData(killInfo);
 		PrintFormat("[PS_GameModeCoop] BroadcastKillEventData victimId=%1 killerId=%2 dataLen=%3", killInfo.m_iVictimPlayerId, killInfo.m_iKillerPlayerId, killData.Length());
 		Rpc(RPC_BroadcastKillEvent, killData);
 		RPC_BroadcastKillEvent(killData);
+	}
+
+	static FactionKey ResolveKillParticipantFaction(int playerId, IEntity entity, PS_PlayableManager pm)
+	{
+		FactionKey factionKey = "";
+		if (entity)
+		{
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(entity);
+			if (character && character.GetFaction())
+				factionKey = character.GetFaction().GetFactionKey();
+			else
+			{
+				FactionAffiliationComponent fAffil = FactionAffiliationComponent.Cast(entity.FindComponent(FactionAffiliationComponent));
+				if (fAffil && fAffil.GetAffiliatedFaction())
+					factionKey = fAffil.GetAffiliatedFaction().GetFactionKey();
+			}
+		}
+		if (factionKey == "" && playerId > 0 && pm)
+		{
+			factionKey = pm.GetSlotFactionForPlayer(playerId);
+			if (factionKey == "")
+				factionKey = pm.GetPlayerFactionKey(playerId);
+			if (factionKey == "")
+				factionKey = pm.GetPlayerFactionKeyRemembered(playerId);
+		}
+		return factionKey;
+	}
+
+	static bool IsAlliedKill(int victimPlayerId, int killerPlayerId, FactionKey victimFaction, FactionKey killerFaction)
+	{
+		if (victimPlayerId <= 0 || killerPlayerId <= 0 || victimPlayerId == killerPlayerId)
+			return false;
+
+		return PS_AllianceManagerComponent.AreFactionsAllied(victimFaction, killerFaction);
 	}
 
 	protected string BuildKillData(PS_KillInfo killInfo)
@@ -1618,6 +1607,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			// Possession can settle after the state-change invokers complete.
 			GetGame().GetCallqueue().CallLater(vonMgr.UpdateAllParked_S, 0, false);
 		}
+
+		if (Replication.IsServer() && vonMgr && state != SCR_EGameModeState.BRIEFING)
+			vonMgr.EvictInvalidAllianceMembers_S();
 
 		switch (state)
 		{

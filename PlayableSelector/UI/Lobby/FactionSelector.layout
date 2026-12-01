@@ -104,6 +104,41 @@ ButtonWidgetClass {
           }
          }
         }
+        FrameWidgetClass "{6B10A11A00000301}" {
+         Name "AllianceTagFrame"
+         Slot LayoutSlot "{6B10A11A00000302}" {
+         }
+         {
+          ImageWidgetClass "{6B10A11A00000303}" {
+           Name "AllianceTagBackground"
+           Slot FrameWidgetSlot "{6B10A11A00000304}" {
+            OffsetLeft 0
+            OffsetTop 0
+            SizeX 224
+            OffsetRight -224
+            SizeY 24
+            OffsetBottom -24
+           }
+           Color 0.002 0.002 0.002 0.9
+          }
+          TextWidgetClass "{6B10A11A00000305}" {
+           Name "AllianceTag"
+           Slot FrameWidgetSlot "{6B10A11A00000306}" {
+            OffsetLeft 4
+            OffsetTop 0
+            SizeX 216
+            OffsetRight -220
+            SizeY 24
+            OffsetBottom -24
+           }
+           Text ""
+           "Font Size" 18
+           "Min Font Size" 16
+           "Horizontal Alignment" Center
+           "Vertical Alignment" Center
+          }
+         }
+        }
         FrameWidgetClass "{5E7CF04135CB24E6}" {
          Name "FrameCounter"
          Slot LayoutSlot "{5E7CF04135CB24CC}" {

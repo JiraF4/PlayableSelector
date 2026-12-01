@@ -252,12 +252,16 @@ class PS_MissionDataManager : ScriptComponent
 	void OnPlayerKilled(int playerId, IEntity playerEntity, IEntity killerEntity, notnull Instigator killer)
 	{
 		int killerId = killer.GetInstigatorPlayerID();
-		
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		FactionKey victimFaction = PS_GameModeCoop.ResolveKillParticipantFaction(playerId, playerEntity, pm);
+		FactionKey killerFaction = PS_GameModeCoop.ResolveKillParticipantFaction(killerId, killerEntity, pm);
+
 		PS_MissionDataPlayerKill missionDataPlayerKill = new PS_MissionDataPlayerKill();
 		missionDataPlayerKill.InstigatorId = killerId;
 		missionDataPlayerKill.m_iPlayerId = playerId;
 		missionDataPlayerKill.Time = GetGame().GetWorld().GetWorldTime();
 		missionDataPlayerKill.SystemTime = System.GetUnixTime();
+		missionDataPlayerKill.TeamKill = PS_GameModeCoop.IsAlliedKill(playerId, killerId, victimFaction, killerFaction);
 		// Distance (killer -> victim at death), carried over from the now-removed damage-path kill so the kill log
 		// keeps it. killerEntity is null for non-instigated deaths -> leave distance at default in that case.
 		if (playerEntity && killerEntity)

@@ -1499,6 +1499,16 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{6B10A11A00000101}" {
+   Id "PS-VoNRoom_AllianceCommand"
+   Target_en_us "Alliance HQ"
+   Target_fr_fr "QG de l'alliance"
+   Target_es_es "Mando de alianza"
+   Target_pl_pl "Sztab sojuszu"
+   Target_ru_ru "Командование союза"
+   Target_pt_br "Comando da aliança"
+   Target_uk_ua "Командування союзу"
+  }
   CustomStringTableItem "{A90D3742C4B16002}" {
    Id "PS-VoNRoom_Deafen"
    Target_en_us "Deafen"
@@ -1590,7 +1600,6 @@ StringTable {
    Author "zazul"
    LastChanged "zazul"
   }
- }
   CustomStringTableItem "{67F8C10200000040}" {
    Id "PS-KillList_CauseBleeding"
    Target_en_us "Bleeding"
@@ -1719,4 +1728,5 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+ }
 }

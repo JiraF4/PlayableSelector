@@ -35,10 +35,13 @@ class PS_VoNRoomsManager : ScriptComponent
 	{
 		RegisterChannelLocal(GetLobbyChannelKey(), 0);
 		m_bRplLoaded = Replication.IsServer();
+		if (Replication.IsServer() && GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().CallLater(RegisterAllianceHooks_S, 0, false);
 	}
 
 	override void OnDelete(IEntity owner)
 	{
+		GetGame().GetCallqueue().Remove(RegisterAllianceHooks_S);
 		GetGame().GetCallqueue().Remove(ResolveSlotChannels_S);
 		GetGame().GetCallqueue().Remove(MutePendingProxyRadios);
 		GetGame().GetCallqueue().Remove(RepositionPendingProxies);
@@ -46,7 +49,19 @@ class PS_VoNRoomsManager : ScriptComponent
 		GetGame().GetCallqueue().Remove(FireJIPEvents);
 		GetGame().GetCallqueue().Remove(UpdateParked_S);
 		GetGame().GetCallqueue().Remove(UpdateAllParked_S);
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		if (pm)
+			pm.GetOnFactionChange().Remove(OnPlayerFactionChanged_S);
 		super.OnDelete(owner);
+	}
+
+	protected void RegisterAllianceHooks_S()
+	{
+		if (!Replication.IsServer())
+			return;
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		if (pm)
+			pm.GetOnFactionChange().Insert(OnPlayerFactionChanged_S);
 	}
 
 	static PS_VoNRoomsManager GetInstance()
@@ -130,6 +145,25 @@ class PS_VoNRoomsManager : ScriptComponent
 		return "Command_" + factionKey;
 	}
 
+	static string GetAllianceChannelKey(string allianceId)
+	{
+		return "Alliance_" + allianceId;
+	}
+
+	static bool IsAllianceChannelKey(string channelKey)
+	{
+		return channelKey.StartsWith("Alliance_");
+	}
+
+	// Alliance ID from "Alliance_{id}", empty otherwise.
+	static string GetChannelKeyAllianceId(string channelKey)
+	{
+		if (!channelKey.StartsWith("Alliance_"))
+			return "";
+
+		return channelKey.Substring(9, channelKey.Length() - 9);
+	}
+
 	static string GetPublicChannelKey(int playerId)
 	{
 		return string.Format("Public_%1", playerId);
@@ -210,6 +244,14 @@ class PS_VoNRoomsManager : ScriptComponent
 		if (factionKey != "")
 			return GetGame().GetFactionManager().GetFactionByKey(factionKey) != null;
 
+		string allianceId = GetChannelKeyAllianceId(channelKey);
+		if (allianceId != "")
+		{
+			if (channelKey != GetAllianceChannelKey(allianceId))
+				return false;
+			return PS_AllianceManagerComponent.IsSharedBriefingEnabled(allianceId);
+		}
+
 		int groupId;
 		string groupFaction;
 		if (!ParseGroupChannelKey(channelKey, groupId, groupFaction) || groupId < 0 || groupFaction == "")
@@ -258,6 +300,23 @@ class PS_VoNRoomsManager : ScriptComponent
 				return gameMode.GetState() == SCR_EGameModeState.BRIEFING || gameMode.m_bPublicCommandBriefing || pm.IsPlayerGroupLeader(playerId);
 			return true;
 		}
+		string allianceId = GetChannelKeyAllianceId(channelKey);
+		if (allianceId != "")
+		{
+			if (gameMode.GetState() != SCR_EGameModeState.BRIEFING)
+				return false;
+			if (pm.GetPlayableByPlayer(playerId) == RplId.Invalid())
+				return false;
+			string slotFaction = pm.GetSlotFactionForPlayer(playerId);
+			if (slotFaction == "")
+				return false;
+			PS_AllianceManagerComponent allianceMgr = PS_AllianceManagerComponent.GetInstance();
+			if (!allianceMgr || !allianceMgr.IsReady())
+				return false;
+			if (allianceMgr.GetAllianceId(slotFaction) != allianceId)
+				return false;
+			return PS_AllianceManagerComponent.IsSharedBriefingEnabled(allianceId);
+		}
 		int groupId;
 		string groupFaction;
 		return ParseGroupChannelKey(channelKey, groupId, groupFaction) && groupFaction == playerFaction;
@@ -294,11 +353,49 @@ class PS_VoNRoomsManager : ScriptComponent
 	{
 		if (!Replication.IsServer() || playerId <= 0 || !GetGame().GetPlayerManager().IsPlayerConnected(playerId) || !IsChannelKeyValid(channelKey))
 			return;
+		// Even admin moves must not place an outsider or non-BRIEFING player into an alliance room.
+		if (IsAllianceChannelKey(channelKey) && !CanPlayerJoinChannel(playerId, channelKey))
+			return;
 		if (GetPlayerChannel(playerId) == channelKey)
 			return;
 		InitChannelIfNeeded(channelKey);
 		RpcDo_SetPlayerChannel(playerId, channelKey);
 		Rpc(RpcDo_SetPlayerChannel, playerId, channelKey);
+	}
+
+	protected void OnPlayerFactionChanged_S(int playerId, FactionKey factionKey, FactionKey oldFactionKey)
+	{
+		if (!Replication.IsServer() || playerId <= 0)
+			return;
+
+		string currentChannel = GetPlayerChannel(playerId);
+		if (IsAllianceChannelKey(currentChannel) && !CanPlayerJoinChannel(playerId, currentChannel))
+			EvictPlayerFromAllianceChannel_S(playerId);
+	}
+
+	void EvictInvalidAllianceMembers_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		array<int> toEvict = {};
+		foreach (int playerId, string channelKey : m_mPlayerChannels)
+		{
+			if (IsAllianceChannelKey(channelKey) && !CanPlayerJoinChannel(playerId, channelKey))
+				toEvict.Insert(playerId);
+		}
+
+		foreach (int playerId : toEvict)
+			EvictPlayerFromAllianceChannel_S(playerId);
+	}
+
+	protected void EvictPlayerFromAllianceChannel_S(int playerId)
+	{
+		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (gameMode)
+			gameMode.AssignPhaseVoiceChannel(playerId);
+		else
+			SetPlayerChannel_S(playerId, GetLobbyChannelKey());
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
@@ -376,7 +473,7 @@ class PS_VoNRoomsManager : ScriptComponent
 		{
 			if (!GetGame().GetPlayerManager().IsPlayerConnected(playerId))
 				continue;
-			if (gameMode && gameMode.GetState() != SCR_EGameModeState.GAME)
+			if (gameMode && (gameMode.GetState() != SCR_EGameModeState.GAME || IsAllianceChannelKey(GetPlayerChannel(playerId))))
 				gameMode.AssignPhaseVoiceChannel(playerId);
 			UpdateParked_S(playerId);
 		}

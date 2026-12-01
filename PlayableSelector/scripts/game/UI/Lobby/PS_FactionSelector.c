@@ -24,6 +24,8 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 	protected ImageWidget m_wFactionColor;
 	protected TextWidget m_wFactionCounter;
 	protected ImageWidget m_wLockImage;
+	protected Widget m_wAllianceTagFrame;
+	protected TextWidget m_wAllianceTag;
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -41,6 +43,9 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		m_wFactionColor = ImageWidget.Cast(w.FindAnyWidget("FactionColor"));
 		m_wFactionCounter = TextWidget.Cast(w.FindAnyWidget("FactionCounter"));
 		m_wLockImage = ImageWidget.Cast(w.FindAnyWidget("LockImage"));
+		m_wAllianceTagFrame = w.FindAnyWidget("AllianceTagFrame");
+		m_wAllianceTag = TextWidget.Cast(w.FindAnyWidget("AllianceTag"));
+		ClearAllianceTag();
 		
 		// Buttons
 		m_OnClicked.Insert(OnClicked);
@@ -110,6 +115,34 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 	Faction GetFaction()
 	{
 		return m_faction;
+	}
+
+	void SetAllianceTag(string allianceName)
+	{
+		if (allianceName == "")
+		{
+			ClearAllianceTag();
+			return;
+		}
+
+		if (m_wAllianceTag)
+		{
+			m_wAllianceTag.SetText(allianceName);
+			m_wAllianceTag.SetVisible(true);
+		}
+		if (m_wAllianceTagFrame)
+			m_wAllianceTagFrame.SetVisible(true);
+	}
+
+	void ClearAllianceTag()
+	{
+		if (m_wAllianceTag)
+		{
+			m_wAllianceTag.SetText("");
+			m_wAllianceTag.SetVisible(false);
+		}
+		if (m_wAllianceTagFrame)
+			m_wAllianceTagFrame.SetVisible(false);
 	}
 	
 	// --------------------------------------------------------------------------------------------------------------------------------

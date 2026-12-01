@@ -49,7 +49,14 @@ modded class SCR_MapMarkerSyncComponent
 		if (!PS_CanEditSharedMarkers())
 			return;
 
+		SCR_MapMarkerManagerComponent markerMgr = SCR_MapMarkerManagerComponent.GetInstance();
+		if (markerMgr)
+			markerMgr.PS_CapturePendingRemoveAccess_S(markerID);
+
 		super.RPC_AskRemoveStaticMarker(markerID);
+
+		if (markerMgr)
+			markerMgr.PS_ClearPendingRemoveAccess_S(markerID);
 	}
 
 	//! Never clears markers on disconnect. The vanilla loop advances only when the removal

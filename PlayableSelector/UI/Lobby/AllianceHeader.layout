@@ -1,0 +1,96 @@
+OverlayWidgetClass {
+ Name "AllianceHeader"
+ Slot LayoutSlot "{6B10A11A00000201}" {
+  Padding 0 0 0 0
+ }
+ components {
+  PS_AllianceHeader "{6B10A11A00000202}" {
+  }
+ }
+ {
+  FrameWidgetClass "{6B10A11A00000203}" {
+   Name "HeaderFrame"
+   Slot OverlayWidgetSlot "{6B10A11A00000204}" {
+    Padding 8 4 8 4
+   }
+   {
+    ImageWidgetClass "{6B10A11A00000205}" {
+     Name "AllianceBackground"
+     Slot FrameWidgetSlot "{6B10A11A00000206}" {
+      OffsetLeft 0
+      OffsetTop 0
+      SizeX 240
+      OffsetRight -240
+      SizeY 40
+      OffsetBottom -40
+     }
+     Color 0.02 0.02 0.02 0.9
+    }
+    ImageWidgetClass "{6B10A11A00000207}" {
+     Name "AllianceColor"
+     Slot FrameWidgetSlot "{6B10A11A00000208}" {
+      OffsetLeft 0
+      OffsetTop 0
+      SizeX 6
+      OffsetRight -6
+      SizeY 40
+      OffsetBottom -40
+     }
+     Color 1 1 1 1
+    }
+    ImageWidgetClass "{6B10A11A00000209}" {
+     Name "AllianceFlag"
+     Slot FrameWidgetSlot "{6B10A11A0000020A}" {
+      PositionX 12
+      OffsetLeft 12
+      PositionY 8
+      OffsetTop 8
+      SizeX 32
+      OffsetRight -44
+      SizeY 24
+      OffsetBottom -32
+     }
+     Size 32 24
+    }
+    TextWidgetClass "{6B10A11A0000020B}" {
+     Name "AllianceName"
+     Slot FrameWidgetSlot "{6B10A11A0000020C}" {
+      PositionX 50
+      OffsetLeft 50
+      PositionY 0
+      OffsetTop 0
+      SizeX 126
+      OffsetRight -176
+      SizeY 40
+      OffsetBottom -40
+     }
+     Text "Alliance"
+     "Font Size" 20
+     "Min Font Size" 16
+     "Vertical Alignment" Center
+     FontProperties FontProperties "{6B10A11A0000020D}" {
+      Bold 1
+     }
+    }
+    TextWidgetClass "{6B10A11A0000020E}" {
+     Name "AllianceCounter"
+     Slot FrameWidgetSlot "{6B10A11A0000020F}" {
+      PositionX 178
+      OffsetLeft 178
+      PositionY 0
+      OffsetTop 0
+      SizeX 54
+      OffsetRight -232
+      SizeY 40
+      OffsetBottom -40
+     }
+     Text "0 / 0"
+     "Font Size" 20
+     "Min Font Size" 16
+     "Horizontal Alignment" Right
+     "Vertical Alignment" Center
+    }
+   }
+  }
+ }
+}

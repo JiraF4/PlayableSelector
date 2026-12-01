@@ -28,6 +28,7 @@ class PS_CoopLobby : MenuBase
 	protected ResourceName m_sRolesGroupPrefab = "{B45A0FA6883A7A0E}UI/Lobby/RolesGroup.layout"; // Handler: PS_RolesGroup
 	protected ResourceName m_sCharacterSelectorPrefab = "{3F761F63F1DF29D1}UI/Lobby/CharacterSelector.layout"; // Handler: PS_CharacterSelector
 	protected ResourceName m_sFactionSelectorPrefab = "{DA22ED7112FA8028}UI/Lobby/FactionSelector.layout"; // Handler: PS_FactionSelector
+	protected ResourceName m_sAllianceHeaderPrefab = "{D9359CB8A92A6565}UI/Lobby/AllianceHeader.layout"; // Handler: PS_AllianceHeader
 	
 	// Cache global
 	protected InputManager m_InputManager;
@@ -87,6 +88,9 @@ class PS_CoopLobby : MenuBase
 	
 	// Vars
 	protected ref map<SCR_Faction, PS_FactionSelector> m_mFactions = new map<SCR_Faction, PS_FactionSelector>();
+	protected ref map<string, PS_AllianceHeader> m_mAllianceHeaders = new map<string, PS_AllianceHeader>();
+	protected ref array<SCR_Faction> m_aFactionOrder = {};
+	protected bool m_bSuppressGroupingRefresh;
 	protected ref map<SCR_AIGroup, PS_RolesGroup> m_mGroups = new map<SCR_AIGroup, PS_RolesGroup>();
 	protected SCR_Faction m_CurrentFaction = null;
 	protected int m_iSelectedPlayer;
@@ -180,6 +184,7 @@ class PS_CoopLobby : MenuBase
 		m_PlayersSearchBox.m_OnChanged.Insert(OnPlayersSearchChanged);
 		m_PlayersSearchBox.m_OnWriteModeEnter.Insert(OnPlayersSearchWriteModeEnter);
 		m_PlayersSearchBox.m_OnWriteModeLeave.Insert(OnPlayersSearchWriteModeLeave);
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Insert(OnAlliancesReady);
 		
 		// Body-less voice: push-to-talk is owned by PS_MenuVoN (binds VONDirect while the local
 		// player is a menu speaker). No per-menu VoN bindings - they drove the removed body VoN.
@@ -203,6 +208,10 @@ class PS_CoopLobby : MenuBase
 	
 	override void OnMenuClose()
 	{
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady);
+		m_mAllianceHeaders.Clear();
+		m_aFactionOrder.Clear();
+
 if (m_PlayableManager)
 		{
 			m_PlayableManager.GetOnFactionChange().Remove(UpdatePlayerFaction);
@@ -211,6 +220,11 @@ if (m_PlayableManager)
 			m_PlayableManager.GetOnPlayerDisconnected().Remove(OnPlayerDisconnected);
 			m_PlayableManager.GetOnPlayableRegistered().Remove(OnPlayableRegistered);
 		}
+	}
+
+	protected void OnAlliancesReady(PS_AllianceManagerComponent manager)
+	{
+		RefreshFactionGrouping();
 	}
 
 	// --------------------------------------------------------------------------------------------------------------------------------
@@ -228,6 +242,7 @@ if (m_PlayableManager)
 		array<PS_PlayableContainer> playables = m_PlayableManager.GetPlayablesSorted();
 		map<RplId, ref PS_PlayableVehicleContainer> playableVehicles = m_PlayableManager.GetPlayableVehicles();
 		
+		m_bSuppressGroupingRefresh = true;
 		foreach (PS_PlayableContainer playable : playables)
 		{
 			AddPlayable(playable);
@@ -244,6 +259,8 @@ if (m_PlayableManager)
 			SCR_Faction faction = playable.GetFaction();
 			AddFactionCount(faction, playerAdded, playerAddedMax, playerAddedLocked);
 		}
+		m_bSuppressGroupingRefresh = false;
+		RefreshFactionGrouping();
 		
 		foreach (RplId rplId, PS_PlayableVehicleContainer playableVehicleContainer : playableVehicles)
 		{
@@ -274,6 +291,10 @@ if (m_PlayableManager)
 		factionSelector.SetCoopLobby(this);
 		factionSelector.SetToggled(m_CurrentFaction == faction);
 		m_mFactions.Insert(faction, factionSelector);
+		if (!m_aFactionOrder.Contains(faction))
+			m_aFactionOrder.Insert(faction);
+		if (!m_bSuppressGroupingRefresh)
+			RefreshFactionGrouping();
 	}
 	
 	void AddPlayableVehicle(PS_PlayableVehicleContainer playableVehicleContainer)
@@ -327,6 +348,174 @@ if (m_PlayableManager)
 		{
 			factionSelector.GetRootWidget().RemoveFromHierarchy();
 			m_mFactions.Remove(faction);
+			m_aFactionOrder.RemoveItem(faction);
+		}
+		if (!m_bSuppressGroupingRefresh)
+			RefreshFactionGrouping();
+	}
+
+	//! Groups allied factions (2+ present factions) under non-interactive alliance headers
+	//! with 0px intra-block padding and 16px inter-block padding; falls back to original order.
+	void RefreshFactionGrouping()
+	{
+		if (!m_wFactionList || !m_wWorkspaceWidget)
+			return;
+
+		PS_AllianceManagerComponent allianceMgr = PS_AllianceManagerComponent.GetInstance();
+		array<PS_AllianceGroup> allAlliances = {};
+		if (allianceMgr && allianceMgr.IsReady())
+			allianceMgr.GetValidatedAlliances(allAlliances);
+
+		// Determine active alliances having 2+ factions currently present in m_mFactions.
+		array<PS_AllianceGroup> activeAlliances = {};
+		map<string, ref array<SCR_Faction>> allianceFactionsMap = new map<string, ref array<SCR_Faction>>();
+		set<string> activeIds = new set<string>();
+
+		foreach (PS_AllianceGroup group : allAlliances)
+		{
+			if (!group)
+				continue;
+
+			array<SCR_Faction> members = {};
+			foreach (SCR_Faction faction : m_aFactionOrder)
+			{
+				if (!faction || !m_mFactions.Contains(faction))
+					continue;
+				if (allianceMgr.GetAllianceId(faction.GetFactionKey()) == group.m_sAllianceId)
+					members.Insert(faction);
+			}
+
+			if (members.Count() >= 2)
+			{
+				activeAlliances.Insert(group);
+				allianceFactionsMap.Set(group.m_sAllianceId, members);
+				activeIds.Insert(group.m_sAllianceId);
+			}
+		}
+
+		// Remove stale headers for alliances that dropped below 2 factions or disappeared.
+		array<string> staleHeaderIds = {};
+		foreach (string id, PS_AllianceHeader header : m_mAllianceHeaders)
+		{
+			if (!activeIds.Contains(id))
+				staleHeaderIds.Insert(id);
+		}
+		foreach (string staleId : staleHeaderIds)
+		{
+			PS_AllianceHeader staleHeader = m_mAllianceHeaders.Get(staleId);
+			if (staleHeader && staleHeader.GetRootWidget())
+				staleHeader.GetRootWidget().RemoveFromHierarchy();
+			m_mAllianceHeaders.Remove(staleId);
+		}
+
+		if (activeAlliances.IsEmpty())
+		{
+			int orderIdx = 0;
+			foreach (SCR_Faction faction : m_aFactionOrder)
+			{
+				PS_FactionSelector sel = m_mFactions.Get(faction);
+				if (!sel)
+					continue;
+				sel.ClearAllianceTag();
+				Widget root = sel.GetRootWidget();
+				if (root)
+				{
+					root.SetZOrder(orderIdx++);
+					LayoutSlot.SetPadding(root, 0, 0, 0, 0);
+				}
+			}
+			return;
+		}
+
+		set<SCR_Faction> groupedFactions = new set<SCR_Faction>();
+		int orderIndex = 0;
+		bool isFirstBlock = true;
+
+		foreach (PS_AllianceGroup group : activeAlliances)
+		{
+			array<SCR_Faction> members = allianceFactionsMap.Get(group.m_sAllianceId);
+			if (!members)
+				continue;
+
+			int totalCount = 0;
+			int totalMaxCount = 0;
+			int totalLockedCount = 0;
+			foreach (SCR_Faction member : members)
+			{
+				PS_FactionSelector memberSel = m_mFactions.Get(member);
+				if (!memberSel)
+					continue;
+				totalCount += memberSel.GetCount();
+				totalMaxCount += memberSel.GetMaxCount();
+				totalLockedCount += memberSel.GetLockedCount();
+			}
+
+			PS_AllianceHeader header = m_mAllianceHeaders.Get(group.m_sAllianceId);
+			if (!header)
+			{
+				Widget headerWidget = m_wWorkspaceWidget.CreateWidgets(m_sAllianceHeaderPrefab, m_wFactionList);
+				if (headerWidget)
+					header = PS_AllianceHeader.Cast(headerWidget.FindHandler(PS_AllianceHeader));
+				if (header)
+					m_mAllianceHeaders.Set(group.m_sAllianceId, header);
+			}
+
+			if (header)
+			{
+				header.SetAlliance(group, totalCount, totalMaxCount, totalLockedCount);
+				Widget headerRoot = header.GetRootWidget();
+				if (headerRoot)
+				{
+					int headerGap = 0;
+					if (!isFirstBlock)
+						headerGap = 16;
+					isFirstBlock = false;
+					headerRoot.SetZOrder(orderIndex++);
+					LayoutSlot.SetPadding(headerRoot, 0, headerGap, 0, 0);
+				}
+			}
+
+			string displayName = group.GetDisplayName();
+			foreach (SCR_Faction member : members)
+			{
+				PS_FactionSelector memberSel = m_mFactions.Get(member);
+				if (!memberSel)
+					continue;
+				memberSel.SetAllianceTag(displayName);
+				Widget memberRoot = memberSel.GetRootWidget();
+				if (memberRoot)
+				{
+					int memberGap = 0;
+					if (isFirstBlock)
+						isFirstBlock = false;
+					memberRoot.SetZOrder(orderIndex++);
+					LayoutSlot.SetPadding(memberRoot, 0, memberGap, 0, 0);
+				}
+				groupedFactions.Insert(member);
+			}
+		}
+
+		bool isFirstUngrouped = true;
+		foreach (SCR_Faction faction : m_aFactionOrder)
+		{
+			if (groupedFactions.Contains(faction))
+				continue;
+
+			PS_FactionSelector sel = m_mFactions.Get(faction);
+			if (!sel)
+				continue;
+			sel.ClearAllianceTag();
+			Widget root = sel.GetRootWidget();
+			if (root)
+			{
+				int gap = 0;
+				if (isFirstUngrouped && !isFirstBlock)
+					gap = 16;
+				isFirstUngrouped = false;
+				isFirstBlock = false;
+				root.SetZOrder(orderIndex++);
+				LayoutSlot.SetPadding(root, 0, gap, 0, 0);
+			}
 		}
 	}
 	

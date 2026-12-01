@@ -47,6 +47,7 @@ class PS_VoiceRoomsUI : SCR_ScriptedWidgetComponent
 		}
 		SCR_AIGroup.GetOnPlayerLeaderChanged().Insert(OnLeaderChanged);
 		SCR_VoNComponent.PS_GetOnTalkingChanged().Insert(OnTalkingChanged);
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Insert(OnAlliancesReady);
 		QueueRebuild();
 	}
 
@@ -56,6 +57,7 @@ class PS_VoiceRoomsUI : SCR_ScriptedWidgetComponent
 		m_bAttached = false;
 		GetGame().GetCallqueue().Remove(Rebuild);
 		m_bRebuildQueued = false;
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady);
 		if (m_GameMode)
 		{
 			m_GameMode.GetOnGameStateChange().Remove(OnGameStateChanged);
@@ -129,7 +131,13 @@ class PS_VoiceRoomsUI : SCR_ScriptedWidgetComponent
 	protected void OnLeaderChanged(int groupId, int playerId) { QueueRebuild(); }
 	protected void OnPlayerConnected(int playerId) { QueueRebuild(); }
 	protected void OnPlayerDisconnected(int playerId, KickCauseCode cause, int timeout) { QueueRebuild(); }
-	protected void OnFactionChanged(int playerId, FactionKey factionKey, FactionKey oldKey) { QueueRebuild(); }
+	protected void OnFactionChanged(int playerId, FactionKey factionKey, FactionKey oldKey)
+	{
+		if (playerId == GetLocalPlayerId())
+			m_sCurrentFactionKey = factionKey;
+		QueueRebuild();
+	}
+	protected void OnAlliancesReady(PS_AllianceManagerComponent manager) { QueueRebuild(); }
 
 	protected void OnTalkingChanged(int playerId, bool talking)
 	{
@@ -168,6 +176,16 @@ class PS_VoiceRoomsUI : SCR_ScriptedWidgetComponent
 		{
 			if (!briefing)
 				channels.Insert(PS_VoNRoomsManager.GetFactionChannelKey(m_sCurrentFactionKey));
+			else
+			{
+				PS_AllianceManagerComponent allianceMgr = PS_AllianceManagerComponent.GetInstance();
+				if (allianceMgr && allianceMgr.IsReady())
+				{
+					string allianceId = allianceMgr.GetAllianceId(m_sCurrentFactionKey);
+					if (allianceId != "" && PS_AllianceManagerComponent.IsSharedBriefingEnabled(allianceId))
+						channels.Insert(PS_VoNRoomsManager.GetAllianceChannelKey(allianceId));
+				}
+			}
 			channels.Insert(PS_VoNRoomsManager.GetCommandChannelKey(m_sCurrentFactionKey));
 			foreach (PS_PlayableContainer playable : m_Playables.GetPlayablesSorted())
 			{
@@ -358,6 +376,17 @@ class PS_VoiceRoomHeader : SCR_ButtonBaseComponent
 			name = "#PS-VoNRoom_Command";
 		else if (channelKey == PS_VoNRoomsManager.GetFactionChannelKey(factionKey))
 			name = "#PS-VoNRoom_Faction";
+		else if (PS_VoNRoomsManager.IsAllianceChannelKey(channelKey))
+		{
+			name = "#PS-VoNRoom_AllianceCommand";
+			PS_AllianceManagerComponent allianceMgr = PS_AllianceManagerComponent.GetInstance();
+			if (allianceMgr)
+			{
+				PS_AllianceGroup group = allianceMgr.GetAllianceById(PS_VoNRoomsManager.GetChannelKeyAllianceId(channelKey));
+				if (group && group.m_AllianceColor)
+					m_wFactionColor.SetColor(group.m_AllianceColor);
+			}
+		}
 		SCR_Faction faction = SCR_Faction.Cast(GetGame().GetFactionManager().GetFactionByKey(factionKey));
 		if (faction)
 			m_wFactionColor.SetColor(faction.GetOutlineFactionColor());

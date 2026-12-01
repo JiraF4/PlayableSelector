@@ -17,6 +17,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 	// Diagnostic: one-shot flags to avoid spamming [PS_SpecDiag] logs on the 500ms watchdog tick.
 	protected bool m_bSpecDiagSuppressLogged;		// suppress widget detail logged once, cleared on teardown
 	protected string m_sSpecDiagLastWatchdogSkip;	// last watchdog skip reason, only log on change
+	protected bool m_bPSRestrictedSnapshotRequested_S;
 
 	// Cache the world singleton per connection; retry if component init precedes game-mode creation.
 	PS_GameModeCoop GetGameModeCoop()
@@ -1681,28 +1682,80 @@ class PS_PlayableControllerComponent : ScriptComponent
 		objective.SetCompleted(complete);
 	}
 
-	//! Server to owner. Delivers one faction-scoped static map marker to this player only, so the
-	//! marker never reaches a client that is not entitled to it. The payload is the same
-	//! SCR_MapMarkerBase the vanilla broadcast RPC carries, hence the same replication codec.
-	void PS_SendStaticMarker_S(SCR_MapMarkerBase marker)
+	//! Owner -> Server: requests the player's current restricted static marker snapshot once ready.
+	void PS_RequestRestrictedMarkerSnapshot_C()
+	{
+		Rpc(RPC_AskRestrictedMarkerSnapshot_S);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RPC_AskRestrictedMarkerSnapshot_S()
+	{
+		if (!Replication.IsServer() || m_bPSRestrictedSnapshotRequested_S)
+			return;
+
+		PlayerController pc = PlayerController.Cast(GetOwner());
+		if (!pc)
+			return;
+
+		int playerId = pc.GetPlayerId();
+		if (playerId <= 0)
+			return;
+
+		m_bPSRestrictedSnapshotRequested_S = true;
+		SCR_MapMarkerManagerComponent markerManager = SCR_MapMarkerManagerComponent.GetInstance();
+		if (markerManager)
+			markerManager.PS_SendRestrictedSnapshotToPlayer_S(playerId);
+	}
+
+	//! Server -> Owner: delivers one chunk of a generation/revision-tagged restricted marker snapshot.
+	void PS_SendRestrictedMarkerChunk_S(PS_StaticMarkerSnapshotChunk chunk)
+	{
+		if (!Replication.IsServer() || !chunk)
+			return;
+
+		Rpc(RPC_ReceiveRestrictedMarkerChunk_O, chunk);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RPC_ReceiveRestrictedMarkerChunk_O(PS_StaticMarkerSnapshotChunk chunk)
+	{
+		SCR_MapMarkerManagerComponent markerManager = SCR_MapMarkerManagerComponent.GetInstance();
+		if (markerManager)
+			markerManager.PS_OnReceiveRestrictedChunk_C(chunk);
+	}
+
+	//! Server -> Owner: versioned live addition of a restricted static marker.
+	void PS_SendRestrictedAddMarker_S(SCR_MapMarkerBase marker, int generation, int revision)
 	{
 		if (!Replication.IsServer() || !marker)
 			return;
 
-		Rpc(RPC_ReceiveStaticMarker_Owner, marker);
+		Rpc(RPC_ReceiveRestrictedAddMarker_O, marker, generation, revision);
 	}
 
 	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	void RPC_ReceiveStaticMarker_Owner(SCR_MapMarkerBase marker)
+	protected void RPC_ReceiveRestrictedAddMarker_O(SCR_MapMarkerBase marker, int generation, int revision)
 	{
 		SCR_MapMarkerManagerComponent markerManager = SCR_MapMarkerManagerComponent.GetInstance();
-		if (!markerManager || !marker)
+		if (markerManager && marker)
+			markerManager.PS_OnReceiveRestrictedAdd_C(marker, generation, revision);
+	}
+
+	//! Server -> Owner: versioned live removal of a restricted static marker.
+	void PS_SendRestrictedRemoveMarker_S(int markerID, int generation, int revision)
+	{
+		if (!Replication.IsServer())
 			return;
 
-		int markerID = marker.GetMarkerID();
-		if (markerManager.GetStaticMarkerByID(markerID) || markerManager.GetDisabledMarkerByID(markerID))
-			return;
+		Rpc(RPC_ReceiveRestrictedRemoveMarker_O, markerID, generation, revision);
+	}
 
-		markerManager.PS_AddTrustedMarker(marker);
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RPC_ReceiveRestrictedRemoveMarker_O(int markerID, int generation, int revision)
+	{
+		SCR_MapMarkerManagerComponent markerManager = SCR_MapMarkerManagerComponent.GetInstance();
+		if (markerManager)
+			markerManager.PS_OnReceiveRestrictedRemove_C(markerID, generation, revision);
 	}
 }
