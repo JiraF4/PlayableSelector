@@ -48,7 +48,7 @@ class PS_MissionDescriptionEditableUI : ScriptedWidgetComponent
 			m_RichTextRenderer = null;
 		}
 
-		if (!description.Contains("<link=") && !description.Contains("<h>") && !description.Contains("<b>") && !description.Contains("<color=") && !description.Contains("<br>") && !description.Contains("<br/>") && !description.Contains("<hr") && !description.Contains("<gap"))
+		if (!description.Contains("<link=") && !description.Contains("<h>") && !description.Contains("<b>") && !description.Contains("<color=") && !description.Contains("<br>") && !description.Contains("<br/>") && !description.Contains("<hr") && !description.Contains("<gap") && !description.Contains("<image="))
 		{
 			m_wRichTextEditable.SetVisible(true);
 			m_wRichTextEditable.SetText(PS_RichTextFlowRenderer.StripUnknownTags(description));

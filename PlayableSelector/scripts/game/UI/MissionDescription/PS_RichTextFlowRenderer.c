@@ -4,6 +4,9 @@ class PS_RichTextRun
 	bool m_bBreak;
 	bool m_bRule;
 	bool m_bGap;
+	ResourceName m_sImageResource;
+	string m_sImageQuad;
+	float m_fImageWidthPct;
 	string m_sFocusName;
 	bool m_bBold;
 	int m_iColor;
@@ -18,6 +21,8 @@ class PS_RichTextWord
 	bool m_bBreak;
 	bool m_bRule;
 	bool m_bGap;
+	bool m_bImage;
+	float m_fImageWidthPct;
 	bool m_bLinkCont;
 	int m_iLeadingSpaces;
 }
@@ -59,6 +64,7 @@ class PS_RichTextFlowRenderer
 	protected static const float DIVIDER_ROW_HEIGHT = 28;
 	protected static const float DIVIDER_PAD = 14;
 	protected static const float GAP_HEIGHT = 8;
+	protected static const float IMAGE_PAD = 8;
 
 	// ARGB, rendered through Color.FromSRGBA so widget colours match RichText's
 	// <color rgba> path; FromInt skips the sRGB curve and washes mid tones.
@@ -303,10 +309,64 @@ class PS_RichTextFlowRenderer
 				}
 				s = after;
 			}
+			else if (tag.StartsWith("image="))
+			{
+				ResourceName imgRes;
+				string imgQuad;
+				float imgPct;
+				ParseImageSpec(tag.Substring(6, tag.Length() - 6), imgRes, imgQuad, imgPct);
+				if (!imgRes.IsEmpty())
+				{
+					PS_RichTextRun imgRun = new PS_RichTextRun();
+					imgRun.m_sImageResource = imgRes;
+					imgRun.m_sImageQuad = imgQuad;
+					imgRun.m_fImageWidthPct = imgPct;
+					imgRun.m_sFocusName = focusName;
+					runs.Insert(imgRun);
+				}
+				s = ConsumeLeadingNewline(after);
+			}
+			else if (tag == "/image")
+			{
+				s = after;
+			}
 			else
 			{
 				s = after;
 			}
+		}
+	}
+
+	protected static void ParseImageSpec(string spec, out ResourceName resource, out string quad, out float widthPct)
+	{
+		string s = spec.Trim();
+		if (s.EndsWith("/"))
+			s = s.Substring(0, s.Length() - 1).Trim();
+
+		widthPct = 100;
+		int colon = s.LastIndexOf(":");
+		if (colon > 0)
+		{
+			string pctText = s.Substring(colon + 1, s.Length() - colon - 1).Trim();
+			int parsed;
+			float parsedPct = pctText.ToFloat(parsed: parsed);
+			if (parsed == pctText.Length() && parsed > 0 && parsedPct == parsedPct && parsedPct > 0)
+			{
+				widthPct = Math.Clamp(parsedPct, 10, 100);
+				s = s.Substring(0, colon).Trim();
+			}
+		}
+
+		int pipe = s.IndexOf("|");
+		if (pipe >= 0)
+		{
+			quad = s.Substring(pipe + 1, s.Length() - pipe - 1).Trim();
+			resource = s.Substring(0, pipe).Trim();
+		}
+		else
+		{
+			quad = "";
+			resource = s;
 		}
 	}
 
@@ -384,6 +444,43 @@ class PS_RichTextFlowRenderer
 				continue;
 			}
 
+			if (!run.m_sImageResource.IsEmpty())
+			{
+				Widget imgWidget = ws.CreateWidget(WidgetType.ImageWidgetTypeID, WidgetFlags.VISIBLE | WidgetFlags.IGNORE_CURSOR | WidgetFlags.INHERIT_CLIPPING | WidgetFlags.STRETCH | WidgetFlags.BLEND, Color.FromInt(0xFFFFFFFF), 0, m_wFrame);
+				ImageWidget img = ImageWidget.Cast(imgWidget);
+				bool loaded = false;
+				if (img)
+				{
+					if (!run.m_sImageQuad.IsEmpty())
+						loaded = img.LoadImageFromSet(0, run.m_sImageResource, run.m_sImageQuad);
+					else
+						loaded = img.LoadImageTexture(0, run.m_sImageResource);
+				}
+				if (!loaded)
+				{
+					if (imgWidget)
+						imgWidget.RemoveFromHierarchy();
+					pendingSpaces = 0;
+					continue;
+				}
+
+				PS_RichTextWord iw = new PS_RichTextWord();
+				iw.m_bImage = true;
+				iw.m_fImageWidthPct = run.m_fImageWidthPct;
+				iw.m_wText = imgWidget;
+				if (run.m_sFocusName != "")
+				{
+					Widget btn = ws.CreateWidget(WidgetType.ButtonWidgetTypeID, WidgetFlags.VISIBLE | WidgetFlags.INHERIT_CLIPPING, Color.FromInt(0x00000000), 2, m_wFrame);
+					PS_RichTextLinkHandler h = new PS_RichTextLinkHandler();
+					h.Setup(run.m_sFocusName);
+					btn.AddHandler(h);
+					iw.m_wButton = btn;
+				}
+				m_aWords.Insert(iw);
+				pendingSpaces = 0;
+				continue;
+			}
+
 			bool isLink = run.m_sFocusName != "";
 			bool firstWordOfRun = true;
 
@@ -456,7 +553,7 @@ class PS_RichTextFlowRenderer
 	{
 		foreach (PS_RichTextWord lw : m_aWords)
 		{
-			if (lw.m_bBreak || lw.m_bRule || lw.m_bGap || !lw.m_wText)
+			if (lw.m_bBreak || lw.m_bRule || lw.m_bGap || lw.m_bImage || !lw.m_wText)
 				continue;
 			float sx = 0;
 			float sy = 0;
@@ -518,6 +615,44 @@ class PS_RichTextFlowRenderer
 					FrameSlot.SetSize(lw.m_wText, m_fMaxWidth, DIVIDER_THICKNESS);
 				}
 				y += DIVIDER_ROW_HEIGHT;
+				continue;
+			}
+
+			if (lw.m_bImage)
+			{
+				if (x > 0)
+				{
+					y += LineAdvance(curLineH);
+					curLineH = 0;
+					x = 0;
+				}
+				float imageWidth = m_fMaxWidth * Math.Clamp(lw.m_fImageWidthPct, 10, 100) * 0.01;
+				int texW = 0;
+				int texH = 0;
+				ImageWidget img = ImageWidget.Cast(lw.m_wText);
+				if (img)
+					img.GetImageSize(0, texW, texH);
+				if (texW < 1 || texH < 1)
+				{
+					texW = 4;
+					texH = 3;
+				}
+				float imageHeight = imageWidth * texH / texW;
+				float imageX = (m_fMaxWidth - imageWidth) * 0.5;
+				float imageY = y + IMAGE_PAD;
+				if (lw.m_wText)
+				{
+					FrameSlot.SetAlignment(lw.m_wText, 0, 0);
+					FrameSlot.SetPos(lw.m_wText, imageX, imageY);
+					FrameSlot.SetSize(lw.m_wText, imageWidth, imageHeight);
+				}
+				if (lw.m_wButton)
+				{
+					FrameSlot.SetAlignment(lw.m_wButton, 0, 0);
+					FrameSlot.SetPos(lw.m_wButton, imageX, imageY);
+					FrameSlot.SetSize(lw.m_wButton, imageWidth, imageHeight);
+				}
+				y = imageY + imageHeight + IMAGE_PAD;
 				continue;
 			}
 
