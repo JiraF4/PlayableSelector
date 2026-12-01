@@ -51,6 +51,7 @@ class PS_AllianceManagerComponent : ScriptComponent
 	protected ref map<FactionKey, string> m_mFactionToAlliance = new map<FactionKey, string>();
 	protected ref map<string, ref PS_AllianceGroup> m_mAlliancesById = new map<string, ref PS_AllianceGroup>();
 	protected bool m_bConfigReady;
+	protected int m_iInitRetries = 0;
 
 	static PS_AllianceManagerComponent GetInstance()
 	{
@@ -97,18 +98,41 @@ class PS_AllianceManagerComponent : ScriptComponent
 
 		if (Replication.IsServer())
 		{
-			ValidateConfiguration_S();
-			if (m_bSyncEngineRelations)
-				GetGame().GetCallqueue().CallLater(ApplyEngineRelations, 0, false);
-
-			s_OnAlliancesReady.Invoke(this);
+			GetGame().GetCallqueue().Remove(InitializeServer_S);
+			GetGame().GetCallqueue().CallLater(InitializeServer_S, 0, false);
 		}
+	}
+
+	protected void InitializeServer_S()
+	{
+		if (!Replication.IsServer() || m_bConfigReady)
+			return;
+
+		if (!ValidateConfiguration_S())
+		{
+			if (m_iInitRetries < 20)
+			{
+				m_iInitRetries++;
+				GetGame().GetCallqueue().CallLater(InitializeServer_S, 50, false);
+				return;
+			}
+			Print("[PS_Alliance] FactionManager missing after retries; finalizing empty alliance config.", LogLevel.WARNING);
+			m_bConfigReady = true;
+		}
+
+		if (m_bSyncEngineRelations)
+			ApplyEngineRelations();
+
+		s_OnAlliancesReady.Invoke(this);
 	}
 
 	override void OnDelete(IEntity owner)
 	{
 		if (GetGame() && GetGame().GetCallqueue())
+		{
+			GetGame().GetCallqueue().Remove(InitializeServer_S);
 			GetGame().GetCallqueue().Remove(ApplyEngineRelations);
+		}
 
 		m_aValidatedAlliances.Clear();
 		m_mFactionToAlliance.Clear();
@@ -121,7 +145,7 @@ class PS_AllianceManagerComponent : ScriptComponent
 		super.OnDelete(owner);
 	}
 
-	protected void ValidateConfiguration_S()
+	protected bool ValidateConfiguration_S()
 	{
 		m_aValidatedAlliances.Clear();
 		m_mFactionToAlliance.Clear();
@@ -130,9 +154,8 @@ class PS_AllianceManagerComponent : ScriptComponent
 		FactionManager fm = GetGame().GetFactionManager();
 		if (!fm)
 		{
-			Print("[PS_Alliance] FactionManager missing during alliance validation.", LogLevel.WARNING);
-			m_bConfigReady = true;
-			return;
+			Print("[PS_Alliance] FactionManager missing during alliance validation; deferring.", LogLevel.WARNING);
+			return false;
 		}
 
 		if (m_aAlliances)
@@ -200,6 +223,7 @@ class PS_AllianceManagerComponent : ScriptComponent
 		}
 
 		m_bConfigReady = true;
+		return true;
 	}
 
 	//! Idempotent: safe on both authority (deferred once) and JIP clients (after RplLoad).

@@ -1,60 +1,39 @@
-//! @brief Non-interactive lobby header tile for an alliance of 2+ factions.
-//! Path: UI/Lobby/AllianceHeader.layout
+//! @brief Visual alliance container in PS_CoopLobby holding a header and child faction cards.
+//! Path: {D9359CB8A92A6565}UI/Lobby/AllianceHeader.layout
 class PS_AllianceHeader : SCR_ScriptedWidgetComponent
 {
-	protected ImageWidget m_wAllianceColor;
-	protected ImageWidget m_wAllianceFlag;
+	protected ImageWidget m_wAllianceBackground;
 	protected TextWidget m_wAllianceName;
-	protected TextWidget m_wAllianceCounter;
+	protected TextWidget m_wAllianceSubtitle;
+	protected VerticalLayoutWidget m_wAllianceFactions;
 
 	override void HandlerAttached(Widget w)
 	{
 		super.HandlerAttached(w);
 
-		m_wAllianceColor = ImageWidget.Cast(w.FindAnyWidget("AllianceColor"));
-		m_wAllianceFlag = ImageWidget.Cast(w.FindAnyWidget("AllianceFlag"));
+		m_wAllianceBackground = ImageWidget.Cast(w.FindAnyWidget("AllianceBackground"));
 		m_wAllianceName = TextWidget.Cast(w.FindAnyWidget("AllianceName"));
-		m_wAllianceCounter = TextWidget.Cast(w.FindAnyWidget("AllianceCounter"));
+		m_wAllianceSubtitle = TextWidget.Cast(w.FindAnyWidget("AllianceSubtitle"));
+		m_wAllianceFactions = VerticalLayoutWidget.Cast(w.FindAnyWidget("AllianceFactions"));
 	}
 
-	void SetAlliance(notnull PS_AllianceGroup group, int totalCount, int totalMaxCount, int totalLockedCount)
+	VerticalLayoutWidget GetFactionsContainer()
+	{
+		return m_wAllianceFactions;
+	}
+
+	void SetAlliance(notnull PS_AllianceGroup group)
 	{
 		if (m_wAllianceName)
 			m_wAllianceName.SetText(group.GetDisplayName());
 
-		if (m_wAllianceColor && group.m_AllianceColor)
-			m_wAllianceColor.SetColor(group.m_AllianceColor);
+		if (m_wAllianceBackground && group.m_AllianceColor)
+			m_wAllianceBackground.SetColor(group.m_AllianceColor);
+	}
 
-		if (m_wAllianceFlag)
-		{
-			if (group.m_sAllianceFlag != "")
-			{
-				m_wAllianceFlag.LoadImageTexture(0, group.m_sAllianceFlag);
-				m_wAllianceFlag.SetVisible(true);
-				if (m_wAllianceName)
-				{
-					FrameSlot.SetPosX(m_wAllianceName, 50);
-					FrameSlot.SetSizeX(m_wAllianceName, 126);
-				}
-			}
-			else
-			{
-				m_wAllianceFlag.SetVisible(false);
-				if (m_wAllianceName)
-				{
-					FrameSlot.SetPosX(m_wAllianceName, 14);
-					FrameSlot.SetSizeX(m_wAllianceName, 162);
-				}
-			}
-		}
-
-		if (m_wAllianceCounter)
-		{
-			int available = totalMaxCount - totalLockedCount;
-			if (available <= 0)
-				m_wAllianceCounter.SetText("#PS_Lobby_Locked");
-			else
-				m_wAllianceCounter.SetText(totalCount.ToString() + " / " + available.ToString());
-		}
+	void SetCount(int count, int maxCount)
+	{
+		if (m_wAllianceSubtitle)
+			m_wAllianceSubtitle.SetText(count.ToString() + " / " + maxCount.ToString());
 	}
 }

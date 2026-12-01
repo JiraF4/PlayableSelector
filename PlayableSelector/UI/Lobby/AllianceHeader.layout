@@ -8,87 +8,65 @@ OverlayWidgetClass {
   }
  }
  {
-  FrameWidgetClass "{6B10A11A00000203}" {
-   Name "HeaderFrame"
+  ImageWidgetClass "{6B10A11A00000203}" {
+   Name "AllianceDarkBase"
    Slot OverlayWidgetSlot "{6B10A11A00000204}" {
-    Padding 8 4 8 4
+    HorizontalAlign 3
+    VerticalAlign 3
+   }
+   Color 0.03 0.03 0.05 0.94
+  }
+  ImageWidgetClass "{6B10A11A00000205}" {
+   Name "AllianceBackground"
+   Slot OverlayWidgetSlot "{6B10A11A00000206}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+   }
+   Opacity 0.34
+   Color 0.1 0.3 0.7 1
+  }
+  VerticalLayoutWidgetClass "{6B10A11A00000207}" {
+   Name "AllianceContent"
+   Slot OverlayWidgetSlot "{6B10A11A00000208}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+    Padding 8 8 8 8
    }
    {
-    ImageWidgetClass "{6B10A11A00000205}" {
-     Name "AllianceBackground"
-     Slot FrameWidgetSlot "{6B10A11A00000206}" {
-      OffsetLeft 0
-      OffsetTop 0
-      SizeX 240
-      OffsetRight -240
-      SizeY 40
-      OffsetBottom -40
-     }
-     Color 0.02 0.02 0.02 0.9
-    }
-    ImageWidgetClass "{6B10A11A00000207}" {
-     Name "AllianceColor"
-     Slot FrameWidgetSlot "{6B10A11A00000208}" {
-      OffsetLeft 0
-      OffsetTop 0
-      SizeX 6
-      OffsetRight -6
-      SizeY 40
-      OffsetBottom -40
-     }
-     Color 1 1 1 1
-    }
-    ImageWidgetClass "{6B10A11A00000209}" {
-     Name "AllianceFlag"
-     Slot FrameWidgetSlot "{6B10A11A0000020A}" {
-      PositionX 12
-      OffsetLeft 12
-      PositionY 8
-      OffsetTop 8
-      SizeX 32
-      OffsetRight -44
-      SizeY 24
-      OffsetBottom -32
-     }
-     Size 32 24
-    }
-    TextWidgetClass "{6B10A11A0000020B}" {
+    TextWidgetClass "{6B10A11A00000209}" {
      Name "AllianceName"
-     Slot FrameWidgetSlot "{6B10A11A0000020C}" {
-      PositionX 50
-      OffsetLeft 50
-      PositionY 0
-      OffsetTop 0
-      SizeX 126
-      OffsetRight -176
-      SizeY 40
-      OffsetBottom -40
+     Slot LayoutSlot "{6B10A11A0000020A}" {
      }
      Text "Alliance"
-     "Font Size" 20
-     "Min Font Size" 16
+     "Font Size" 24
+     "Min Font Size" 18
+     "Horizontal Alignment" Center
      "Vertical Alignment" Center
-     FontProperties FontProperties "{6B10A11A0000020D}" {
+     Color 0.95 0.95 0.95 1
+     FontProperties FontProperties "{6B10A11A0000020B}" {
       Bold 1
      }
     }
-    TextWidgetClass "{6B10A11A0000020E}" {
-     Name "AllianceCounter"
-     Slot FrameWidgetSlot "{6B10A11A0000020F}" {
-      PositionX 178
-      OffsetLeft 178
-      PositionY 0
-      OffsetTop 0
-      SizeX 54
-      OffsetRight -232
-      SizeY 40
-      OffsetBottom -40
+    TextWidgetClass "{6B10A11A0000020C}" {
+     Name "AllianceSubtitle"
+     Slot LayoutSlot "{6B10A11A0000020D}" {
+      Padding 0 0 0 6
      }
      Text "0 / 0"
-     "Font Size" 20
-     "Min Font Size" 16
-     "Horizontal Alignment" Right
+     "Font Size" 18
+     "Min Font Size" 14
+     "Horizontal Alignment" Center
      "Vertical Alignment" Center
+     Color 0.95 0.95 0.95 1
+     FontProperties FontProperties "{6B10A11A00000210}" {
+      Bold 1
+     }
+    }
+    VerticalLayoutWidgetClass "{6B10A11A0000020E}" {
+     Name "AllianceFactions"
+     Slot LayoutSlot "{6B10A11A0000020F}" {
+      Padding 0 0 0 0
+     }
     }
    }
   }

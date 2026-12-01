@@ -24,8 +24,7 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 	protected ImageWidget m_wFactionColor;
 	protected TextWidget m_wFactionCounter;
 	protected ImageWidget m_wLockImage;
-	protected Widget m_wAllianceTagFrame;
-	protected TextWidget m_wAllianceTag;
+	protected Widget m_wOverlay;
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -43,12 +42,11 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		m_wFactionColor = ImageWidget.Cast(w.FindAnyWidget("FactionColor"));
 		m_wFactionCounter = TextWidget.Cast(w.FindAnyWidget("FactionCounter"));
 		m_wLockImage = ImageWidget.Cast(w.FindAnyWidget("LockImage"));
-		m_wAllianceTagFrame = w.FindAnyWidget("AllianceTagFrame");
-		m_wAllianceTag = TextWidget.Cast(w.FindAnyWidget("AllianceTag"));
-		ClearAllianceTag();
+		m_wOverlay = w.FindAnyWidget("Overlay");
 		
 		// Buttons
 		m_OnClicked.Insert(OnClicked);
+		UpdateVisualSelection();
 	}
 	
 	void SetFaction(SCR_Faction faction)
@@ -117,32 +115,38 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		return m_faction;
 	}
 
-	void SetAllianceTag(string allianceName)
+	override void SetToggled(bool toggled, bool animate = true, bool invokeChange = true, bool instant = false)
 	{
-		if (allianceName == "")
-		{
-			ClearAllianceTag();
-			return;
-		}
-
-		if (m_wAllianceTag)
-		{
-			m_wAllianceTag.SetText(allianceName);
-			m_wAllianceTag.SetVisible(true);
-		}
-		if (m_wAllianceTagFrame)
-			m_wAllianceTagFrame.SetVisible(true);
+		super.SetToggled(toggled, animate, invokeChange, instant);
+		UpdateVisualSelection();
 	}
 
-	void ClearAllianceTag()
+	override bool OnMouseLeave(Widget w, Widget enterW, int x, int y)
 	{
-		if (m_wAllianceTag)
+		bool res = super.OnMouseLeave(w, enterW, x, y);
+		if (m_bIsToggled)
+			ShowBorder(true, false);
+		return res;
+	}
+
+	override bool OnFocusLost(Widget w, int x, int y)
+	{
+		bool res = super.OnFocusLost(w, x, y);
+		if (m_bIsToggled)
+			ShowBorder(true, false);
+		return res;
+	}
+
+	protected void UpdateVisualSelection()
+	{
+		if (m_wOverlay)
 		{
-			m_wAllianceTag.SetText("");
-			m_wAllianceTag.SetVisible(false);
+			if (m_bIsToggled)
+				m_wOverlay.SetOpacity(1.0);
+			else
+				m_wOverlay.SetOpacity(0.45);
 		}
-		if (m_wAllianceTagFrame)
-			m_wAllianceTagFrame.SetVisible(false);
+		ShowBorder(m_bIsToggled, false);
 	}
 	
 	// --------------------------------------------------------------------------------------------------------------------------------

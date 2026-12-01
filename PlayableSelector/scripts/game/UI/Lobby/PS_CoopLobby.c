@@ -209,6 +209,11 @@ class PS_CoopLobby : MenuBase
 	override void OnMenuClose()
 	{
 		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady);
+		foreach (string id, PS_AllianceHeader header : m_mAllianceHeaders)
+		{
+			if (header && header.GetRootWidget())
+				header.GetRootWidget().RemoveFromHierarchy();
+		}
 		m_mAllianceHeaders.Clear();
 		m_aFactionOrder.Clear();
 
@@ -354,8 +359,20 @@ if (m_PlayableManager)
 			RefreshFactionGrouping();
 	}
 
-	//! Groups allied factions (2+ present factions) under non-interactive alliance headers
-	//! with 0px intra-block padding and 16px inter-block padding; falls back to original order.
+	protected void PS_ReparentWidget(Widget child, Widget targetParent)
+	{
+		if (!child || !targetParent)
+			return;
+
+		if (child.GetParent() == targetParent)
+			return;
+
+		// Enfusion AddChild reparents automatically; RemoveChild destroys the widget.
+		targetParent.AddChild(child);
+	}
+
+	//! Groups allied factions (2+ present factions) inside alliance container widgets
+	//! with dimmed unselected cards and 16px inter-block spacing; falls back to flat list.
 	void RefreshFactionGrouping()
 	{
 		if (!m_wFactionList || !m_wWorkspaceWidget)
@@ -393,7 +410,15 @@ if (m_PlayableManager)
 			}
 		}
 
-		// Remove stale headers for alliances that dropped below 2 factions or disappeared.
+		// Move all faction selectors back to m_wFactionList before tearing down stale alliance containers.
+		foreach (SCR_Faction faction : m_aFactionOrder)
+		{
+			PS_FactionSelector sel = m_mFactions.Get(faction);
+			if (sel && sel.GetRootWidget())
+				PS_ReparentWidget(sel.GetRootWidget(), m_wFactionList);
+		}
+
+		// Remove stale alliance containers that dropped below 2 factions or disappeared.
 		array<string> staleHeaderIds = {};
 		foreach (string id, PS_AllianceHeader header : m_mAllianceHeaders)
 		{
@@ -416,7 +441,6 @@ if (m_PlayableManager)
 				PS_FactionSelector sel = m_mFactions.Get(faction);
 				if (!sel)
 					continue;
-				sel.ClearAllianceTag();
 				Widget root = sel.GetRootWidget();
 				if (root)
 				{
@@ -437,19 +461,6 @@ if (m_PlayableManager)
 			if (!members)
 				continue;
 
-			int totalCount = 0;
-			int totalMaxCount = 0;
-			int totalLockedCount = 0;
-			foreach (SCR_Faction member : members)
-			{
-				PS_FactionSelector memberSel = m_mFactions.Get(member);
-				if (!memberSel)
-					continue;
-				totalCount += memberSel.GetCount();
-				totalMaxCount += memberSel.GetMaxCount();
-				totalLockedCount += memberSel.GetLockedCount();
-			}
-
 			PS_AllianceHeader header = m_mAllianceHeaders.Get(group.m_sAllianceId);
 			if (!header)
 			{
@@ -460,9 +471,11 @@ if (m_PlayableManager)
 					m_mAllianceHeaders.Set(group.m_sAllianceId, header);
 			}
 
+			VerticalLayoutWidget factionsContainer = null;
 			if (header)
 			{
-				header.SetAlliance(group, totalCount, totalMaxCount, totalLockedCount);
+				header.SetAlliance(group);
+				factionsContainer = header.GetFactionsContainer();
 				Widget headerRoot = header.GetRootWidget();
 				if (headerRoot)
 				{
@@ -475,24 +488,44 @@ if (m_PlayableManager)
 				}
 			}
 
-			string displayName = group.GetDisplayName();
+			int totalCount = 0;
+			int totalMax = 0;
+			int memberOrder = 0;
 			foreach (SCR_Faction member : members)
 			{
 				PS_FactionSelector memberSel = m_mFactions.Get(member);
 				if (!memberSel)
 					continue;
-				memberSel.SetAllianceTag(displayName);
+
+				totalCount += memberSel.GetCount();
+				totalMax += Math.Max(0, memberSel.GetMaxCount() - memberSel.GetLockedCount());
+
 				Widget memberRoot = memberSel.GetRootWidget();
 				if (memberRoot)
 				{
-					int memberGap = 0;
-					if (isFirstBlock)
-						isFirstBlock = false;
-					memberRoot.SetZOrder(orderIndex++);
-					LayoutSlot.SetPadding(memberRoot, 0, memberGap, 0, 0);
+					if (factionsContainer)
+					{
+						PS_ReparentWidget(memberRoot, factionsContainer);
+						int cardGap = 0;
+						if (memberOrder > 0)
+							cardGap = 6;
+						memberRoot.SetZOrder(memberOrder++);
+						LayoutSlot.SetPadding(memberRoot, 0, cardGap, 0, 0);
+					}
+					else
+					{
+						int fallbackGap = 0;
+						if (isFirstBlock)
+							isFirstBlock = false;
+						memberRoot.SetZOrder(orderIndex++);
+						LayoutSlot.SetPadding(memberRoot, 0, fallbackGap, 0, 0);
+					}
 				}
 				groupedFactions.Insert(member);
 			}
+
+			if (header)
+				header.SetCount(totalCount, totalMax);
 		}
 
 		bool isFirstUngrouped = true;
@@ -504,10 +537,10 @@ if (m_PlayableManager)
 			PS_FactionSelector sel = m_mFactions.Get(faction);
 			if (!sel)
 				continue;
-			sel.ClearAllianceTag();
 			Widget root = sel.GetRootWidget();
 			if (root)
 			{
+				PS_ReparentWidget(root, m_wFactionList);
 				int gap = 0;
 				if (isFirstUngrouped && !isFirstBlock)
 					gap = 16;

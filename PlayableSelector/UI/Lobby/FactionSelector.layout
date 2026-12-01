@@ -22,13 +22,13 @@ ButtonWidgetClass {
   OverlayWidgetClass "{5D6D35256657210E}" {
    Name "OverlayBorder"
    Slot ButtonWidgetSlot "{5D6D352566572175}" {
-    Padding 8 8 8 8
+    Padding 2 2 2 2
    }
    {
     OverlayWidgetClass "{5D6D3527DCCACBAE}" {
      Name "Overlay"
      Slot OverlayWidgetSlot "{5D6D3527DCCACB87}" {
-      Padding 8 8 8 8
+      Padding 2 2 2 2
      }
      {
       VerticalLayoutWidgetClass "{5D6D352BA243A0C5}" {
@@ -104,41 +104,6 @@ ButtonWidgetClass {
           }
          }
         }
-        FrameWidgetClass "{6B10A11A00000301}" {
-         Name "AllianceTagFrame"
-         Slot LayoutSlot "{6B10A11A00000302}" {
-         }
-         {
-          ImageWidgetClass "{6B10A11A00000303}" {
-           Name "AllianceTagBackground"
-           Slot FrameWidgetSlot "{6B10A11A00000304}" {
-            OffsetLeft 0
-            OffsetTop 0
-            SizeX 224
-            OffsetRight -224
-            SizeY 24
-            OffsetBottom -24
-           }
-           Color 0.002 0.002 0.002 0.9
-          }
-          TextWidgetClass "{6B10A11A00000305}" {
-           Name "AllianceTag"
-           Slot FrameWidgetSlot "{6B10A11A00000306}" {
-            OffsetLeft 4
-            OffsetTop 0
-            SizeX 216
-            OffsetRight -220
-            SizeY 24
-            OffsetBottom -24
-           }
-           Text ""
-           "Font Size" 18
-           "Min Font Size" 16
-           "Horizontal Alignment" Center
-           "Vertical Alignment" Center
-          }
-         }
-        }
         FrameWidgetClass "{5E7CF04135CB24E6}" {
          Name "FrameCounter"
          Slot LayoutSlot "{5E7CF04135CB24CC}" {
@@ -183,7 +148,7 @@ ButtonWidgetClass {
      Slot OverlayWidgetSlot "{5548E6E7DF4EE313}" {
       HorizontalAlign 3
       VerticalAlign 3
-      Padding 8 8 8 8
+      Padding 2 2 2 2
      }
      Color 0 0 0 1
      Size 4 4
@@ -195,7 +160,7 @@ ButtonWidgetClass {
       VerticalAlign 3
       Padding 0 0 0 0
      }
-     Color 0.761 0.392 0.078 1
+     Color 0.78 0.62 0.28 1
      style outline_2px
     }
     FrameWidgetClass "{5EAB7805DA66D6A6}" {

@@ -206,6 +206,7 @@ FrameWidgetClass {
                Slot OverlayWidgetSlot "{5D6D1410CC72B906}" {
                 VerticalAlign 0
                }
+               style Blank
                {
                 VerticalLayoutWidgetClass "{5D6D1B9F18B0805E}" {
                  Name "FactionList"
