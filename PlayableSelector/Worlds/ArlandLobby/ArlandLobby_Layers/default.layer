@@ -134,25 +134,6 @@ $grp Vehicle : "{C012BB3488BEA0C2}Prefabs/Vehicles/Wheeled/BTR70/BTR70.et" {
   angles 0 -52 0
  }
 }
-GenericEntity : "{CFB984D8D7133C57}Prefabs/Alliance/PS_AllianceManager.et" {
- components {
-  PS_AllianceManagerComponent "{6B10A11A00000002}" {
-   m_aAlliances {
-    PS_AllianceGroup "{6AFD624046062A0E}" {
-     m_sAllianceId "NATO"
-     m_sAllianceName "NATO"
-     m_AllianceColor 0.006 0.254 0.597 1
-     m_aFactionKeys {
-      "US"
-      "FIA"
-     }
-    }
-   }
-   m_bSyncEngineRelations 1
-  }
- }
- coords 1131.029 38.524 2408.436
-}
 $grp SCR_AIGroup : "{D1B420D921CC6CD4}Prefabs/Groups/OPFOR/Group_USSR_PlatoonHQ_P.et" {
  DEF_ {
   coords 1337.05 43.372 2392.901

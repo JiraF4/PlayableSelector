@@ -2,9 +2,21 @@ GenericEntity {
  ID "6B10A11A00000001"
  components {
   PS_AllianceManagerComponent "{6B10A11A00000002}" {
+   m_aAlliances {
+    PS_AllianceGroup "{6AFD624046062A0E}" {
+     m_sAllianceId "NATO"
+     m_sAllianceName "NATO"
+     m_AllianceColor 0.006 0.254 0.597 1
+     m_aFactionKeys {
+      "US" "FIA"
+     }
+    }
+   }
+   m_bSyncEngineRelations 1
   }
   RplComponent "{6B10A11A00000003}" {
    Streamable Disabled
   }
  }
+ coords 1131.029 38.524 2408.436
 }
