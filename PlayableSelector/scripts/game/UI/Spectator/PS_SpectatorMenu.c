@@ -71,7 +71,7 @@ class PS_SpectatorMenu: MenuBase
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
-	protected TextWidget m_wStatusPlayerName;
+	protected RichTextWidget m_wStatusPlayerName;
 	protected Widget m_wStatusHealthRow;
 	protected TextWidget m_wStatusHealthValue;
 	protected Widget m_wStatusHealthFill;
@@ -262,7 +262,7 @@ class PS_SpectatorMenu: MenuBase
 		m_wStatusTooltip = GetRootWidget().FindAnyWidget("PS_StatusTooltip");
 		if (m_wStatusTooltip)
 		{
-			m_wStatusPlayerName = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusPlayerName"));
+			m_wStatusPlayerName = RichTextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusPlayerName"));
 			m_wStatusHealthRow = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthRow");
 			m_wStatusHealthValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusHealthValue"));
 			m_wStatusHealthFill = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthFill");

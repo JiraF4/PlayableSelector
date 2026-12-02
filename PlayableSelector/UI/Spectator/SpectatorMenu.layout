@@ -661,7 +661,7 @@ FrameWidgetClass {
       Padding 12 8 12 10
      }
      {
-      TextWidgetClass "{68B1C2D400000009}" {
+      RichTextWidgetClass "{68B1C2D400000009}" {
        Name "PS_StatusPlayerName"
        "Ignore Cursor" 1
        Slot LayoutSlot "{68B1C2D40000000A}" {
