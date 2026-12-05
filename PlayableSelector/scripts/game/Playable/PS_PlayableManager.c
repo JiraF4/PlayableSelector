@@ -1729,7 +1729,7 @@ class PS_PlayableManager : ScriptComponent
 	//! Slot-derived faction is reliable and stays valid until the playable is cleared; group IDs may
 	//! overlap across factions, so the faction equality is required before comparing group IDs.
 	//! The target's admin role is deliberately ignored: squad leadership outranks it in the lobby.
-	bool CanLeaderReleaseSlot(int callerId, int targetId, SCR_EGameModeState gameState)
+	bool CanLeaderReleaseSlot_S(int callerId, int targetId, SCR_EGameModeState gameState)
 	{
 		if (callerId <= 0 || targetId <= 0 || callerId == targetId)
 			return false;

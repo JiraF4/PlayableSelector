@@ -1478,9 +1478,9 @@ class PS_PlayableControllerComponent : ScriptComponent
 		playerManager.KickPlayer(playerId, PlayerManagerKickReason.KICK, 0);
 	}
 
-	void LeaderReleaseSlot(int playerId)
+	void LeaderReleaseSlot_C(int playerId)
 	{
-		Rpc(RPC_LeaderReleaseSlot, playerId);
+		Rpc(RpcAsk_LeaderReleaseSlot, playerId);
 	}
 	/**
 	 * @issue BUG-109, BUG-129
@@ -1492,7 +1492,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 	 *        here so a mid-sequence rejection cannot leave partial state.
 	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RPC_LeaderReleaseSlot(int playerId)
+	protected void RpcAsk_LeaderReleaseSlot(int playerId)
 	{
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
@@ -1502,7 +1502,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 
 		int callerId = thisPlayerController.GetPlayerId();
 		bool isAdmin = IsAdminCaller();
-		if (!isAdmin && !playableManager.CanLeaderReleaseSlot(callerId, playerId, gameModeCoop.GetState()))
+		if (!isAdmin && !playableManager.CanLeaderReleaseSlot_S(callerId, playerId, gameModeCoop.GetState()))
 		{
 			PrintFormat("[PS_AntiCheat] LEADER_ATTEMPT: %1 action=ReleaseSlot target=%2 state=%3",
 				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId, gameModeCoop.GetState());

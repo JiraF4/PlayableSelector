@@ -614,7 +614,7 @@ class PS_CharacterSelector : SCR_ButtonComponent
 			return;
 		}
 
-		m_PlayableControllerComponent.LeaderReleaseSlot(playerId);
+		m_PlayableControllerComponent.LeaderReleaseSlot_C(playerId);
 	}
 	
 	// --------------------------------------------------------------------------------------------------------------------------------
