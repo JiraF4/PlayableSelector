@@ -1725,6 +1725,32 @@ class PS_PlayableManager : ScriptComponent
 		return false;
 	}
 
+	//! Server-authoritative: may caller release target's lobby slot as its squad leader?
+	//! Slot-derived faction is reliable and stays valid until the playable is cleared; group IDs may
+	//! overlap across factions, so the faction equality is required before comparing group IDs.
+	bool CanLeaderReleaseSlot(int callerId, int targetId, SCR_EGameModeState gameState)
+	{
+		if (callerId <= 0 || targetId <= 0 || callerId == targetId)
+			return false;
+		if (gameState != SCR_EGameModeState.SLOTSELECTION && gameState != SCR_EGameModeState.BRIEFING)
+			return false;
+		if (!IsPlayerGroupLeader(callerId))
+			return false;
+		if (SCR_Global.IsAdmin(targetId))
+			return false;
+		if (GetPlayerPin(targetId))
+			return false;
+
+		FactionKey callerFaction = GetSlotFactionForPlayer(callerId);
+		FactionKey targetFaction = GetSlotFactionForPlayer(targetId);
+		if (callerFaction == "" || targetFaction != callerFaction)
+			return false;
+
+		SCR_AIGroup callerGroup = GetPlayerGroupByPlayable(GetPlayableByPlayer(callerId));
+		SCR_AIGroup targetGroup = GetPlayerGroupByPlayable(GetPlayableByPlayer(targetId));
+		return callerGroup && targetGroup && callerGroup.GetGroupID() == targetGroup.GetGroupID();
+	}
+
 	bool IsPlayerFactionCommander(int playerId)
 	{
 		RplId playableId = GetPlayableByPlayer(playerId);

@@ -761,7 +761,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 	/**
 	 * @issue BUG-120, BUG-129
 	 * @cause Unvalidated factionKey could poison balance maps and EPlayerRole.NONE allowed GAME_MASTER bypass.
-	 * @solution Gate target/pin via IsAdminCaller() and validate non-empty factionKey against FactionManager.
+	 * @solution Allow only self or IsAdminCaller(), keep pin admin-only, and validate non-empty factionKey against FactionManager.
 	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	void RPC_ChangeFactionKey(int playerId, FactionKey factionKey)
@@ -1478,6 +1478,53 @@ class PS_PlayableControllerComponent : ScriptComponent
 		playerManager.KickPlayer(playerId, PlayerManagerKickReason.KICK, 0);
 	}
 
+	void LeaderReleaseSlot(int playerId)
+	{
+		Rpc(RPC_LeaderReleaseSlot, playerId);
+	}
+	/**
+	 * @issue BUG-109, BUG-129
+	 * @cause Squad leaders had no authorized path to free a member's lobby slot, while the admin-only
+	 *        cross-player RPCs must stay closed (spec 044).
+	 * @solution Single server-authoritative release: authorize once (admin or squad leader of an
+	 *        unpinned, non-admin member of the same slot faction and group in SLOTSELECTION/BRIEFING),
+	 *        then perform every mutation here so a mid-sequence rejection cannot leave partial state.
+	 */
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RPC_LeaderReleaseSlot(int playerId)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!Replication.IsServer() || !playableManager || !thisPlayerController || !gameModeCoop)
+			return;
+
+		int callerId = thisPlayerController.GetPlayerId();
+		bool isAdmin = IsAdminCaller();
+		if (!isAdmin && !playableManager.CanLeaderReleaseSlot(callerId, playerId, gameModeCoop.GetState()))
+		{
+			PrintFormat("[PS_AntiCheat] LEADER_ATTEMPT: %1 action=ReleaseSlot target=%2 state=%3",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), playerId, gameModeCoop.GetState());
+			return;
+		}
+
+		PS_VoNRoomsManager vonManager = PS_VoNRoomsManager.GetInstance();
+		if (vonManager)
+			vonManager.SetPlayerChannel_S(playerId, PS_VoNRoomsManager.GetLobbyChannelKey());
+		playableManager.SetPlayerFactionKey(playerId, "");
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		bool connected = playerManager && playerManager.IsPlayerConnected(playerId);
+		if (connected)
+		{
+			playableManager.SetPlayerState(playerId, PS_EPlayableControllerState.NotReady);
+			if (callerId != playerId)
+				playableManager.NotifyKick(playerId);
+		}
+		// Releasing a disconnected slot keeps Disconected state so RPC_SetPlayerPlayable prunes the
+		// stale per-playerId maps instead of leaving them behind.
+		playableManager.SetPlayerPlayable(playerId, RplId.Invalid());
+	}
+
 	// -------------------- Set ---------------------
 	void SetPlayerState(int playerId, PS_EPlayableControllerState state)
 	{
@@ -1486,7 +1533,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 	/**
 	 * @issue BUG-129
 	 * @cause playerRole == EPlayerRole.NONE allowed GAME_MASTER players to mutate another player's ready state.
-	 * @solution Gate cross-player state changes with IsAdminCaller().
+	 * @solution Allow only self or IsAdminCaller().
 	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RPC_SetPlayerState(int playerId, PS_EPlayableControllerState state)

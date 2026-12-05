@@ -549,7 +549,8 @@ class PS_CharacterSelector : SCR_ButtonComponent
 				else
 					contextMenu.ActionMute(m_iPlayerId);
 				
-				if (m_bCanKick && m_iPlayerId >= 0 && m_iPlayerId != m_iCurrentPlayerId)
+				if (m_bCanKick && m_iPlayerId >= 0 && m_iPlayerId != m_iCurrentPlayerId
+					&& (PS_PlayersHelper.IsAdminOrServer() || !m_PlayableManager.GetPlayerPin(m_iPlayerId)))
 					contextMenu.ActionFreeSlot(m_iPlayableId).Insert(OnActionFreeSlot);
 				
 				if (PS_PlayersHelper.IsAdminOrServer())
@@ -595,13 +596,25 @@ class PS_CharacterSelector : SCR_ButtonComponent
 			return;
 		
 		SCR_UISoundEntity.SoundEvent("SOUND_LOBBY_KICK");
-		// Releasing the slot returns the player to Lobby.
-		m_PlayableControllerComponent.MoveToVoNRoom(m_iPlayerId, PS_VoNRoomsManager.GetLobbyChannelKey());
-		m_PlayableControllerComponent.ChangeFactionKey(m_iPlayerId, "");
-		m_PlayableControllerComponent.SetPlayerState(m_iPlayerId, PS_EPlayableControllerState.NotReady);
-		m_PlayableControllerComponent.SetPlayerPlayable(m_iPlayerId, -1);
+		ReleaseSlotFromLobby(m_iPlayerId);
+	}
+
+	// Release the target's slot and return them to Lobby.
+	// Admins keep the explicit multi-RPC path; squad leaders use the single server-authoritative RPC
+	// so authorization is evaluated once, before any mutation (spec 044 stays intact).
+	void ReleaseSlotFromLobby(int playerId)
+	{
 		if (PS_PlayersHelper.IsAdminOrServer())
-			m_PlayableControllerComponent.UnpinPlayer(m_iPlayerId);
+		{
+			m_PlayableControllerComponent.MoveToVoNRoom(playerId, PS_VoNRoomsManager.GetLobbyChannelKey());
+			m_PlayableControllerComponent.ChangeFactionKey(playerId, "");
+			m_PlayableControllerComponent.SetPlayerState(playerId, PS_EPlayableControllerState.NotReady);
+			m_PlayableControllerComponent.SetPlayerPlayable(playerId, RplId.Invalid());
+			m_PlayableControllerComponent.UnpinPlayer(playerId);
+			return;
+		}
+
+		m_PlayableControllerComponent.LeaderReleaseSlot(playerId);
 	}
 	
 	// --------------------------------------------------------------------------------------------------------------------------------
@@ -623,12 +636,7 @@ class PS_CharacterSelector : SCR_ButtonComponent
 			case PS_ECharacterState.Kick:
 				SCR_UISoundEntity.SoundEvent("SOUND_LOBBY_KICK");
 				// Kicking from a slot makes them slotless -> factionless Global pool, not the old faction room.
-				m_PlayableControllerComponent.MoveToVoNRoom(m_iPlayerId, PS_VoNRoomsManager.GetLobbyChannelKey());
-				m_PlayableControllerComponent.ChangeFactionKey(m_iPlayerId, "");
-				m_PlayableControllerComponent.SetPlayerState(m_iPlayerId, PS_EPlayableControllerState.NotReady);
-				m_PlayableControllerComponent.SetPlayerPlayable(m_iPlayerId, -1);
-				if (PS_PlayersHelper.IsAdminOrServer())
-					m_PlayableControllerComponent.UnpinPlayer(m_iPlayerId);
+				ReleaseSlotFromLobby(m_iPlayerId);
 				break;
 			case PS_ECharacterState.Empty:
 				SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FILTER_ON");
