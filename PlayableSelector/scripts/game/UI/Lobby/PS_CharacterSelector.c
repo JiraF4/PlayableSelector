@@ -299,7 +299,8 @@ class PS_CharacterSelector : SCR_ButtonComponent
 		SCR_AIGroup group = m_PlayableManager.GetPlayerGroupByPlayable(m_iPlayableId);
 		m_bCanKick = m_PlayableManager.IsPlayerGroupLeader(m_iCurrentPlayerId)
 			&& factionKeyCurrent == factionKey
-			&& groupCurrent == group;
+			&& groupCurrent == group
+			&& m_GameModeCoop.CanLeaderReleaseInState(m_GameModeCoop.GetState());
 		
 		UpdateState();
 	}
@@ -549,7 +550,9 @@ class PS_CharacterSelector : SCR_ButtonComponent
 				else
 					contextMenu.ActionMute(m_iPlayerId);
 				
+				bool leaderFreeSlotAllowed = PS_PlayersHelper.IsAdminOrServer() || m_GameModeCoop.CanLeaderReleaseInState(m_GameModeCoop.GetState());
 				if (m_bCanKick && m_iPlayerId >= 0 && m_iPlayerId != m_iCurrentPlayerId
+					&& leaderFreeSlotAllowed
 					&& (PS_PlayersHelper.IsAdminOrServer() || !m_PlayableManager.GetPlayerPin(m_iPlayerId)))
 					contextMenu.ActionFreeSlot(m_iPlayableId).Insert(OnActionFreeSlot);
 				

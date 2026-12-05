@@ -26,6 +26,24 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Markers can be placed only by squad leaders and only on briefing.", category: "Reforger Lobby")]
 	protected bool m_bMarkersOnlyOnBriefing;
 
+	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Squad leaders may release a member's lobby slot (admins always may).", category: "Reforger Lobby")]
+	protected bool m_bLeaderReleaseEnabled;
+
+	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Allow squad-leader slot release during the Briefing stage.", category: "Reforger Lobby")]
+	protected bool m_bLeaderReleaseOnBriefing;
+
+	//! May a squad leader release a slot in the given lobby phase under current game-mode settings?
+	bool CanLeaderReleaseInState(SCR_EGameModeState state)
+	{
+		if (!m_bLeaderReleaseEnabled)
+			return false;
+		if (state == SCR_EGameModeState.SLOTSELECTION)
+			return true;
+		if (state == SCR_EGameModeState.BRIEFING)
+			return m_bLeaderReleaseOnBriefing;
+		return false;
+	}
+
 	[Attribute("0", UIWidgets.CheckBox, "Instead of just the leaders, every member is moved to their factions HQ room for a common briefing.\nMoving back to group channel is still possible.", category: "Reforger Lobby")]
 	bool m_bPublicCommandBriefing;
 

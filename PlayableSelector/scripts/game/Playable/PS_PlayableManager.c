@@ -1733,7 +1733,8 @@ class PS_PlayableManager : ScriptComponent
 	{
 		if (callerId <= 0 || targetId <= 0 || callerId == targetId)
 			return false;
-		if (gameState != SCR_EGameModeState.SLOTSELECTION && gameState != SCR_EGameModeState.BRIEFING)
+		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!gameMode || !gameMode.CanLeaderReleaseInState(gameState))
 			return false;
 		if (!IsPlayerGroupLeader(callerId))
 			return false;
