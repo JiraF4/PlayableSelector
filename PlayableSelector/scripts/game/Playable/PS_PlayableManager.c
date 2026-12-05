@@ -1728,6 +1728,7 @@ class PS_PlayableManager : ScriptComponent
 	//! Server-authoritative: may caller release target's lobby slot as its squad leader?
 	//! Slot-derived faction is reliable and stays valid until the playable is cleared; group IDs may
 	//! overlap across factions, so the faction equality is required before comparing group IDs.
+	//! The target's admin role is deliberately ignored: squad leadership outranks it in the lobby.
 	bool CanLeaderReleaseSlot(int callerId, int targetId, SCR_EGameModeState gameState)
 	{
 		if (callerId <= 0 || targetId <= 0 || callerId == targetId)
@@ -1735,8 +1736,6 @@ class PS_PlayableManager : ScriptComponent
 		if (gameState != SCR_EGameModeState.SLOTSELECTION && gameState != SCR_EGameModeState.BRIEFING)
 			return false;
 		if (!IsPlayerGroupLeader(callerId))
-			return false;
-		if (SCR_Global.IsAdmin(targetId))
 			return false;
 		if (GetPlayerPin(targetId))
 			return false;

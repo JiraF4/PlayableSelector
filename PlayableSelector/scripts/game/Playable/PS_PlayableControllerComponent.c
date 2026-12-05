@@ -1487,8 +1487,9 @@ class PS_PlayableControllerComponent : ScriptComponent
 	 * @cause Squad leaders had no authorized path to free a member's lobby slot, while the admin-only
 	 *        cross-player RPCs must stay closed (spec 044).
 	 * @solution Single server-authoritative release: authorize once (admin or squad leader of an
-	 *        unpinned, non-admin member of the same slot faction and group in SLOTSELECTION/BRIEFING),
-	 *        then perform every mutation here so a mid-sequence rejection cannot leave partial state.
+	 *        unpinned member of the same slot faction and group in SLOTSELECTION/BRIEFING; the
+	 *        target's admin role does not override squad leadership), then perform every mutation
+	 *        here so a mid-sequence rejection cannot leave partial state.
 	 */
 	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
 	protected void RPC_LeaderReleaseSlot(int playerId)
