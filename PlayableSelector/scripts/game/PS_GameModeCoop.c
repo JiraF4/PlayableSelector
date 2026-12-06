@@ -26,21 +26,21 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Markers can be placed only by squad leaders and only on briefing.", category: "Reforger Lobby")]
 	protected bool m_bMarkersOnlyOnBriefing;
 
-	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Squad leaders may release a member's lobby slot (admins always may).", category: "Reforger Lobby")]
-	protected bool m_bLeaderReleaseEnabled;
+	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Squad leaders may kick a squadmate out of their lobby slot (frees the slot; the player stays connected). Admins can always free slots.", category: "Reforger Lobby")]
+	protected bool m_bSquadLeaderKickSlot;
 
-	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Allow squad-leader slot release during the Briefing stage.", category: "Reforger Lobby")]
-	protected bool m_bLeaderReleaseOnBriefing;
+	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Additionally allow squad-leader slot kick during the Briefing stage.", category: "Reforger Lobby")]
+	protected bool m_bSquadLeaderKickSlotOnBriefing;
 
-	//! May a squad leader release a slot in the given lobby phase under current game-mode settings?
+	//! May a squad leader kick a squadmate's slot in the given lobby phase under current game-mode settings?
 	bool CanLeaderReleaseInState(SCR_EGameModeState state)
 	{
-		if (!m_bLeaderReleaseEnabled)
+		if (!m_bSquadLeaderKickSlot)
 			return false;
 		if (state == SCR_EGameModeState.SLOTSELECTION)
 			return true;
 		if (state == SCR_EGameModeState.BRIEFING)
-			return m_bLeaderReleaseOnBriefing;
+			return m_bSquadLeaderKickSlotOnBriefing;
 		return false;
 	}
 
