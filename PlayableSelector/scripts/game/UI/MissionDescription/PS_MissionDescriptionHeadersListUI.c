@@ -55,6 +55,15 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 			PS_MissionDescriptionSelectorUI handler = PS_MissionDescriptionSelectorUI.Cast(header.FindHandler(PS_MissionDescriptionSelectorUI));
 			handler.SetDescription(description);
 			
+			// Only the generated page derives its content from the roster, so only it can count it.
+			if (description.IsAutoObjectivesPage() && objectiveManager)
+			{
+				int completed;
+				int total;
+				objectiveManager.GetBriefingProgress(factionKey, completed, total);
+				handler.SetProgressSuffix(description.GetTitle(), completed, total);
+			}
+			
 			PS_MissionDescriptionContentUI handlerContent = PS_MissionDescriptionContentUI.Cast(header.FindHandler(PS_MissionDescriptionContentUI));
 			PS_MissionDescriptionContentUI currentHandlerContent = PS_MissionDescriptionContentUI.Cast(m_wRoot.FindHandler(PS_MissionDescriptionContentUI));
 			handlerContent.SetMissionUI(currentHandlerContent.GetMissionUI());
