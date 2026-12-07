@@ -104,14 +104,7 @@ class PS_ObjectiveManager : ScriptComponent
 			return GroupMarkup(factionKey, false, factionKey);
 		
 		array<FactionKey> groups = {};
-		foreach (PS_Objective objective : m_aObjectives)
-		{
-			if (!IsListedInBriefing(objective, "", objective.GetFactionKey()))
-				continue;
-			FactionKey key = objective.GetFactionKey();
-			if (!groups.Contains(key))
-				groups.Insert(key);
-		}
+		CollectBriefingGroups(groups);
 		
 		string text = "";
 		foreach (FactionKey group : groups)
@@ -142,6 +135,57 @@ class PS_ObjectiveManager : ScriptComponent
 			return owner == groupKey && (objective.GetVisibleForFaction(groupKey) || objective.GetVisibleForEmptyFaction());
 		
 		return (owner == viewerKey || owner == "") && objective.GetVisibleForFaction(viewerKey);
+	}
+	
+	/**
+	 * @brief How many of the objectives a given viewer sees are already completed.
+	 * @details Shares the listing predicate and the untitled-skip with GroupMarkup, so the folder
+	 * counter can never disagree with the rows the viewer gets when the page is opened.
+	 */
+	void GetBriefingProgress(FactionKey factionKey, out int completed, out int total)
+	{
+		completed = 0;
+		total = 0;
+		if (factionKey != "")
+		{
+			CountListed(factionKey, factionKey, completed, total);
+			return;
+		}
+		
+		array<FactionKey> groups = {};
+		CollectBriefingGroups(groups);
+		foreach (FactionKey group : groups)
+			CountListed("", group, completed, total);
+	}
+	
+	protected void CollectBriefingGroups(notnull array<FactionKey> outGroups)
+	{
+		foreach (PS_Objective objective : m_aObjectives)
+		{
+			if (!objective)
+				continue;
+			FactionKey key = objective.GetFactionKey();
+			if (outGroups.Contains(key) || !IsListedInBriefing(objective, "", key))
+				continue;
+			outGroups.Insert(key);
+		}
+	}
+	
+	protected void CountListed(FactionKey viewerKey, FactionKey groupKey, out int completed, out int total)
+	{
+		foreach (PS_Objective objective : m_aObjectives)
+		{
+			if (!IsListedInBriefing(objective, viewerKey, groupKey))
+				continue;
+			string title = objective.GetTitle();
+			if (title == "")
+				title = objective.GetName();
+			if (title == "")
+				continue;
+			total++;
+			if (objective.GetCompleted())
+				completed++;
+		}
 	}
 	
 	protected string GroupMarkup(FactionKey groupKey, bool showHeader, FactionKey viewerKey)
