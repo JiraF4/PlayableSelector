@@ -96,7 +96,8 @@ class PS_ObjectiveManager : ScriptComponent
 	 * @details Runs on the client when the page is opened: the roster is shared, but the rows a
 	 * player sees depend on their faction, so the body cannot be replicated as one blob. A player
 	 * with a faction gets their own plus the unassigned objectives; a faction-less viewer
-	 * (spectator, solo) gets one headed block per faction present.
+	 * (spectator, solo) gets one block per faction present. Both are filed under the same
+	 * heading-plus-progress header, so the page never changes shape with the viewer.
 	 */
 	string BuildBriefingMarkup(FactionKey factionKey)
 	{
@@ -104,10 +105,10 @@ class PS_ObjectiveManager : ScriptComponent
 		int total;
 		if (factionKey != "")
 		{
-			string own = GroupMarkup(factionKey, false, factionKey, completed, total);
+			string own = GroupMarkup(factionKey, factionKey, completed, total);
 			if (own == "")
 				return "";
-			return ProgressMarkup(completed, total) + own;
+			return GroupHeaderMarkup(factionKey, completed, total) + own;
 		}
 		
 		array<FactionKey> groups = {};
@@ -116,18 +117,18 @@ class PS_ObjectiveManager : ScriptComponent
 		string text = "";
 		foreach (FactionKey group : groups)
 		{
-			string block = GroupMarkup(group, true, "", completed, total);
+			string block = GroupMarkup(group, "", completed, total);
 			if (block == "")
 				continue;
 			if (text != "")
 				text += "<gap/>";
-			text += block;
+			text += GroupHeaderMarkup(group, completed, total) + block;
 		}
 		return text;
 	}
 	
 	/**
-	 * @brief The "completed x/y" line the page opens with.
+	 * @brief The "completed x/y" line under a group heading.
 	 * @details Progress is reported inside the page rather than on the folder row: the row is built
 	 * once per briefing open and shared by every faction, so a counter there would go stale.
 	 */
@@ -139,6 +140,19 @@ class PS_ObjectiveManager : ScriptComponent
 			completed,
 			total
 		);
+	}
+	
+	/**
+	 * @brief The heading a group of objective cards is filed under, with its progress line.
+	 * @details Objectives that carry no faction key have no name to show, so their block opens
+	 * straight on the progress line instead of an empty heading.
+	 */
+	protected string GroupHeaderMarkup(FactionKey groupKey, int completed, int total)
+	{
+		if (groupKey == "")
+			return ProgressMarkup(completed, total);
+		
+		return "<h>" + FactionDisplayName(groupKey) + "</h>" + ProgressMarkup(completed, total);
 	}
 	
 	/**
@@ -172,7 +186,7 @@ class PS_ObjectiveManager : ScriptComponent
 		}
 	}
 	
-	protected string GroupMarkup(FactionKey groupKey, bool showHeader, FactionKey viewerKey, out int completed, out int total)
+	protected string GroupMarkup(FactionKey groupKey, FactionKey viewerKey, out int completed, out int total)
 	{
 		completed = 0;
 		total = 0;
@@ -198,23 +212,22 @@ class PS_ObjectiveManager : ScriptComponent
 				status = WidgetManager.Translate("#PS-MissionDescription_ObjectivePending");
 			
 			total++;
-			lines += string.Format("<b>%1</b> <color=150,150,150,255>%2</color><br/>", title, status);
 			
-			// Authored objective text is printed under its own row, so an objective never needs a
-			// folder of its own; the trailing break is dropped because <gap/> follows.
+			// One card per objective: the name owns the first line, so a long title can never run
+			// into the state word, and the authored text gets a third line of its own.
+			if (lines != "")
+				lines += "<gap/>";
+			
+			lines += "<b>" + title + "</b><br/><color=150,150,150,255>" + status + "</color>";
+			
 			string text = objective.GetTextData();
 			if (text == "")
 				continue;
 			int len = text.Length();
 			if (len >= 5 && text.Substring(len - 5, 5) == "<br/>")
 				text = text.Substring(0, len - 5);
-			lines += text + "<gap/>";
+			lines += "<br/><color=150,150,150,255>— " + text + "</color>";
 		}
-		
-		if (lines == "")
-			return "";
-		if (showHeader && groupKey != "")
-			lines = string.Format("<h>%1 %2/%3</h>", FactionDisplayName(groupKey), completed, total) + lines;
 		return lines;
 	}
 	
