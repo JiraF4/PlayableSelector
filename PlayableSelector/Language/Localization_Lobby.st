@@ -393,6 +393,32 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{5EC27C54F0000A01}" {
+   Id "PS-MissionDescription_ObjectiveCompleted"
+   Target_en_us "Completed"
+   Target_fr_fr "Terminé"
+   Target_es_es "Completado"
+   Target_pl_pl "Ukończone"
+   Target_ru_ru "Выполнено"
+   Target_pt_br "Concluído"
+   Target_uk_ua "Виконано"
+   Modified 1796688000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{5EC27C54F0000A02}" {
+   Id "PS-MissionDescription_ObjectivePending"
+   Target_en_us "Pending"
+   Target_fr_fr "En attente"
+   Target_es_es "Pendiente"
+   Target_pl_pl "Oczekuje"
+   Target_ru_ru "В ожидании"
+   Target_pt_br "Pendente"
+   Target_uk_ua "Очікує"
+   Modified 1796688000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
   CustomStringTableItem "{5EC27C54E131620A}" {
    Id "PS-Description_HeaderRules"
    Target_en_us "Rules"
