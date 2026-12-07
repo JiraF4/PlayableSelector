@@ -23,6 +23,10 @@ class PS_MissionDescription : GenericEntity
 	[Attribute("")]
 	int m_iOrder;
 	
+	//! Marks the page whose body is generated from the objective roster when it is opened, so the
+	//! replicated m_sTextData is ignored. See PS_ObjectiveManager::BuildBriefingMarkup.
+	protected bool m_bAutoObjectivesPage;
+	
 	int GetOrder()
 	{
 		return m_iOrder;
@@ -144,6 +148,21 @@ class PS_MissionDescription : GenericEntity
 		m_sTextData = textData;
 	}
 	
+	bool IsAutoObjectivesPage()
+	{
+		return m_bAutoObjectivesPage;
+	}
+	void SetAutoObjectivesPage(bool enable)
+	{
+		RPC_SetAutoObjectivesPage(enable);
+		Rpc(RPC_SetAutoObjectivesPage, enable);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetAutoObjectivesPage(bool enable)
+	{
+		m_bAutoObjectivesPage = enable;
+	}
+	
 	// Main functions
 	override protected void EOnInit(IEntity owner)
 	{
@@ -193,6 +212,7 @@ class PS_MissionDescription : GenericEntity
 			factions += factionKey;
 		}
 		writer.WriteString(factions);
+		writer.WriteBool(m_bAutoObjectivesPage);
 		
 		return true;
 	}
@@ -208,6 +228,7 @@ class PS_MissionDescription : GenericEntity
 		
 		string factions;
 		reader.ReadString(factions);
+		reader.ReadBool(m_bAutoObjectivesPage);
 		GetGame().GetCallqueue().CallLater(FactionsInit, 0, false, factions);
 		
 		return true;
