@@ -106,10 +106,11 @@ class PS_ObjectiveManager : ScriptComponent
 		array<FactionKey> groups = {};
 		foreach (PS_Objective objective : m_aObjectives)
 		{
-			FactionKey key = objective ? objective.GetFactionKey() : "";
-			if (groups.Contains(key) || !IsListedInBriefing(objective, "", key))
+			if (!IsListedInBriefing(objective, "", objective.GetFactionKey()))
 				continue;
-			groups.Insert(key);
+			FactionKey key = objective.GetFactionKey();
+			if (!groups.Contains(key))
+				groups.Insert(key);
 		}
 		
 		string text = "";
