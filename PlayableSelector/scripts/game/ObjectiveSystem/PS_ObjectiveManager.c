@@ -100,8 +100,15 @@ class PS_ObjectiveManager : ScriptComponent
 	 */
 	string BuildBriefingMarkup(FactionKey factionKey)
 	{
+		int completed;
+		int total;
 		if (factionKey != "")
-			return GroupMarkup(factionKey, false, factionKey);
+		{
+			string own = GroupMarkup(factionKey, false, factionKey, completed, total);
+			if (own == "")
+				return "";
+			return ProgressMarkup(completed, total) + own;
+		}
 		
 		array<FactionKey> groups = {};
 		CollectBriefingGroups(groups);
@@ -109,7 +116,7 @@ class PS_ObjectiveManager : ScriptComponent
 		string text = "";
 		foreach (FactionKey group : groups)
 		{
-			string block = GroupMarkup(group, true, "");
+			string block = GroupMarkup(group, true, "", completed, total);
 			if (block == "")
 				continue;
 			if (text != "")
@@ -117,6 +124,21 @@ class PS_ObjectiveManager : ScriptComponent
 			text += block;
 		}
 		return text;
+	}
+	
+	/**
+	 * @brief The "completed x/y" line the page opens with.
+	 * @details Progress is reported inside the page rather than on the folder row: the row is built
+	 * once per briefing open and shared by every faction, so a counter there would go stale.
+	 */
+	protected string ProgressMarkup(int completed, int total)
+	{
+		return string.Format(
+			"<color=150,150,150,255>%1 %2/%3</color><br/><gap/>",
+			WidgetManager.Translate("#PS-MissionDescription_ObjectiveCompleted"),
+			completed,
+			total
+		);
 	}
 	
 	/**
@@ -137,27 +159,6 @@ class PS_ObjectiveManager : ScriptComponent
 		return (owner == viewerKey || owner == "") && objective.GetVisibleForFaction(viewerKey);
 	}
 	
-	/**
-	 * @brief How many of the objectives a given viewer sees are already completed.
-	 * @details Shares the listing predicate and the untitled-skip with GroupMarkup, so the folder
-	 * counter can never disagree with the rows the viewer gets when the page is opened.
-	 */
-	void GetBriefingProgress(FactionKey factionKey, out int completed, out int total)
-	{
-		completed = 0;
-		total = 0;
-		if (factionKey != "")
-		{
-			CountListed(factionKey, factionKey, completed, total);
-			return;
-		}
-		
-		array<FactionKey> groups = {};
-		CollectBriefingGroups(groups);
-		foreach (FactionKey group : groups)
-			CountListed("", group, completed, total);
-	}
-	
 	protected void CollectBriefingGroups(notnull array<FactionKey> outGroups)
 	{
 		foreach (PS_Objective objective : m_aObjectives)
@@ -171,25 +172,10 @@ class PS_ObjectiveManager : ScriptComponent
 		}
 	}
 	
-	protected void CountListed(FactionKey viewerKey, FactionKey groupKey, out int completed, out int total)
+	protected string GroupMarkup(FactionKey groupKey, bool showHeader, FactionKey viewerKey, out int completed, out int total)
 	{
-		foreach (PS_Objective objective : m_aObjectives)
-		{
-			if (!IsListedInBriefing(objective, viewerKey, groupKey))
-				continue;
-			string title = objective.GetTitle();
-			if (title == "")
-				title = objective.GetName();
-			if (title == "")
-				continue;
-			total++;
-			if (objective.GetCompleted())
-				completed++;
-		}
-	}
-	
-	protected string GroupMarkup(FactionKey groupKey, bool showHeader, FactionKey viewerKey)
-	{
+		completed = 0;
+		total = 0;
 		string lines = "";
 		foreach (PS_Objective objective : m_aObjectives)
 		{
@@ -204,17 +190,31 @@ class PS_ObjectiveManager : ScriptComponent
 			
 			string status;
 			if (objective.GetCompleted())
+			{
+				completed++;
 				status = WidgetManager.Translate("#PS-MissionDescription_ObjectiveCompleted");
+			}
 			else
 				status = WidgetManager.Translate("#PS-MissionDescription_ObjectivePending");
 			
+			total++;
 			lines += string.Format("<b>%1</b> <color=150,150,150,255>%2</color><br/>", title, status);
+			
+			// Authored objective text is printed under its own row, so an objective never needs a
+			// folder of its own; the trailing break is dropped because <gap/> follows.
+			string text = objective.GetTextData();
+			if (text == "")
+				continue;
+			int len = text.Length();
+			if (len >= 5 && text.Substring(len - 5, 5) == "<br/>")
+				text = text.Substring(0, len - 5);
+			lines += text + "<gap/>";
 		}
 		
 		if (lines == "")
 			return "";
 		if (showHeader && groupKey != "")
-			lines = string.Format("<h>%1</h>", FactionDisplayName(groupKey)) + lines;
+			lines = string.Format("<h>%1 %2/%3</h>", FactionDisplayName(groupKey), completed, total) + lines;
 		return lines;
 	}
 	

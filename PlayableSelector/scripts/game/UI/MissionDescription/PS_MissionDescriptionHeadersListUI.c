@@ -36,9 +36,9 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 		
 		foreach (PS_MissionDescription description: descriptions)
 		{
-			// Objectives without authored text live on the generated Objectives page instead of
-			// adding one empty folder each; an objective carrying its own text keeps its folder.
-			if (foldObjectives && PS_Objective.Cast(description) && description.GetTextData() == "")
+			// Every objective lives on the generated Objectives page, its authored text included, so
+			// no objective entity adds a folder of its own.
+			if (foldObjectives && PS_Objective.Cast(description))
 				continue;
 			
 			// The generated page carries no replicated body, so an empty roster for this viewer means
@@ -54,15 +54,6 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 			Widget header = GetGame().GetWorkspace().CreateWidgets(m_rHeaderLayout);
 			PS_MissionDescriptionSelectorUI handler = PS_MissionDescriptionSelectorUI.Cast(header.FindHandler(PS_MissionDescriptionSelectorUI));
 			handler.SetDescription(description);
-			
-			// Only the generated page derives its content from the roster, so only it can count it.
-			if (description.IsAutoObjectivesPage() && objectiveManager)
-			{
-				int completed;
-				int total;
-				objectiveManager.GetBriefingProgress(factionKey, completed, total);
-				handler.SetProgressSuffix(description.GetTitle(), completed, total);
-			}
 			
 			PS_MissionDescriptionContentUI handlerContent = PS_MissionDescriptionContentUI.Cast(header.FindHandler(PS_MissionDescriptionContentUI));
 			PS_MissionDescriptionContentUI currentHandlerContent = PS_MissionDescriptionContentUI.Cast(m_wRoot.FindHandler(PS_MissionDescriptionContentUI));

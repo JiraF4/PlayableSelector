@@ -24,18 +24,6 @@ class PS_MissionDescriptionSelectorUI : SCR_ButtonBaseComponent
 		m_wRoot.SetZOrder(description.GetOrder());
 	}
 	
-	/**
-	 * @brief Rewrites the row as "title completed/total".
-	 * @details The title is translated here on purpose: SetText resolves a string-table key only
-	 * when the whole string is the key, and the counter turns it into a composite.
-	 */
-	void SetProgressSuffix(string title, int completed, int total)
-	{
-		if (!m_wDescriptionName || total == 0)
-			return;
-		m_wDescriptionName.SetText(string.Format("%1 %2/%3", WidgetManager.Translate(title), completed, total));
-	}
-	
 	// -------------------- Buttons events --------------------
 	void HeaderButtonClicked(SCR_ButtonBaseComponent headerButton)
 	{
