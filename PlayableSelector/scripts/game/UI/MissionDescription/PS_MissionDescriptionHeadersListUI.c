@@ -31,8 +31,21 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 		array<PS_MissionDescription> descriptions = new array<PS_MissionDescription>;
 		missionDescriptionManager.GetDescriptions(descriptions);
 		
+		PS_ObjectiveManager objectiveManager = PS_ObjectiveManager.GetInstance();
+		bool foldObjectives = objectiveManager && objectiveManager.UsesGroupedBriefingPage();
+		
 		foreach (PS_MissionDescription description: descriptions)
 		{
+			// Objectives without authored text live on the generated Objectives page instead of
+			// adding one empty folder each; an objective carrying its own text keeps its folder.
+			if (foldObjectives && PS_Objective.Cast(description) && description.GetTextData() == "")
+				continue;
+			
+			// The generated page carries no replicated body, so an empty roster for this viewer means
+			// nothing to show: drop the folder instead of opening it onto a blank page.
+			if (description.IsAutoObjectivesPage() && objectiveManager && objectiveManager.BuildBriefingMarkup(factionKey) == "")
+				continue;
+			
 			if (!description.GetVisibleForFaction(factionKey) && factionKey != "")
 				continue;
 			if (!description.GetVisibleForEmptyFaction() && factionKey == "")

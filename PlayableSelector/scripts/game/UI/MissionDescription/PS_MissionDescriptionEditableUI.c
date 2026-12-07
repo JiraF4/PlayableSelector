@@ -41,7 +41,7 @@ class PS_MissionDescriptionEditableUI : ScriptedWidgetComponent
 		if (!m_wRichTextEditable || !m_rMissionDescription)
 			return;
 
-		string description = m_rMissionDescription.GetTextData();
+		string description = GetDescriptionText();
 		if (m_RichTextRenderer)
 		{
 			m_RichTextRenderer.Clear();
@@ -66,4 +66,27 @@ class PS_MissionDescriptionEditableUI : ScriptedWidgetComponent
 		m_RichTextRenderer = PS_RichTextFlowRenderer.Render(scroll, description, 430);
 	}
 	
+	// The generated Objectives page cannot ship replicated text: one blob would carry another
+	// player's faction and language, so it is assembled here from the objective roster.
+	protected string GetDescriptionText()
+	{
+		if (!m_rMissionDescription.IsAutoObjectivesPage())
+			return m_rMissionDescription.GetTextData();
+		
+		PS_ObjectiveManager objectiveManager = PS_ObjectiveManager.GetInstance();
+		if (!objectiveManager)
+			return "";
+		
+		return objectiveManager.BuildBriefingMarkup(GetLocalFactionKey());
+	}
+	
+	protected FactionKey GetLocalFactionKey()
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playableManager || !playerController)
+			return "";
+		
+		return playableManager.GetPlayerFactionKey(playerController.GetPlayerId());
+	}
 }
