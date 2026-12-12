@@ -123,4 +123,47 @@ modded class SCR_MapMarkersUI
 				root.RemoveFromHierarchy();
 		}
 	}
+
+	//! Vanilla rebuilds the static marker widgets on every map open but gates the loop on the local
+	//! player's own faction, so alliance-shared markers arriving through the restricted snapshot never
+	//! get a widget back. Advancing to the GAME state closes the briefing screen, which is exactly such
+	//! a close/reopen cycle; the own-faction test is therefore replaced by the alliance predicate.
+	override protected void CreateStaticMarkers()
+	{
+		SCR_FactionManager factionManager = SCR_FactionManager.Cast(GetGame().GetFactionManager());
+
+		Faction localFaction;
+		FactionKey localFactionKey = "";
+		if (factionManager)
+		{
+			localFaction = factionManager.SGetLocalPlayerFaction();
+			if (localFaction)
+				localFactionKey = localFaction.GetFactionKey();
+		}
+
+		array<SCR_MapMarkerBase> markersSimple = m_MarkerMgr.GetStaticMarkers();
+		foreach(SCR_MapMarkerBase markerDis: m_MarkerMgr.GetDisabledMarkers())
+		{
+			markersSimple.Insert(markerDis);
+		}
+
+		foreach (SCR_MapMarkerBase marker: markersSimple)
+		{
+			if (!factionManager || marker.GetMarkerFactionFlags() == 0)
+			{
+				marker.OnCreateMarker(true);
+				continue;
+			}
+
+			if (!m_MarkerMgr.PS_AreFactionFlagsVisibleToFaction(marker.GetMarkerFactionFlags(), localFactionKey))
+			{
+				if (Replication.IsServer())				// if server, enemy markers have to be kept for sync but are disabled
+					marker.SetServerDisabled(true);
+				else
+					continue;
+			}
+
+			marker.OnCreateMarker(true);
+		}
+	}
 }
