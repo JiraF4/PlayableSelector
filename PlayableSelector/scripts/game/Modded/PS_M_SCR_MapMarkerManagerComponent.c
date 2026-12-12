@@ -17,6 +17,12 @@ modded class SCR_MapMarkerManagerComponent
 	protected int m_iPSCapturedRemoveMarkerID = -1;
 	protected int m_iPSCapturedRemoveFactionFlags = 0;
 	protected bool m_bPSHasCapturedRemove = false;
+	protected ref map<int, int> m_mPSDeferredSnapshotGen_S = new map<int, int>();
+	protected bool m_bPSConfigRetryScheduled_S;
+	protected int m_iPSConfigRetryTries_S;
+
+	protected static const int PS_DEFERRED_SNAPSHOT_DELAY_MS = 250;
+	protected static const int PS_DEFERRED_SNAPSHOT_MAX_TRIES = 8;
 
 	// Client-only state
 	protected bool m_bPSControllerRegistered_C;
@@ -35,7 +41,10 @@ modded class SCR_MapMarkerManagerComponent
 	override void OnDelete(IEntity owner)
 	{
 		if (GetGame() && GetGame().GetCallqueue())
+		{
 			GetGame().GetCallqueue().Remove(PS_CheckDelayedSnapshotRequest_C);
+			GetGame().GetCallqueue().Remove(PS_SendDeferredSnapshots_S);
+		}
 
 		if (m_bPSAllianceReadySubscribed_C)
 		{
@@ -46,6 +55,9 @@ modded class SCR_MapMarkerManagerComponent
 		m_mPSPendingChunks_C.Clear();
 		m_aPSPendingDeltas_C.Clear();
 		m_mPSPlayerGenerations_S.Clear();
+		m_mPSDeferredSnapshotGen_S.Clear();
+		m_bPSConfigRetryScheduled_S = false;
+		m_iPSConfigRetryTries_S = 0;
 
 		super.OnDelete(owner);
 	}
@@ -54,7 +66,10 @@ modded class SCR_MapMarkerManagerComponent
 	{
 		super.OnPlayerDisconnected(playerId, cause, timeout);
 		if (Replication.IsServer())
+		{
 			m_mPSPlayerGenerations_S.Remove(playerId);
+			m_mPSDeferredSnapshotGen_S.Remove(playerId);
+		}
 	}
 
 	bool PS_AreFactionFlagsVisibleToFaction(int factionFlags, FactionKey recipientFactionKey)
@@ -140,6 +155,14 @@ modded class SCR_MapMarkerManagerComponent
 
 	protected void PS_SendRestrictedSnapshotForGen_S(int playerId, int generation, Faction playerFaction)
 	{
+		// An empty snapshot wipes every restricted marker on the client, so it must never be sent
+		// while the alliance configuration is still unvalidated; retry until it resolves.
+		if (!PS_AllianceManagerComponent.IsConfigAvailable())
+		{
+			PS_DeferSnapshotRequest_S(playerId, generation);
+			return;
+		}
+
 		PS_PlayableControllerComponent bridge = PS_GetPlayerBridge_S(playerId);
 		if (!bridge)
 			return;
@@ -152,7 +175,7 @@ modded class SCR_MapMarkerManagerComponent
 		if (playerFaction)
 			recipientKey = playerFaction.GetFactionKey();
 
-		if (recipientKey != "" && PS_AllianceManagerComponent.IsConfigAvailable())
+		if (recipientKey != "")
 		{
 			PS_CollectRestrictedRecords(m_aStaticMarkers, false, recipientKey, records, seenIds);
 			PS_CollectRestrictedRecords(m_aDisabledMarkers, true, recipientKey, records, seenIds);
@@ -186,6 +209,75 @@ modded class SCR_MapMarkerManagerComponent
 				chunk.m_aRecords.Insert(records[i]);
 
 			bridge.PS_SendRestrictedMarkerChunk_S(chunk);
+		}
+	}
+
+	//! Server only. Queues one snapshot for the player while the alliance configuration is
+	//! unvalidated and arms a single shared retry tick.
+	protected void PS_DeferSnapshotRequest_S(int playerId, int generation)
+	{
+		m_mPSDeferredSnapshotGen_S.Set(playerId, generation);
+		PS_ScheduleDeferredSnapshotTick_S();
+	}
+
+	protected void PS_ScheduleDeferredSnapshotTick_S()
+	{
+		if (m_bPSConfigRetryScheduled_S)
+			return;
+
+		if (!GetGame() || !GetGame().GetCallqueue())
+			return;
+
+		m_bPSConfigRetryScheduled_S = true;
+		GetGame().GetCallqueue().CallLater(PS_SendDeferredSnapshots_S, PS_DEFERRED_SNAPSHOT_DELAY_MS, false);
+	}
+
+	//! Server only. Replays the queued snapshots once the alliance configuration resolves.
+	//! A queued generation that was already superseded by a later faction change is dropped.
+	protected void PS_SendDeferredSnapshots_S()
+	{
+		m_bPSConfigRetryScheduled_S = false;
+
+		if (!Replication.IsServer() || m_mPSDeferredSnapshotGen_S.Count() == 0)
+			return;
+
+		if (!PS_AllianceManagerComponent.IsConfigAvailable())
+		{
+			if (m_iPSConfigRetryTries_S >= PS_DEFERRED_SNAPSHOT_MAX_TRIES)
+			{
+				Print(string.Format("[PS_Markers] Alliance config unavailable after %1 retries; dropping %2 deferred snapshot request(s).",
+					m_iPSConfigRetryTries_S, m_mPSDeferredSnapshotGen_S.Count()), LogLevel.WARNING);
+				m_mPSDeferredSnapshotGen_S.Clear();
+				m_iPSConfigRetryTries_S = 0;
+				return;
+			}
+
+			m_iPSConfigRetryTries_S++;
+			PS_ScheduleDeferredSnapshotTick_S();
+			return;
+		}
+
+		m_iPSConfigRetryTries_S = 0;
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (!playerManager)
+			return;
+
+		array<int> playerIds = {};
+		playerManager.GetPlayers(playerIds);
+
+		foreach (int playerId : playerIds)
+		{
+			int generation;
+			if (!m_mPSDeferredSnapshotGen_S.Find(playerId, generation))
+				continue;
+
+			m_mPSDeferredSnapshotGen_S.Remove(playerId);
+
+			if (generation != PS_GetOrInitPlayerGeneration_S(playerId))
+				continue;
+
+			PS_SendRestrictedSnapshotForGen_S(playerId, generation, SCR_FactionManager.SGetPlayerFaction(playerId));
 		}
 	}
 
