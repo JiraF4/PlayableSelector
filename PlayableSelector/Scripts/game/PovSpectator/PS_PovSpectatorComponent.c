@@ -450,10 +450,16 @@ class PS_PovSpectatorComponent : ScriptComponent
         if (!playableManager)
             return false;
 
-        // no slot of our own is no faction of our own, and under the lock that watches nobody
+        // a spectator has no slot to read a faction off, so theirs is the last one they held - which is
+        // exactly what the spectator list gates on (PS_SpectatorMenu.SetCameraCharacter)
         FactionKey watcherFaction = playableManager.GetSlotFactionForPlayer(watcherId);
+        if (watcherFaction.IsEmpty())
+            watcherFaction = playableManager.GetPlayerFactionKeyRemembered(watcherId);
 
-        return !watcherFaction.IsEmpty() && watcherFaction == playableManager.GetSlotFactionForPlayer(targetPlayerId);
+        if (watcherFaction.IsEmpty())
+            return false;
+
+        return watcherFaction == playableManager.GetSlotFactionForPlayer(targetPlayerId);
     }
 
     [RplRpc(RplChannel.Reliable, RplRcver.Server)]
