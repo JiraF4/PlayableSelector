@@ -104,9 +104,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			spectatorMenu.SetLookTarget(null);
 			attachComponent.Detach();
 			
-			PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-			if (camera)
-				camera.SetCharacterEntity(m_eChimeraCharacter)
+			spectatorMenu.RequestPovView(m_eChimeraCharacter);
 		}
 		
 		if (button == 0)

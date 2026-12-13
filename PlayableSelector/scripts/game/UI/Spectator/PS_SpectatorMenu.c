@@ -61,11 +61,6 @@ class PS_SpectatorMenu: MenuBase
 	
 	protected vector m_vLastPingPosition;
 
-	protected ref map<RplId, int> m_mLastSpectateRequestTime = new map<RplId, int>();
-	// System.GetTickCount() returns milliseconds - throttle window is 500 ms per rplId.
-	protected static const int SPECTATE_THROTTLE_MS = 500;
-
-	
 	protected PS_SpectatorLabelIcon m_SelectedLabel;
 	protected vector m_vSelectedPosition;
 
@@ -123,13 +118,13 @@ class PS_SpectatorMenu: MenuBase
 			m_SelectedLabel.SetSelected(true);
 	}
 	
+	/*
+		Watching someone means seeing what they see, and only the stream can offer that. No local entity is
+		needed either: the server answers with the target's position, and standing the camera on it is what
+		loads them into our bubble.
+	*/
 	bool SetCameraCharacter(RplId rplId)
 	{
-		RplComponent rplComponent = RplComponent.Cast(Replication.FindItem(rplId));
-		IEntity characterEntity;
-		if (rplComponent)
-			characterEntity = rplComponent.GetEntity();
-
 		// Friendly-only gate first - it reads the replicated PlayableManager, so it applies even when the
 		// target entity itself is not streamed to this client.
 		if (m_GameMode.GetFriendliesSpectatorOnly())
@@ -144,58 +139,7 @@ class PS_SpectatorMenu: MenuBase
 			}
 		}
 
-		// Outside this client's replication pool (default NDS culling): no local entity to follow. Ask the
-		// server for the player's coordinates and fly the spectator camera there instead (see
-		// PS_PlayableControllerComponent.RequestSpectatePosition). Click again once they stream in for the
-		// normal first-person follow.
-		if (!characterEntity)
-		{
-			int now = System.GetTickCount();
-			int lastRequest = 0;
-			if (m_mLastSpectateRequestTime.Find(rplId, lastRequest))
-			{
-				if (now - lastRequest < SPECTATE_THROTTLE_MS)
-					return false;
-			}
-			m_mLastSpectateRequestTime.Set(rplId, now);
-
-			SCR_PlayerController playerController = SCR_PlayerController.Cast(GetGame().GetPlayerController());
-			if (playerController)
-			{
-				PS_PlayableControllerComponent controller = playerController.PS_GetPLayableComponent();
-				if (controller)
-					controller.RequestSpectatePosition(rplId);
-			}
-			return false;
-		}
-
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			if (m_GameMode.GetFriendliesSpectatorOnly())
-				camera.SetCharacterEntityMove(characterEntity);
-			else
-				camera.SetCharacterEntity(characterEntity);
-		return true;
-	}
-	
-	bool SetCameraMoveCharacter(RplId rplId)
-	{
-		RplComponent rplComponent = RplComponent.Cast(Replication.FindItem(rplId));
-		if (!rplComponent)
-			return false;
-		IEntity characterEntity = rplComponent.GetEntity();
-		if (m_GameMode.GetFriendliesSpectatorOnly())
-		{
-			PS_PlayableContainer playableContainer = m_PlayableManager.GetPlayableById(rplId);
-			FactionKey playableFactionKey = playableContainer.GetFactionKey();
-			FactionKey lastPlayerFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId());
-			if (playableFactionKey != lastPlayerFaction)
-				return false;
-		}
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			camera.SetCharacterEntityMove(characterEntity);
-		return true;
+		return RequestPovViewById(rplId);
 	}
 	
 	void ReceivePing(int reporterId, vector position, RplId targetID)
@@ -478,11 +422,23 @@ class PS_SpectatorMenu: MenuBase
 			return false;
 
 		PS_PlayableComponent playableComponent = character.PS_GetPlayable();
-		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		if (!playableComponent || !playableManager)
+		if (!playableComponent)
 			return false;
 
-		int targetPlayerId = playableManager.GetPlayerByPlayable(playableComponent.GetRplId());
+		return RequestPovViewById(playableComponent.GetRplId());
+	}
+
+	/*
+		By playable rather than by character: a target outside this client's replication bubble has no local
+		entity to ask, and the server is the one machine that always has them.
+	*/
+	bool RequestPovViewById(RplId playableId)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return false;
+
+		int targetPlayerId = playableManager.GetPlayerByPlayable(playableId);
 		if (targetPlayerId < 1)
 			return false;
 
@@ -558,8 +514,6 @@ class PS_SpectatorMenu: MenuBase
 		// callers do not dereference a destroyed menu instance after close.
 		ClearStatusTooltip_C(null);
 		s_SpectatorMenu = null;
-
-		m_mLastSpectateRequestTime.Clear();
 		SyncCameraWidgetVisibility(true);
 		
 		if (m_InputManager)
@@ -611,26 +565,6 @@ class PS_SpectatorMenu: MenuBase
 		UpdateCursorTarget();
 		SyncCameraWidgetVisibility(IsUIVisible());
 		UpdatePovOverlay();
-		
-		if (m_GameMode.GetFriendliesSpectatorOnly())
-		{
-			PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-			if (camera && !camera.GetCharacterEntity())
-			{
-				array<PS_PlayableContainer> playables = m_PlayableManager.GetPlayablesSorted();
-				if (playables)
-				{
-					foreach (PS_PlayableContainer playable : playables)
-					{
-						if (playable && playable.GetDamageState() != EDamageState.DESTROYED)
-						{
-							if (SetCameraCharacter(playable.GetRplId()))
-								break;
-						}
-					}
-				}
-			}
-		}
 		
 		if (m_ChatPanel)
 			m_ChatPanel.OnUpdateChat(tDelta);

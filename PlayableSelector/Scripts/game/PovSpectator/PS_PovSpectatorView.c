@@ -621,8 +621,6 @@ class PS_PovSpectatorView
                 transform[3][1] = surfaceY + 1.0;
         }
 
-        // whatever the camera followed before the view would take it back on the first free frame
-        m_Camera.SetCharacterEntity(null);
         m_Camera.SetWorldTransform(transform);
         m_Camera.SetDirty(true);
 

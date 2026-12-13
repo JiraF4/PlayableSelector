@@ -275,10 +275,9 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 		spectatorMenu.SetLookTarget(null);
 		attachComponent.Detach();
 		
+		// the head lock only looked like their view; the stream is it
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			camera.SetCharacterEntity(character)
+		spectatorMenu.RequestPovView(character);
 	}
 	
 	// -------------------- Buttons events --------------------

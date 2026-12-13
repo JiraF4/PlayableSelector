@@ -540,11 +540,8 @@ class PS_PlayableControllerComponent : ScriptComponent
 		IEntity camera = GetGame().GetCameraManager().CurrentCamera();
 		if (!camera)
 			return;
-		PS_ManualCameraSpectator cameraSpectator = PS_ManualCameraSpectator.Cast(camera);
-
-		SCR_ChimeraCharacter character;
-		if (cameraSpectator)
-			character = SCR_ChimeraCharacter.Cast(cameraSpectator.GetCharacterEntity());
+		// the streamed target is whoever the watcher is looking through
+		SCR_ChimeraCharacter character = PS_PovSpectatorView.GetInstance().GetTargetCharacter();
 		if (!character)
 		{
 			SCR_AttachEntity attachEntity = SCR_AttachEntity.Cast(camera.GetParent());
@@ -964,51 +961,6 @@ class PS_PlayableControllerComponent : ScriptComponent
 	// it is removed entirely. Spectators now see only what default NDS streams around their parked corpse,
 	// exactly like Echo/LiteLobby. The GetSpectatorStreamingObserver() gamemode flag is now inert.
 
-	// ------------------ Spectate a player outside this client's replication pool ------------------
-	// With default NDS culling (force-streaming disabled) a distant playable is not replicated here, so
-	// PS_SpectatorMenu.SetCameraCharacter cannot resolve a local entity to follow. Instead ask the server
-	// for that playable's world position, fly the free spectator camera there, and (when the streaming
-	// observer is enabled) push the observer to that spot so the area - and the player - streams in. Once
-	// the player is streamed, clicking them again takes the normal first-person follow path.
-	void RequestSpectatePosition(RplId playableId)
-	{
-		if (playableId == RplId.Invalid() || !m_Camera)
-			return;
-		Rpc(RPC_RequestSpectatePosition, playableId);
-	}
-	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
-	protected void RPC_RequestSpectatePosition(RplId playableId)
-	{
-		// Server has every entity - resolve the playable and read its current position + forward.
-		RplComponent rpl = RplComponent.Cast(Replication.FindItem(playableId));
-		if (!rpl)
-			return;
-		IEntity entity = rpl.GetEntity();
-		if (!entity)
-			return;
-		vector pos = entity.GetOrigin();
-		vector transform[4];
-		entity.GetTransform(transform);
-		vector fwd = transform[2]; // forward direction of the target
-		if (GetGame().GetPlayerController() == GetOwner())
-			RPC_ReceiveSpectatePosition(playableId, pos, fwd);
-		else
-			Rpc(RPC_ReceiveSpectatePosition, playableId, pos, fwd);
-	}
-	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
-	protected void RPC_ReceiveSpectatePosition(RplId playableId, vector pos, vector fwd)
-	{
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(m_Camera);
-		if (!camera)
-			return; // no longer spectating
-
-		// A previous AttachTo would fight the teleport - drop it first.
-		if (PS_AttachManualCameraObserverComponent.s_Instance && PS_AttachManualCameraObserverComponent.s_Instance.GetTarget())
-			PS_AttachManualCameraObserverComponent.s_Instance.Detach();
-
-		// Place camera 5m behind the player looking at them (instead of at their exact position).
-		camera.SetCameraBehindPosition(pos, fwd);
-	}
 
 	void SwitchToObserver(IEntity from)
 	{
@@ -1085,9 +1037,6 @@ class PS_PlayableControllerComponent : ScriptComponent
 			ownerPid, source, camPos[0], camPos[1], camPos[2],
 			stateStr,
 			SCR_VoNComponent.PS_IsMenuSpeaker(ownerPid));
-
-		if (gameMode.GetFriendliesSpectatorOnly())
-			PS_ManualCameraSpectator.Cast(m_Camera).SetCharacterEntityMove(from);
 
 		// Suppress third-party screen effects (e.g. LMSuppression blur/vignette) on the spectator
 		// camera. The player controls their dead corpse, so these effects persist from the living state.
