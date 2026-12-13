@@ -18,6 +18,49 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 
 	protected PS_ESpectatorCameraMode m_eCameraMode = PS_ESpectatorCameraMode.FIRST_PERSON;
 
+	// while set, the camera stops steering itself and mirrors the spectated player instead
+	protected PS_PovSpectatorView m_PovProvider;
+	protected float m_fDefaultNearPlane;
+
+	// the body's pose for this frame, evaluated in FRAME and placed in POSTFRAME
+	protected bool m_bPovPoseEvaluated;
+	protected vector m_aPovTransform[4];
+	protected float m_fPovFov;
+
+	bool IsPovActive()
+	{
+		return m_PovProvider != null;
+	}
+
+	//@workaround SetVerticalFOV and SetNearPlane are written every frame because a player camera and a free
+	// camera disagree about both; whatever else moves the camera (a follow mode, an idle manual component)
+	// is suppressed while a provider is set, otherwise it wins the frame.
+	void SetPovProvider(PS_PovSpectatorView provider)
+	{
+		m_PovProvider = provider;
+
+		if (provider)
+		{
+			SetEventMask(EntityEvent.FRAME);
+			m_fDefaultNearPlane = GetNearPlane();
+			SetInputEnabled(false);
+			Detach();
+			return;
+		}
+
+		ClearEventMask(EntityEvent.FRAME);
+		m_bPovPoseEvaluated = false;
+
+		if (m_fDefaultNearPlane > 0)
+			SetNearPlane(m_fDefaultNearPlane);
+
+		m_fDefaultNearPlane = 0;
+
+		// the body is about to go away, so the camera may not stay attached to it
+		if (GetParent())
+			GetParent().RemoveChild(this, true);
+	}
+
 	PS_ESpectatorCameraMode GetCameraMode()
 	{
 		return m_eCameraMode;
@@ -51,10 +94,110 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 
 	override protected void EOnPostFrame(IEntity owner, float timeSlice)
 	{
+		if (m_PovProvider)
+		{
+			UpdatePovCamera(timeSlice);
+			super.EOnPostFrame(owner, timeSlice);
+			return;
+		}
+
 		super.EOnPostFrame(owner, timeSlice);
 
 		if (m_CharacterEntity)
 			CameraPositionUpdate();
+	}
+
+	/*
+		Evaluated in FRAME, placed in POSTFRAME. Only the body's pose survives from FRAME: it rides on the
+		vehicle in local matrices. The camera stream is placed against the real character, which reaches its
+		final place later in the frame - read now, the camera would trail the vehicle by a frame.
+	*/
+	override protected void EOnFrame(IEntity owner, float timeSlice)
+	{
+		m_bPovPoseEvaluated = false;
+
+		if (!m_PovProvider)
+			return;
+
+		m_PovProvider.EvaluateCamera(timeSlice, m_aPovTransform, m_fPovFov);
+		m_bPovPoseEvaluated = m_PovProvider.IsBodyShown();
+	}
+
+	protected void UpdatePovCamera(float timeSlice)
+	{
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager || cameraManager.CurrentCamera() != this)
+			return;
+
+		vector transform[4];
+		float fov;
+		bool isValid;
+
+		if (m_bPovPoseEvaluated)
+		{
+			isValid = true;
+			Math3D.MatrixCopy(m_aPovTransform, transform);
+			fov = m_fPovFov;
+			m_bPovPoseEvaluated = false;
+		}
+		else
+		{
+			isValid = m_PovProvider.EvaluateCamera(timeSlice, transform, fov);
+		}
+
+		if (isValid)
+		{
+			vector local[4];
+			PlacePovCamera(m_PovProvider.GetCameraParent(local), transform, local);
+			SetVerticalFOV(fov);
+
+			// a player aims through a camera that clips far closer than a free one, or the weapon is cut off
+			float nearPlane = m_PovProvider.GetCameraNearPlane();
+			if (nearPlane <= 0)
+				nearPlane = m_fDefaultNearPlane;
+
+			if (nearPlane > 0)
+				SetNearPlane(nearPlane);
+		}
+
+		ApplyTransform(timeSlice);
+		m_PovProvider.OnCameraPostFrame(timeSlice);
+	}
+
+	/*
+		On the body the camera is a child of the part it looks along, so the engine resolves both in one
+		hierarchy and draws them from the same evaluation. Otherwise it is placed in world space.
+	*/
+	protected void PlacePovCamera(IEntity parent, vector world[4], vector local[4])
+	{
+		IEntity currentParent = GetParent();
+		if (parent)
+		{
+			if (currentParent != parent)
+			{
+				if (currentParent)
+					currentParent.RemoveChild(this, false);
+
+				parent.AddChild(this, -1, EAddChildFlags.AUTO_TRANSFORM);
+			}
+
+			SetLocalTransform(local);
+			return;
+		}
+
+		if (currentParent)
+			currentParent.RemoveChild(this, true);
+
+		SetTransform(world);
+	}
+
+	// while mirroring a player nothing else may move the camera - an idle component still writes the transform
+	override protected void ProcessComponents(float timeSlice = 0)
+	{
+		if (m_PovProvider)
+			return;
+
+		super.ProcessComponents(timeSlice);
 	}
 
 	override protected bool IsDisabledByMenu()
