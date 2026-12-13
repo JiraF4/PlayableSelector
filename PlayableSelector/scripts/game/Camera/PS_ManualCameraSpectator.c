@@ -1,9 +1,3 @@
-enum PS_ESpectatorCameraMode
-{
-	FIRST_PERSON,
-	GOPRO
-}
-
 [EntityEditorProps(category: "GameScripted/Camera", description: "Manual camera", color: "0 255 255 255")]
 class PS_ManualCameraSpectatorClass : SCR_ManualCameraClass
 {
@@ -15,8 +9,6 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 	protected IEntity m_CharacterEntity;
 	protected vector oldTransform[4];
 	protected float m_fDistance;
-
-	protected PS_ESpectatorCameraMode m_eCameraMode = PS_ESpectatorCameraMode.FIRST_PERSON;
 
 	// while set, the camera stops steering itself and mirrors the spectated player instead
 	protected PS_PovSpectatorView m_PovProvider;
@@ -67,37 +59,6 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		// the body is about to go away, so the camera may not stay attached to it
 		if (GetParent())
 			GetParent().RemoveChild(this, true);
-	}
-
-	PS_ESpectatorCameraMode GetCameraMode()
-	{
-		return m_eCameraMode;
-	}
-
-	void SetCameraMode(PS_ESpectatorCameraMode mode)
-	{
-		if (m_eCameraMode == mode)
-			return;
-
-		m_eCameraMode = mode;
-		if (m_eCameraMode == PS_ESpectatorCameraMode.GOPRO && m_CharacterEntity)
-		{
-			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(m_CharacterEntity);
-			if (character)
-			{
-				SCR_CharacterCameraHandlerComponent handler = SCR_CharacterCameraHandlerComponent.Cast(character.FindComponent(SCR_CharacterCameraHandlerComponent));
-				if (handler)
-					handler.OnAlphatestChange(0);
-			}
-		}
-	}
-
-	void ToggleCameraMode()
-	{
-		if (m_eCameraMode == PS_ESpectatorCameraMode.FIRST_PERSON)
-			SetCameraMode(PS_ESpectatorCameraMode.GOPRO);
-		else
-			SetCameraMode(PS_ESpectatorCameraMode.FIRST_PERSON);
 	}
 
 	override protected void EOnPostFrame(IEntity owner, float timeSlice)
@@ -304,69 +265,6 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		SetTransform(mat);
 	}
 
-	protected void MountGoPro(ChimeraCharacter character, out vector outMat[4])
-	{
-		Animation anim = character.GetAnimation();
-		if (!anim)
-		{
-			character.GetWorldTransform(outMat);
-			return;
-		}
-
-		int boneHead = anim.GetBoneIndex("Head");
-		if (boneHead < 0)
-		{
-			character.GetWorldTransform(outMat);
-			return;
-		}
-
-		SCR_CharacterCameraHandlerComponent handler = SCR_CharacterCameraHandlerComponent.Cast(character.FindComponent(SCR_CharacterCameraHandlerComponent));
-		if (handler)
-			handler.OnAlphatestChange(0);
-
-		vector charTransform[4];
-		character.GetWorldTransform(charTransform);
-
-		vector headBoneTM[4];
-		anim.GetBoneMatrix(boneHead, headBoneTM);
-
-		vector headWorld[4];
-		Math3D.MatrixMultiply4(charTransform, headBoneTM, headWorld);
-
-		// Head bone in Enfusion model space is rotated 180 deg around yaw; undo so +X is right and +Z is forward.
-		vector rot180[3] = { "-1 0 0", "0 1 0", "0 0 -1" };
-		vector headForwardTM[4];
-		Math3D.MatrixMultiply3(headWorld, rot180, headForwardTM);
-		headForwardTM[3] = headWorld[3];
-
-		vector localMount[4];
-		Math3D.MatrixIdentity4(localMount);
-		localMount[3] = "0.06 0.10 0.12"; // X: right, Y: up, Z: forward
-
-		vector mountWorld[4];
-		Math3D.MatrixMultiply4(headForwardTM, localMount, mountWorld);
-
-		vector angles = Math3D.MatrixToAngles(headForwardTM);
-		angles[2] = 0.0;
-		Math3D.AnglesToMatrix(angles, outMat);
-
-		TraceSphere trace = new TraceSphere();
-		trace.Radius = 0.025;
-		trace.Start = character.EyePosition();
-		trace.End = mountWorld[3];
-		trace.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
-		trace.LayerMask = TRACE_LAYER_CAMERA;
-
-		array<IEntity> excluded = { character };
-		trace.ExcludeArray = excluded;
-
-		float hit = character.GetWorld().TraceMove(trace, null);
-		if (hit < 1.0)
-			outMat[3] = vector.Lerp(trace.Start, trace.End, hit);
-		else
-			outMat[3] = mountWorld[3];
-	}
-
 	void CameraPositionUpdate()
 	{
 		vector newTransform[4];
@@ -384,42 +282,35 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 
 		vector targetMat[4];
 
-		if (m_eCameraMode == PS_ESpectatorCameraMode.GOPRO)
-		{
-			MountGoPro(character, targetMat);
-		}
-		else
-		{
-			SCR_CharacterCameraHandlerComponent characterCameraHandlerComponent = SCR_CharacterCameraHandlerComponent.Cast(character.FindComponent(SCR_CharacterCameraHandlerComponent));
-			if (characterCameraHandlerComponent)
-				characterCameraHandlerComponent.OnAlphatestChange(255);
+		SCR_CharacterCameraHandlerComponent characterCameraHandlerComponent = SCR_CharacterCameraHandlerComponent.Cast(character.FindComponent(SCR_CharacterCameraHandlerComponent));
+		if (characterCameraHandlerComponent)
+			characterCameraHandlerComponent.OnAlphatestChange(255);
 
-			Animation anim = m_CharacterEntity.GetAnimation();
-			if (!anim)
-				return;
+		Animation anim = m_CharacterEntity.GetAnimation();
+		if (!anim)
+			return;
 
-			int boneHead = anim.GetBoneIndex("Head");
-			int boneEyeLeft = anim.GetBoneIndex("leftEye");
-			vector mat[4];
-			m_CharacterEntity.GetTransform(mat);
-			vector matHead[4];
-			anim.GetBoneMatrix(boneHead, matHead);
-			vector matEyeLeft[4];
-			anim.GetBoneMatrix(boneEyeLeft, matEyeLeft);
-			vector matRes[4];
-			Math3D.MatrixMultiply4(mat, matHead, matRes);
-			vector matResEye[4];
-			Math3D.MatrixMultiply4(mat, matEyeLeft, matResEye);
-			vector matScale[3] = { "1 0 0", "0 1 0", "0 0 -1" };
-			vector matRes2[4];
-			Math3D.MatrixMultiply3(matRes, matScale, matRes2);
-			vector angles = Math3D.MatrixToAngles(matRes2);
-			angles[2] = 0.0;
-			angles[1] = angles[1] + 10.0;
-			angles[0] = angles[0] - 5.0;
-			Math3D.AnglesToMatrix(angles, targetMat);
-			targetMat[3] = matResEye[3];
-		}
+		int boneHead = anim.GetBoneIndex("Head");
+		int boneEyeLeft = anim.GetBoneIndex("leftEye");
+		vector mat[4];
+		m_CharacterEntity.GetTransform(mat);
+		vector matHead[4];
+		anim.GetBoneMatrix(boneHead, matHead);
+		vector matEyeLeft[4];
+		anim.GetBoneMatrix(boneEyeLeft, matEyeLeft);
+		vector matRes[4];
+		Math3D.MatrixMultiply4(mat, matHead, matRes);
+		vector matResEye[4];
+		Math3D.MatrixMultiply4(mat, matEyeLeft, matResEye);
+		vector matScale[3] = { "1 0 0", "0 1 0", "0 0 -1" };
+		vector matRes2[4];
+		Math3D.MatrixMultiply3(matRes, matScale, matRes2);
+		vector angles = Math3D.MatrixToAngles(matRes2);
+		angles[2] = 0.0;
+		angles[1] = angles[1] + 10.0;
+		angles[0] = angles[0] - 5.0;
+		Math3D.AnglesToMatrix(angles, targetMat);
+		targetMat[3] = matResEye[3];
 		
 		if (!m_bMoveLink)
 			SetTransform(targetMat);
