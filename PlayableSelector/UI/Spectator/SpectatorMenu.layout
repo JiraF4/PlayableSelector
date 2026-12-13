@@ -365,6 +365,22 @@ FrameWidgetClass {
    Clipping False
    "Ignore Cursor" 0
   }
+  FrameWidgetClass "{6F0BAC1E00000041}" : "{6F0BAC1E00000040}UI/Spectator/PS_PovInfoPanel.layout" {
+   Name "PovInfoPanelFrame"
+   Slot FrameWidgetSlot "{6F0BAC1E00000042}" {
+    Anchor 0 0 1 1
+    PositionX 0
+    OffsetLeft 0
+    PositionY 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY 0
+    OffsetBottom 0
+   }
+   Clipping False
+   "Ignore Cursor" 1
+  }
   FrameWidgetClass "{6604C04D879C5EDA}" : "{18D3CF175C9AA974}UI/Spectator/AlivePlayersList.layout" {
    Name "AlivePlayersList"
    Slot FrameWidgetSlot "{5EBA3C97F505681F}" {

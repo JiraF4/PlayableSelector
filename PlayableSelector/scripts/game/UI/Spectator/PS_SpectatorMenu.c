@@ -69,6 +69,10 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_SpectatorLabelIcon m_SelectedLabel;
 	protected vector m_vSelectedPosition;
 
+	// first person spectate: this menu is the overlay of the stream, so it drives the nameplate and X-Ray
+	protected ref PS_PovOutline m_PovXRay = new PS_PovOutline();
+	protected PS_PovInfoPanelComponent m_PovPanel;
+
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
 	protected RichTextWidget m_wStatusPlayerName;
@@ -284,6 +288,14 @@ class PS_SpectatorMenu: MenuBase
 		
 		m_bNavigationSwitchSpectatorUI = SCR_InputButtonComponent.Cast(GetRootWidget().FindAnyWidget("NavigationSwitchSpectatorUI").FindHandler(SCR_InputButtonComponent));
 		m_bNavigationSwitchSpectatorUI.m_OnClicked.Insert(Action_SwitchSpectatorUI);
+
+		// by handler and not by name: embedding the panel in this layout renames its root
+		m_PovPanel = PS_PovInfoPanelComponent.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_PovInfoPanelComponent));
+		if (m_PovPanel)
+		{
+			m_PovPanel.SetXRay(m_PovXRay);
+			m_PovPanel.SetVisible(false);
+		}
 		
 		super.OnMenuOpen();
 		InitChat();
@@ -454,12 +466,40 @@ class PS_SpectatorMenu: MenuBase
 		attachComponent.Detach();
 		
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
+
+		// with the setting on, "first person" means what that player sees; the head lock is all a mission
+		// without the stream can offer
+		if (m_GameMode && m_GameMode.GetSpectatorFirstPerson() && RequestPovView(character))
+			return;
+
 		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
 		if (camera)
 			if (m_GameMode.GetFriendliesSpectatorOnly())
 				camera.SetCharacterEntityMove(character);
 			else
 				camera.SetCharacterEntity(character);
+	}
+
+	bool RequestPovView(SCR_ChimeraCharacter character)
+	{
+		if (!character)
+			return false;
+
+		PS_PlayableComponent playableComponent = character.PS_GetPlayable();
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableComponent || !playableManager)
+			return false;
+
+		int targetPlayerId = playableManager.GetPlayerByPlayable(playableComponent.GetRplId());
+		if (targetPlayerId < 1)
+			return false;
+
+		PS_PovSpectatorComponent spectatorComp = PS_PovSpectatorComponent.GetLocal();
+		if (!spectatorComp)
+			return false;
+
+		spectatorComp.RequestSpectate(targetPlayerId);
+		return true;
 	}
 	
 	void RoomSwitchToGlobal()
@@ -497,6 +537,8 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.AddActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.AddActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
+			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
+			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
 #ifdef WORKBENCH
 			m_InputManager.AddActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -506,6 +548,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	override void OnMenuClose()
 	{
+		// the stream, the body and the nameplate all live in this menu's overlay
+		PS_PovSpectatorView.StopIfActive();
+
 		super.OnMenuClose();
 		
 		// Clear static self-reference so that ResetTarget() and other external
@@ -526,6 +571,8 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.RemoveActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.RemoveActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
+			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
+			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
 #ifdef WORKBENCH
 			m_InputManager.RemoveActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -562,6 +609,7 @@ class PS_SpectatorMenu: MenuBase
 		
 		UpdateCursorTarget();
 		SyncCameraWidgetVisibility(IsUIVisible());
+		UpdatePovOverlay();
 		
 		if (m_GameMode.GetFriendliesSpectatorOnly())
 		{
@@ -804,6 +852,42 @@ class PS_SpectatorMenu: MenuBase
 		if (camera && camera.GetCharacterEntity())
 			camera.ToggleCameraMode();
 	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The nameplate and the outlining only mean something while a stream runs; leaving the mode drops both.
+	protected void UpdatePovOverlay()
+	{
+		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		if (!view.IsActive())
+		{
+			m_PovXRay.SetEnabled(false);
+			if (m_PovPanel)
+				m_PovPanel.SetVisible(false);
+
+			return;
+		}
+
+		m_PovXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
+
+		if (!m_PovPanel)
+			return;
+
+		m_PovPanel.SetVisible(IsUIVisible());
+		m_PovPanel.Update();
+	}
+
+	protected void Action_TogglePovXRay()
+	{
+		m_PovXRay.SetEnabled(!m_PovXRay.IsEnabled());
+	}
+
+	protected void Action_TogglePovDebug()
+	{
+		if (!m_PovPanel || !PS_PovAccess.IsPrivilegedLocal())
+			return;
+
+		m_PovPanel.ToggleDebug();
+	}
 	
 	bool IsUIVisible()
 	{
@@ -893,6 +977,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void OpenMap()
 	{
+		// the map draws from its own observer, so a running first person stream is stopped rather than paused
+		PS_PovSpectatorView.StopIfActive();
+
 		ClearStatusTooltip_C(null);
 		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
 		if (camera)
