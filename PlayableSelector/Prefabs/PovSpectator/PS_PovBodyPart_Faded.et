@@ -1,0 +1,10 @@
+PS_PovBodyPart {
+ ID "6F0BAC1E00000050"
+ components {
+  ParametricMaterialInstanceComponent "{6F0BAC1E00000060}" {
+   UserParamAlpha 0
+   UserParamTwo 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+ }
+}
