@@ -19,6 +19,10 @@ class PS_PlayableControllerComponent : ScriptComponent
 	protected string m_sSpecDiagLastWatchdogSkip;	// last watchdog skip reason, only log on change
 	protected bool m_bPSRestrictedSnapshotRequested_S;
 
+	// Defense Rotation: owner-only cache of whether the local player is locked out, filled by RPC_SetDefenseRotationOwner.
+	protected bool m_bPSRotationLocked;
+	protected FactionKey m_sPSRotationLockedFactionKey;
+
 	// Cache the world singleton per connection; retry if component init precedes game-mode creation.
 	PS_GameModeCoop GetGameModeCoop()
 	{
@@ -795,6 +799,14 @@ class PS_PlayableControllerComponent : ScriptComponent
 		if (!isAdmin && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
 			return;
 
+		// Defense Rotation: separate predicate on purpose, QuickTvT overrides CanJoinFaction without super().
+		if (!isAdmin && !gameModeCoop.PS_DefenseRotationAllowsJoin_S(playerId, factionKey))
+		{
+			PrintFormat("[PS_DefenseRotation] DENY: %1 action=ChangeFactionKey faction=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), factionKey);
+			return;
+		}
+
 		playableManager.SetPlayerFactionKey(playerId, factionKey);
 	}
 
@@ -865,6 +877,36 @@ class PS_PlayableControllerComponent : ScriptComponent
 	void RPC_GetArmaIdFromServer_Owner(string playerUUID)
 	{
 		System.ExportToClipboard(playerUUID);
+	}
+
+	void SetDefenseRotationState_S(int playerId, bool locked, FactionKey factionKey)
+	{
+		Rpc(RPC_SetDefenseRotationOwner, playerId, locked, factionKey);
+	}
+
+	// Owner channel only: unlike the prototype, a player never learns anyone else's lock state.
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	void RPC_SetDefenseRotationOwner(int playerId, bool locked, FactionKey factionKey)
+	{
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!thisPlayerController || thisPlayerController.GetPlayerId() != playerId)
+			return;
+
+		m_bPSRotationLocked = locked;
+		m_sPSRotationLockedFactionKey = factionKey;
+		PrintFormat("[PS_DefenseRotation] OWNER-STATE player=%1 locked=%2 faction=%3", playerId, locked, factionKey);
+	}
+
+	bool IsLocalPlayerDefenseRotationLocked(FactionKey factionKey)
+	{
+		if (!m_bPSRotationLocked || factionKey == "" || m_sPSRotationLockedFactionKey == "")
+			return false;
+		return factionKey == m_sPSRotationLockedFactionKey;
+	}
+
+	FactionKey GetDefenseRotationLockedFactionKey()
+	{
+		return m_sPSRotationLockedFactionKey;
 	}
 
 	protected ref ScriptInvokerString m_eOnPlayerGuidReceived = new ScriptInvokerString();
@@ -1672,6 +1714,13 @@ class PS_PlayableControllerComponent : ScriptComponent
 		FactionKey factionKey = playableContainer.GetFactionKey();
 		if (playerId >= 0 && !isAdmin && gameModeCoop && !gameModeCoop.CanJoinFaction(factionKey, playableManager.GetPlayerFactionKey(playerId)))
 			return;
+
+		if (playerId >= 0 && !isAdmin && gameModeCoop && !gameModeCoop.PS_DefenseRotationAllowsJoin_S(playerId, factionKey))
+		{
+			PrintFormat("[PS_DefenseRotation] DENY: %1 action=SetPlayerPlayable faction=%2",
+				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(callerId), factionKey);
+			return;
+		}
 
 		PS_PlayableComponent playableComp = playableContainer.GetPlayableComponent();
 		if (!playableComp)

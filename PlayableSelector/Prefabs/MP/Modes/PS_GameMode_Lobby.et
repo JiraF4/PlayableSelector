@@ -7,6 +7,8 @@ PS_GameModeCoop : "{0F307326459A1395}Prefabs/MP/Modes/GameMode_Base.et" {
   }
   PS_CutsceneManager "{60E6C661B81E7619}" {
   }
+  PS_DefenseRotationManager "{E2F3A4B5C6D70125}" {
+  }
   PS_FreezeManager "{E2F3A4B5C6D70123}" {
   }
   PS_KillListManager "{D1A2B3C4E5F6A7B8}" {

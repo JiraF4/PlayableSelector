@@ -486,6 +486,18 @@ class PS_CharacterSelector : SCR_ButtonComponent
 		
 		if (playerId != m_iPlayerId)
 		{
+			// Defense Rotation gets its own message; the balance branch below would say "Где баланс?".
+			if (!PS_PlayersHelper.IsAdminOrServer() && m_GameModeCoop && !m_GameModeCoop.IsDefenseRotationUnlocked() &&
+				m_PlayableControllerComponent.IsLocalPlayerDefenseRotationLocked(m_sFactionKey))
+			{
+				SCR_ChatPanelManager rotationChatManager = SCR_ChatPanelManager.GetInstance();
+				ChatCommandInvoker rotationInvoker = rotationChatManager.GetCommandInvoker("lmsg");
+				rotationInvoker.Invoke(null, "#PS-Lobby_DefenseRotationLocked");
+				SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FAIL");
+				m_CoopLobby.SetPreviewPlayable(m_iPlayableId, true);
+				return;
+			}
+
 			if (!CanJoinFaction())
 			{
 				SCR_ChatPanelManager chatPanelManager = SCR_ChatPanelManager.GetInstance();

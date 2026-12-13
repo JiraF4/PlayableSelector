@@ -178,6 +178,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("-1", UIWidgets.Auto, "", category: "Reforger Lobby (WIP)")]
 	protected int m_iFactionsBalance;
 
+	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Defense Rotation: the faction that was outnumbered (defending) in the previous round stays locked for its own players this round, so nobody defends twice in a row. Keyed by identity GUID, lasts one round.", category: "Reforger Lobby"), RplProp()]
+	protected bool m_bDefenseRotation;
+
+	[Attribute("60000", uiwidget: UIWidgets.EditBox, "Defense Rotation cooldown in ms: how long after the slot stage opens that faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer (locked for the whole slot stage).", category: "Reforger Lobby"), RplProp()]
+	protected int m_iDefenseRotationCooldownMs;
+
 	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby (WIP)")]
 	protected bool m_bShowCutscene;
 
@@ -256,6 +262,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	override void OnGameEnd()
 	{
 		m_bGameEnded = true;
+
+		PS_DefenseRotationCancelTimer();
 		// FIX (TIMER LEAK): Stop all self-rescheduling timers that live on the global callqueue.
 		// On server restart the GameMode entity is destroyed, but GetGame().GetCallqueue()
 		// survives — keeping the old instance alive and running stale callbacks.
@@ -289,6 +297,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	{
 		super.OnGameStart();
 
+
+		PS_DefenseRotationInit_S();
 		PS_InputLock.ResetStatic();
 
 		// Server startup: log build info once so it appears in every session's server log.
@@ -1029,6 +1039,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			}
 		}
 
+
+		if (Replication.IsServer())
+			PushDefenseRotationToPlayer_S(playerId);
 		m_OnPlayerConnected.Invoke(playerId);
 	}
 
@@ -1359,6 +1372,88 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return diff <= m_iFactionsBalance;
 	}
 
+
+	// ------------------------------------------ Defense Rotation ------------------------------------------
+	// The rule lives in PS_DefenseRotationManager. These wrappers keep the hooks, the UI and the slot RPCs
+	// working when the game mode entity has no such component attached.
+
+	bool IsDefenseRotationEnabled()
+	{
+		return m_bDefenseRotation;
+	}
+
+	int GetDefenseRotationCooldownMs()
+	{
+		return m_iDefenseRotationCooldownMs;
+	}
+
+	// No component means nothing was ever armed, so nothing can be locked.
+	bool IsDefenseRotationUnlocked()
+	{
+		if (!m_bDefenseRotation)
+			return true;
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (!manager)
+			return true;
+
+		return manager.IsUnlocked();
+	}
+
+	FactionKey GetDefenseRotationFactionKey()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (!manager)
+			return "";
+
+		return manager.GetFactionKey();
+	}
+
+	void PS_DefenseRotationInit_S()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.Initialize_S(this);
+	}
+
+	void PS_DefenseRotationSnapshot_S()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.Snapshot_S();
+	}
+
+	void PS_DefenseRotationArmCooldown_S()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.ArmCooldown_S();
+	}
+
+	void PS_DefenseRotationCancelTimer()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.CancelTimer();
+	}
+
+	void PushDefenseRotationToPlayer_S(int playerId)
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.PushToPlayer_S(playerId);
+	}
+
+	// Server authority check for the slot RPCs; admins bypass it at the call site.
+	bool PS_DefenseRotationAllowsJoin_S(int playerId, FactionKey factionKey)
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (!manager)
+			return true;
+
+		return manager.AllowsJoin_S(playerId, factionKey);
+	}
+
 	// ------------------------------------------ Actions ------------------------------------------
 	// Open lobby in game
 	void Action_OpenLobby()
@@ -1631,6 +1726,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 		switch (state)
 		{
+			case SCR_EGameModeState.SLOTSELECTION:
+				PS_DefenseRotationArmCooldown_S();
+				break;
+
 			case SCR_EGameModeState.BRIEFING: // Force move to voice rooms
 				// Reserve slots from briefing onward: hold a disconnected player's slot indefinitely so a
 				// reconnect in any phase from briefing returns them to their playable. Previously this hold
@@ -1935,6 +2034,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_iReconnectTime = m_iReconnectTimeAfterBriefing;
 		if (m_bReserveSlots)
 			ReserveSlots();
+
+		if (m_bDefenseRotation)
+			PS_DefenseRotationSnapshot_S();
+
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		// Delete admin-closed (-2) characters and locked vehicles IMMEDIATELY at the
 		// BRIEFING → GAME transition, before freeze time starts. Unassigned slots are left
@@ -2347,6 +2450,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		writer.WriteInt(m_iReconnectTime);
 		writer.WriteBool(m_bMarkersOnlyOnBriefing);
 		writer.WriteBool(m_bRemoveSquadMarkers);
+		writer.WriteBool(m_bDefenseRotation);
+		writer.WriteInt(m_iDefenseRotationCooldownMs);
 
 		return true;
 	}
@@ -2358,6 +2463,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadInt(m_iReconnectTime);
 		reader.ReadBool(m_bMarkersOnlyOnBriefing);
 		reader.ReadBool(m_bRemoveSquadMarkers);
+		reader.ReadBool(m_bDefenseRotation);
+		reader.ReadInt(m_iDefenseRotationCooldownMs);
 
 		return true;
 	}
