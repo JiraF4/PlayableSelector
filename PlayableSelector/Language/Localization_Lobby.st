@@ -1754,5 +1754,13 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{68B1C2D300000006}" {
+   Id "PS-Lobby_DefenseRotationLocked"
+   Target_en_us "Defense rotation: your side was defending last round. Pick another one."
+   Target_ru_ru "Ротация обороны: твоя сторона была в обороне прошлый раунд. Выбери другую."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
  }
 }
