@@ -99,7 +99,12 @@ class PS_PovAccess
 		if (rplId == RplId.Invalid())
 			return null;
 
-		return SCR_ChimeraCharacter.Cast(Replication.FindItem(rplId));
+		// FindItem names the replication component, not the entity it replicates
+		RplComponent rpl = RplComponent.Cast(Replication.FindItem(rplId));
+		if (!rpl)
+			return null;
+
+		return SCR_ChimeraCharacter.Cast(rpl.GetEntity());
 	}
 
 	//------------------------------------------------------------------------------------------------
