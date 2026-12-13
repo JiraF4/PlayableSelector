@@ -23,8 +23,8 @@ FrameWidgetClass {
     Anchor 0 0 0 0
     PositionX 32
     OffsetLeft 32
-    PositionY 260
-    OffsetTop 260
+    PositionY 168
+    OffsetTop 168
     SizeX 0
     OffsetRight -32
     SizeY 0
