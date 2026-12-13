@@ -21,6 +21,7 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 	// while set, the camera stops steering itself and mirrors the spectated player instead
 	protected PS_PovSpectatorView m_PovProvider;
 	protected float m_fDefaultNearPlane;
+	protected float m_fDefaultFov;
 
 	// the body's pose for this frame, evaluated in FRAME and placed in POSTFRAME
 	protected bool m_bPovPoseEvaluated;
@@ -43,6 +44,7 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		{
 			SetEventMask(EntityEvent.FRAME);
 			m_fDefaultNearPlane = GetNearPlane();
+			m_fDefaultFov = GetVerticalFOV();
 			SetInputEnabled(false);
 			Detach();
 			return;
@@ -55,6 +57,12 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 			SetNearPlane(m_fDefaultNearPlane);
 
 		m_fDefaultNearPlane = 0;
+
+		// the view we drove was a scope; a free camera that keeps its FOV resumes already zoomed through it
+		if (m_fDefaultFov > 0)
+			SetVerticalFOV(m_fDefaultFov);
+
+		m_fDefaultFov = 0;
 
 		// the body is about to go away, so the camera may not stay attached to it
 		if (GetParent())

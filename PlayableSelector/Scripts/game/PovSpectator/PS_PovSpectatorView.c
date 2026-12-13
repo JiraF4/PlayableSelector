@@ -19,6 +19,7 @@ class PS_PovSpectatorView
     protected static const float HEAD_FADE_RESTORE_DIST = 1000.0;
     protected static const float MIN_REFERENCE_FOV = 5.0;
     protected static const float MAX_REFERENCE_FOV = 120.0;
+    protected static const float EXIT_PULLBACK = 3.0;
 
     // poses captured in different spaces must never be blended together
     protected static const int SPACE_MASK = PS_EPovStateFlags.RELATIVE_TO_HAND | PS_EPovStateFlags.WORLD_SPACE;
@@ -68,9 +69,8 @@ class PS_PovSpectatorView
     protected ref PS_PovBody m_Body = new PS_PovBody();
 
     protected PS_ManualCameraSpectator m_Camera;
-    // the spectator belongs to the host: whether we had to bring it up, and where its own pose was
+    // the spectator belongs to the host: whether we had to bring it up
     protected bool m_bOwnsSpectator;
-    protected vector m_aFreeCameraTransform[4];
     protected bool m_bHasPose;
     protected vector m_vPosePosition;       // in the space named by m_iFlags
     protected vector m_vPoseAngles;
@@ -595,10 +595,35 @@ class PS_PovSpectatorView
             GetGame().GetCallqueue().Call(LeaveSpectator);
     }
 
-    // the camera is the host's, so it goes back where it was parked rather than where we stopped watching
+    /*
+        Back to the free camera. The stream parked the view in the spectated player's eyes, and that is
+        where a watcher wants to go on looking; where the camera was parked before the view is usually on
+        the other side of the map. Only the pose is ours to hand back - the zoom and the near plane are
+        the camera's to restore, see PS_ManualCameraSpectator::SetPovProvider.
+    */
     protected void ResumeFreeCamera()
     {
-        m_Camera.SetWorldTransform(m_aFreeCameraTransform);
+        vector transform[4];
+        m_Camera.GetWorldTransform(transform);
+
+        // standing in someone's eyes is no place to fly a free camera from
+        vector forward = transform[2];
+        forward[1] = 0;
+
+        if (forward.Length() > 0.01)
+            transform[3] = transform[3] - forward.Normalized() * EXIT_PULLBACK;
+
+        BaseWorld world = GetGame().GetWorld();
+        if (world)
+        {
+            float surfaceY = world.GetSurfaceY(transform[3][0], transform[3][2]);
+            if (transform[3][1] < surfaceY + 1.0)
+                transform[3][1] = surfaceY + 1.0;
+        }
+
+        // whatever the camera followed before the view would take it back on the first free frame
+        m_Camera.SetCharacterEntity(null);
+        m_Camera.SetWorldTransform(transform);
         m_Camera.SetDirty(true);
 
         SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
@@ -690,8 +715,9 @@ class PS_PovSpectatorView
             m_bOwnsSpectator = true;
         }
 
-        m_Camera.GetWorldTransform(m_aFreeCameraTransform);
-        m_vWorldCameraPosition = m_aFreeCameraTransform[3];
+        vector parked[4];
+        m_Camera.GetWorldTransform(parked);
+        m_vWorldCameraPosition = parked[3];
 
         m_Camera.SetPovProvider(this);
         m_Camera.GetOnCameraDeactivate().Insert(ClearDof);
