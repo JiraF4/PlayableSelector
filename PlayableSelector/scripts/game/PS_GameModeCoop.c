@@ -162,6 +162,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
 	protected bool m_bFriendliesSpectatorOnly;
+	[Attribute("0", UIWidgets.CheckBox, "Allow first-person spectating: a spectator can watch a living player through their own camera, with their sights and weapon pose. Streams one target per spectator from that player's machine; off by default, and the spectator keeps only the camera modes it had before.", category: "Reforger Lobby")]
+	protected bool m_bSpectatorFirstPerson;
+
 
 	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
 	protected bool m_bFreezeTimeShootingForbiden;
@@ -2349,6 +2352,29 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_bRemoveSquadMarkers = disableLeaderSquadMarkers;
 	}
 
+	bool GetSpectatorFirstPerson()
+	{
+		return m_bSpectatorFirstPerson;
+	}
+	void SetSpectatorFirstPerson(bool spectatorFirstPerson)
+	{
+		RPC_SetSpectatorFirstPerson(spectatorFirstPerson);
+		Rpc(RPC_SetSpectatorFirstPerson, spectatorFirstPerson);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetSpectatorFirstPerson(bool spectatorFirstPerson)
+	{
+		m_bSpectatorFirstPerson = spectatorFirstPerson;
+
+		if (m_bSpectatorFirstPerson)
+			return;
+
+		// every client drops its own stream; the free camera it returns to is the one it already had
+		if (PS_PovSpectatorView.IsSpectateActive())
+			PS_PovSpectatorView.GetInstance().Stop();
+	}
+
+
 	// Global flags set
 	void FactionLockSwitch()
 	{
@@ -2452,6 +2478,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		writer.WriteBool(m_bRemoveSquadMarkers);
 		writer.WriteBool(m_bDefenseRotation);
 		writer.WriteInt(m_iDefenseRotationCooldownMs);
+		writer.WriteBool(m_bSpectatorFirstPerson);
 
 		return true;
 	}
@@ -2465,6 +2492,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadBool(m_bRemoveSquadMarkers);
 		reader.ReadBool(m_bDefenseRotation);
 		reader.ReadInt(m_iDefenseRotationCooldownMs);
+		reader.ReadBool(m_bSpectatorFirstPerson);
 
 		return true;
 	}
