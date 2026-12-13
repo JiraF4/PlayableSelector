@@ -1762,5 +1762,101 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{6F0BAC1E00000030}" {
+   Id "PS-Pov_CommandUsage"
+   Target_en_us "/spec <player id> watches that player in first person, /unspec stops"
+   Target_ru_ru "/spec <id игрока> - смотреть от первого лица, /unspec - выйти"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E0000003B}" {
+   Id "PS-Pov_Spectating"
+   Target_en_us "Spectating"
+   Target_ru_ru "Наблюдение"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000031}" {
+   Id "PS-Pov_Disabled"
+   Target_en_us "First person spectating is disabled for this mission."
+   Target_ru_ru "Наблюдение от первого лица выключено в этой миссии."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000032}" {
+   Id "PS-Pov_SpectateSelfDenied"
+   Target_en_us "You cannot watch yourself."
+   Target_ru_ru "Нельзя смотреть себя."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000033}" {
+   Id "PS-Pov_NotConnected"
+   Target_en_us "That player is not connected."
+   Target_ru_ru "Этого игрока нет в сети."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000034}" {
+   Id "PS-Pov_NoSlot"
+   Target_en_us "That player has no slot to watch."
+   Target_ru_ru "У этого игрока нет слота для наблюдения."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000035}" {
+   Id "PS-Pov_OtherFaction"
+   Target_en_us "You can only watch players of your faction."
+   Target_ru_ru "Можно смотреть только игроков своей фракции."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000036}" {
+   Id "PS-Pov_WaitingForSignal"
+   Target_en_us "Waiting for the player's view"
+   Target_ru_ru "Ожидание вида игрока"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000037}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson"
+   Target_en_us "Allow first-person spectating"
+   Target_ru_ru "Разрешить наблюдение от первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000038}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson_Description"
+   Target_en_us "A spectator watches a living player through that player's own camera, sights and weapon. The view is streamed from the machine of the player being watched, one target per spectator."
+   Target_ru_ru "Наблюдатель видит картинку живого игрока через его собственную камеру, прицел и оружие. Вид идёт с машины наблюдаемого, одна цель на наблюдателя."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000039}" {
+   Id "PS-Editor_ContextAction_PovSpectate_Name"
+   Target_en_us "Watch first person"
+   Target_ru_ru "Смотреть от первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E0000003A}" {
+   Id "PS-Editor_ContextAction_PovSpectate_Description"
+   Target_en_us "Open the first person view of the selected player."
+   Target_ru_ru "Открыть вид от первого лица выбранного игрока."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
  }
 }
