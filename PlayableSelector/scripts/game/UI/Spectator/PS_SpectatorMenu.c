@@ -467,17 +467,9 @@ class PS_SpectatorMenu: MenuBase
 		
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
 
-		// with the setting on, "first person" means what that player sees; the head lock is all a mission
-		// without the stream can offer
-		if (m_GameMode && m_GameMode.GetSpectatorFirstPerson() && RequestPovView(character))
-			return;
-
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
-			if (m_GameMode.GetFriendliesSpectatorOnly())
-				camera.SetCharacterEntityMove(character);
-			else
-				camera.SetCharacterEntity(character);
+		// the stream is the only first person there is. Whether the mission allows it is the server's
+		// answer, and it is the answer the watcher hears, not a head lock that only looks the same.
+		RequestPovView(character);
 	}
 
 	bool RequestPovView(SCR_ChimeraCharacter character)
@@ -493,6 +485,15 @@ class PS_SpectatorMenu: MenuBase
 		int targetPlayerId = playableManager.GetPlayerByPlayable(playableComponent.GetRplId());
 		if (targetPlayerId < 1)
 			return false;
+
+		// the same target again is the way back out: the spectator menu itself never closes, so nothing
+		// else would stop a view that is already up
+		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		if (view.IsActive() && view.GetTargetPlayerId() == targetPlayerId)
+		{
+			PS_PovSpectatorView.StopIfActive();
+			return true;
+		}
 
 		PS_PovSpectatorComponent spectatorComp = PS_PovSpectatorComponent.GetLocal();
 		if (!spectatorComp)
@@ -533,12 +534,12 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.AddActionListener("MenuOpen", EActionTrigger.DOWN, OpenPauseMenu);
 			m_InputManager.AddActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.AddActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
-			m_InputManager.AddActionListener("SwitchSpectatorCameraMode", EActionTrigger.DOWN, Action_SwitchCameraMode);
 			m_InputManager.AddActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.AddActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
 			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
 			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
+			m_InputManager.AddActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopPovView);
 #ifdef WORKBENCH
 			m_InputManager.AddActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -567,12 +568,12 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.RemoveActionListener("MenuOpen", EActionTrigger.DOWN, OpenPauseMenu);
 			m_InputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.RemoveActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
-			m_InputManager.RemoveActionListener("SwitchSpectatorCameraMode", EActionTrigger.DOWN, Action_SwitchCameraMode);
 			m_InputManager.RemoveActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.RemoveActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
 			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
 			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
+			m_InputManager.RemoveActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopPovView);
 #ifdef WORKBENCH
 			m_InputManager.RemoveActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -846,13 +847,6 @@ class PS_SpectatorMenu: MenuBase
 			cameraWidget.SetVisible(visible);
 	}
 
-	void Action_SwitchCameraMode()
-	{
-		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera && camera.GetCharacterEntity())
-			camera.ToggleCameraMode();
-	}
-
 	//------------------------------------------------------------------------------------------------
 	//! The nameplate and the outlining only mean something while a stream runs; leaving the mode drops both.
 	protected void UpdatePovOverlay()
@@ -887,6 +881,12 @@ class PS_SpectatorMenu: MenuBase
 			return;
 
 		m_PovPanel.ToggleDebug();
+	}
+	
+	// the spectator menu is never closed while one spectates, so leaving a view needs its own key
+	protected void Action_StopPovView()
+	{
+		PS_PovSpectatorView.StopIfActive();
 	}
 	
 	bool IsUIVisible()

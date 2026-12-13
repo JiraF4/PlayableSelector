@@ -80,7 +80,8 @@ class PS_PovInfoPanelComponent : SCR_ScriptedWidgetComponent
         else if (m_XRay && m_XRay.IsEnabled())
             SetText(m_TargetStatusW, string.Format("X-Ray  %1 m", m_XRay.GetRange().ToString(1, 0)));
         else
-            SetText(m_TargetStatusW, string.Empty);
+            // the only way back out that is always on screen; leaving also answers to V
+            SetText(m_TargetStatusW, "#PS-Pov_ExitHint");
     }
 
     protected void ShowDebug()

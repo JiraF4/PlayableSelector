@@ -1858,5 +1858,13 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{6F0BAC1E0000003C}" {
+   Id "PS-Pov_ExitHint"
+   Target_en_us "V - exit first person"
+   Target_ru_ru "V - выйти из первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
  }
 }
