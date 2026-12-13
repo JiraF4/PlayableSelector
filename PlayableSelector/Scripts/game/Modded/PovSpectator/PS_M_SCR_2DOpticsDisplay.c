@@ -36,6 +36,81 @@ modded class SCR_2DOpticsDisplay
         return true;
     }
 
+    /*
+        Whether this display ticks at all is decided above it, and for a spectator the answer is no:
+        SCR_InfoDisplayExtended works out which camera the player is in from a character camera handler on the
+        controlled entity, finds none, and falls back to EShowGUI.WITHOUT_ENTITY - which the vanilla optic
+        element does not carry. With that gate shut DisplayUpdate never runs, and DisplayUpdate is the only
+        thing that lays the overlay out: the optic announces itself through a global invoker the gate does not
+        reach, so a watcher who controls no character gets the ocular at its layout default in a screen corner
+        with the fills blacking the rest of the screen out. The gate is opened only for an entity-less watcher
+        and only while the stream drives the optic - a player with a character keeps the vanilla rules, and a
+        spectator without a view keeps never showing anyone else's scope.
+    */
+    protected static ref SCR_2DOpticsDisplay s_PS_Display;
+    protected bool m_bPS_Driven;
+    protected bool m_bPS_GateWasOpen;
+
+    override protected void DisplayStartDraw(IEntity owner)
+    {
+        super.DisplayStartDraw(owner);
+
+        s_PS_Display = this;
+        PS_DriveOverlay(PS_PovSpectatorView.IsSpectateActive());
+    }
+
+    override protected void DisplayStopDraw(IEntity owner)
+    {
+        if (s_PS_Display == this)
+            s_PS_Display = null;
+
+        PS_DriveOverlay(false);
+
+        super.DisplayStopDraw(owner);
+    }
+
+    // vanilla recomputes the gate on every state change it watches; while the stream drives the optic the
+    // answer has to stay ours
+    override void Show(bool show, float speed = UIConstants.FADE_RATE_INSTANT, EAnimationCurve curve = EAnimationCurve.LINEAR)
+    {
+        if (m_bPS_Driven)
+            m_bCanShow = true;
+
+        super.Show(show, speed, curve);
+    }
+
+    protected void PS_DriveOverlay(bool driven)
+    {
+        // a watcher who does control a character is laid out by the vanilla rules already
+        if (driven && m_CameraHandler)
+            return;
+
+        if (driven)
+        {
+            if (m_bPS_Driven)
+                return;
+
+            m_bPS_GateWasOpen = m_bCanShow;
+            m_bPS_Driven = true;
+            m_bCanShow = true;
+            return;
+        }
+
+        if (!m_bPS_Driven)
+            return;
+
+        m_bCanShow = m_bPS_GateWasOpen;
+        m_bPS_Driven = false;
+    }
+
+    // the view calls this on both ends of a view; the display may not exist yet when one starts, so
+    // DisplayStartDraw applies whatever the answer is by the time it does
+    static void PS_SetSpectatorDriven(bool driven)
+    {
+        if (s_PS_Display)
+            s_PS_Display.PS_DriveOverlay(driven);
+    }
+
     override protected void DisplayUpdate(IEntity owner, float timeSlice)
     {
         if (!PS_PovSpectatorView.IsSpectateActive())
@@ -62,6 +137,10 @@ modded class SCR_2DOpticsDisplay
         // the spectated player's own overlay, shown as it was - see PS_PovOptic
         array<float> streamed = PS_PovSpectatorView.GetBodyOptic(PS_PovOptic.OVERLAY);
         if (streamed && PS_ApplyOverlay(streamed))
+            return;
+
+        // nothing lays a picture out without the optic it reads, and GetOpticData dereferences it outright
+        if (!m_Optic)
             return;
 
         // both are latched behind change checks that never fire for us: the optic component stays the same

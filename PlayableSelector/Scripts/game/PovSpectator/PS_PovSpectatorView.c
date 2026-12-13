@@ -472,6 +472,10 @@ class PS_PovSpectatorView
             return;
         }
 
+        // the optic overlay we compose is laid out by a display vanilla refuses to tick for a watcher with no
+        // character, so it is opened for as long as this view runs - see PS_SetSpectatorDriven
+        SCR_2DOpticsDisplay.PS_SetSpectatorDriven(true);
+
         MoveCameraTo(targetPosition);
         NotifyStreamReady();
     }
@@ -580,6 +584,10 @@ class PS_PovSpectatorView
         m_iTargetPlayerId = -1;
         m_sTargetName = string.Empty;
         ResetTargetState();
+
+        // handed back after the optic is deactivated: that teardown is vanilla's own, and it needs the
+        // display ticking to finish it
+        SCR_2DOpticsDisplay.PS_SetSpectatorDriven(false);
 
         // a spectator we had to start for this is not theirs to keep; deferred because Stop is often
         // reached from the menu that spectator owns, and tearing it down mid close would re-enter
