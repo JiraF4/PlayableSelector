@@ -24,6 +24,15 @@ SCR_EditorModeEntity : "{E56F54E533ACE527}Prefabs/Editor/Modes/EditorModeBase.et
        }
        m_iOrder 170
       }
+      PS_PovSpectateSelectedContextAction "{6F0BAC1E00000002}" {
+       m_Info SCR_UIInfo "{6F0BAC1E00000003}" {
+        Name "#PS-Editor_ContextAction_PovSpectate_Name"
+        Description "#PS-Editor_ContextAction_PovSpectate_Description"
+        Icon "{2EFEA2AF1F38E7F0}UI/Textures/Icons/icons_wrapperUI-64.imageset"
+        IconSetName "battleye_enabled"
+       }
+       m_iOrder 171
+      }
      }
     }
    }
