@@ -2262,7 +2262,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return m_bAdminMode;
 	}
 
-	bool GetFriendliesSpectatorOnly()
+	bool GetSpectatorFactionLock()
 	{
 		if (!GetGame().GetPlayerController()) return true;
 		if (SCR_Global.IsAdmin(GetGame().GetPlayerController().GetPlayerId())) return false;

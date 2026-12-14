@@ -88,7 +88,7 @@ class PS_SpectatorLabel : ScriptComponent
 		if (!m_hManualMarkerComponent) CreateMarker();
 		
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop.GetFriendliesSpectatorOnly())
+		if (gameModeCoop.GetSpectatorFactionLock())
 		{
 			SCR_ChimeraCharacter chimeraCharacter = SCR_ChimeraCharacter.Cast(GetOwner());
 			if (chimeraCharacter.GetFactionKey() != PS_PlayableManager.GetInstance().GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId()))

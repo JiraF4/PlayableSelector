@@ -42,7 +42,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		
 		m_LabelEventHandler = PS_EventHandlerComponent.Cast(m_wLabelButton.FindHandler(PS_EventHandlerComponent));
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop && gameModeCoop.GetFriendliesSpectatorOnly())
+		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
 		{
 			return;
 		}
@@ -152,7 +152,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			return false;
 
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop && gameModeCoop.GetFriendliesSpectatorOnly())
+		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
 		{
 			if (!m_cPlayableComponent || !m_PlayableManager)
 				return false;
@@ -234,7 +234,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		m_EditableCharacterComponent = SCR_EditableCharacterComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_EditableCharacterComponent));
 		
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop.GetFriendliesSpectatorOnly())
+		if (gameModeCoop.GetSpectatorFactionLock())
 		{
 			if (m_cPlayableComponent.GetFactionKey() != m_PlayableManager.GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId()))
 			{

@@ -128,7 +128,7 @@ class PS_SpectatorMenu: MenuBase
 	{
 		// Friendly-only gate first - it reads the replicated PlayableManager, so it applies even when the
 		// target entity itself is not streamed to this client.
-		if (m_GameMode.GetFriendliesSpectatorOnly() || IsFirstPersonSpectatorLocked())
+		if (m_GameMode.GetSpectatorFactionLock() || IsFirstPersonSpectatorLocked())
 		{
 			PS_PlayableContainer playableContainer = m_PlayableManager.GetPlayableById(rplId);
 			if (playableContainer)

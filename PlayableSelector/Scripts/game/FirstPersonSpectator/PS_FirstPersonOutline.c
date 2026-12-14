@@ -166,7 +166,7 @@ class PS_FirstPersonOutline
 
         PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
         PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-        if (!gameMode || !playableManager || !gameMode.GetFriendliesSpectatorOnly() || PS_FirstPersonAccess.IsPrivilegedLocal())
+        if (!gameMode || !playableManager || !gameMode.GetSpectatorFactionLock() || PS_FirstPersonAccess.IsPrivilegedLocal())
             return;
 
         m_bFactionLocked = true;
