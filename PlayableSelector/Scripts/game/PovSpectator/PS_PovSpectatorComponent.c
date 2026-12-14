@@ -439,11 +439,11 @@ class PS_PovSpectatorComponent : ScriptComponent
 
     static bool CanWatch(int watcherId, int targetPlayerId)
     {
-        if (PS_PovAccess.IsPrivileged(watcherId))
+        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+        if (!gameMode || (!gameMode.IsSpectatorFactionLockEnabled() && !gameMode.GetSpectatorFirstPersonLock()))
             return true;
 
-        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-        if (!gameMode || !gameMode.GetFriendliesSpectatorOnly())
+        if (PS_PovAccess.IsPrivileged(watcherId))
             return true;
 
         PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
@@ -524,6 +524,11 @@ class PS_PovSpectatorComponent : ScriptComponent
     [RplRpc(RplChannel.Reliable, RplRcver.Server)]
     protected void RPC_Server_StopSpectate()
     {
+        int watcherId = GetOwnerPlayerId();
+        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+        if (gameMode && gameMode.GetSpectatorFirstPersonLock() && !PS_PovAccess.IsPrivileged(watcherId))
+            return;
+
         ServerStopWatching();
         SendOwnerSpectateStopped();
     }
@@ -560,6 +565,22 @@ class PS_PovSpectatorComponent : ScriptComponent
 
         m_aWatchers.Clear();
         ServerClearSchema();
+    }
+
+    protected void ServerDropDisallowedWatchers(int targetPlayerId)
+    {
+        for (int i = m_aWatchers.Count() - 1; i >= 0; i--)
+        {
+            int watcherId = m_aWatchers[i];
+            if (CanWatch(watcherId, targetPlayerId))
+                continue;
+
+            PS_PovSpectatorComponent watcherComp = FindByPlayerId(watcherId);
+            if (watcherComp)
+                watcherComp.ServerOnTargetLost();
+
+            ServerRemoveWatcher(watcherId);
+        }
     }
 
     void ServerAddWatcher(int watcherPlayerId)
@@ -1285,6 +1306,7 @@ class PS_PovSpectatorComponent : ScriptComponent
         }
 
         int ownerId = GetOwnerPlayerId();
+        ServerDropDisallowedWatchers(ownerId);
         s_iCameraIn++;
         for (int i = m_aWatchers.Count() - 1; i >= 0; i--)
         {
@@ -1350,6 +1372,7 @@ class PS_PovSpectatorComponent : ScriptComponent
             return;
 
         int ownerId = GetOwnerPlayerId();
+        ServerDropDisallowedWatchers(ownerId);
         foreach (int watcherId : m_aWatchers)
         {
             if (m_aWatchersAwaitingSchema.Contains(watcherId))
@@ -1394,6 +1417,7 @@ class PS_PovSpectatorComponent : ScriptComponent
 
         int start = System.GetTickCount();
         int ownerId = GetOwnerPlayerId();
+        ServerDropDisallowedWatchers(ownerId);
         int ints = data.Count();
         for (int i = m_aWatchers.Count() - 1; i >= 0; i--)
         {
@@ -1428,6 +1452,7 @@ class PS_PovSpectatorComponent : ScriptComponent
         }
 
         int ownerId = GetOwnerPlayerId();
+        ServerDropDisallowedWatchers(ownerId);
         foreach (int watcherId : m_aWatchers)
         {
             PS_PovSpectatorComponent watcherComp = FindByPlayerId(watcherId);

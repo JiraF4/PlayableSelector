@@ -1842,6 +1842,44 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{D06D370E31F54D80}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock"
+   Target_en_us "Lock spectators to first person"
+   Target_ru_ru "Закрепить спектаторов в режиме от первого лица"
+   Target_uk_ua "Закріпити глядачів у режимі від першої особи"
+   Target_de_de "Zuschauer auf Ego-Perspektive festlegen"
+   Target_fr_fr "Verrouiller les spectateurs en vue à la première personne"
+   Target_es_es "Forzar a los espectadores a la primera persona"
+   Target_it_it "Blocca gli spettatori in prima persona"
+   Target_pt_br "Manter espectadores em primeira pessoa"
+   Target_pl_pl "Wymuś widok pierwszoosobowy dla obserwatorów"
+   Target_cs_cz "Uzamknout diváky v pohledu první osoby"
+   Target_ja_jp "観戦者を一人称視点に固定"
+   Target_ko_kr "관전자를 1인칭 시점으로 고정"
+   Target_zh_cn "锁定观战者为第一人称视角"
+   Modified 1797200000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{EDD5B544C4FC4DD7}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock_Description"
+   Target_en_us "Regular spectators automatically watch a living player from the same faction and cannot return to free camera. Admins and Game Masters are exempt. This also enables first-person spectating."
+   Target_ru_ru "Обычные спектаторы автоматически наблюдают за живым игроком своей фракции и не могут вернуться к свободной камере. Администраторы и Game Master не ограничены. Эта настройка также включает наблюдение от первого лица."
+   Target_uk_ua "Звичайні глядачі автоматично спостерігають за живим гравцем свого угруповання й не можуть повернутися до вільної камери. Адміністратори та Game Master не обмежені. Цей параметр також вмикає спостереження від першої особи."
+   Target_de_de "Normale Zuschauer beobachten automatisch einen lebenden Spieler ihrer Fraktion und können nicht zur freien Kamera zurückkehren. Administratoren und Game Master sind davon ausgenommen. Diese Einstellung aktiviert auch die Ego-Perspektive."
+   Target_fr_fr "Les spectateurs ordinaires suivent automatiquement un joueur vivant de leur faction et ne peuvent pas revenir à la caméra libre. Les administrateurs et les Game Masters ne sont pas concernés. Cette option active aussi la vue à la première personne."
+   Target_es_es "Los espectadores normales observan automáticamente a un jugador vivo de su facción y no pueden volver a la cámara libre. Los administradores y los Game Masters están exentos. Esta opción también activa la vista en primera persona."
+   Target_it_it "Gli spettatori normali osservano automaticamente un giocatore vivo della propria fazione e non possono tornare alla telecamera libera. Amministratori e Game Master sono esclusi. Questa opzione abilita anche la visuale in prima persona."
+   Target_pt_br "Espectadores comuns acompanham automaticamente um jogador vivo da própria facção e não podem voltar para a câmera livre. Administradores e Game Masters não são afetados. Esta opção também habilita a visão em primeira pessoa."
+   Target_pl_pl "Zwykli obserwatorzy automatycznie śledzą żywego gracza ze swojej frakcji i nie mogą wrócić do swobodnej kamery. Administratorzy i Game Master nie podlegają temu ograniczeniu. Ta opcja włącza też widok pierwszoosobowy."
+   Target_cs_cz "Běžní diváci automaticky sledují živého hráče ze své frakce a nemohou se vrátit k volné kameře. Administrátoři a Game Master nejsou omezeni. Toto nastavení také zapíná pohled z první osoby."
+   Target_ja_jp "通常の観戦者は同じ陣営の生存プレイヤーを自動的に観戦し、フリーカメラには戻れません。管理者とGame Masterは対象外です。この設定を有効にすると一人称観戦も有効になります。"
+   Target_ko_kr "일반 관전자는 같은 진영의 생존 플레이어를 자동으로 관전하며 자유 카메라로 돌아갈 수 없습니다. 관리자와 Game Master는 제한되지 않습니다. 이 설정은 1인칭 관전도 활성화합니다."
+   Target_zh_cn "普通观战者将自动观看同阵营的存活玩家，且不能切换回自由镜头。管理员和 Game Master 不受限制。启用此项也会开启第一人称观战。"
+   Modified 1797200000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{6F0BAC1E00000039}" {
    Id "PS-Editor_ContextAction_PovSpectate_Name"
    Target_en_us "Watch first person"

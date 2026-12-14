@@ -67,6 +67,7 @@ class PS_SpectatorMenu: MenuBase
 	// first person spectate: this menu is the overlay of the stream, so it drives the nameplate and X-Ray
 	protected ref PS_PovOutline m_PovXRay = new PS_PovOutline();
 	protected PS_PovInfoPanelComponent m_PovPanel;
+	protected float m_fLockedPovRetrySeconds;
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
@@ -127,7 +128,7 @@ class PS_SpectatorMenu: MenuBase
 	{
 		// Friendly-only gate first - it reads the replicated PlayableManager, so it applies even when the
 		// target entity itself is not streamed to this client.
-		if (m_GameMode.GetFriendliesSpectatorOnly())
+		if (m_GameMode.GetFriendliesSpectatorOnly() || IsFirstPersonSpectatorLocked())
 		{
 			PS_PlayableContainer playableContainer = m_PlayableManager.GetPlayableById(rplId);
 			if (playableContainer)
@@ -447,6 +448,9 @@ class PS_SpectatorMenu: MenuBase
 		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
 		if (view.IsActive() && view.GetTargetPlayerId() == targetPlayerId)
 		{
+			if (IsFirstPersonSpectatorLocked())
+				return true;
+
 			PS_PovSpectatorView.StopIfActive();
 			return true;
 		}
@@ -506,7 +510,8 @@ class PS_SpectatorMenu: MenuBase
 	override void OnMenuClose()
 	{
 		// the stream, the body and the nameplate all live in this menu's overlay
-		PS_PovSpectatorView.StopIfActive();
+		if (!IsFirstPersonSpectatorLocked())
+			PS_PovSpectatorView.StopIfActive();
 
 		super.OnMenuClose();
 		
@@ -538,6 +543,7 @@ class PS_SpectatorMenu: MenuBase
 	override void OnMenuUpdate(float tDelta)
 	{
 		super.OnMenuUpdate(tDelta);
+		EnsureLockedFirstPersonTarget(tDelta);
 		
 		if (m_wGameTimerText)
 		{
@@ -820,7 +826,71 @@ class PS_SpectatorMenu: MenuBase
 	// the spectator menu is never closed while one spectates, so leaving a view needs its own key
 	protected void Action_StopPovView()
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		PS_PovSpectatorView.StopIfActive();
+	}
+
+	protected bool IsFirstPersonSpectatorLocked()
+	{
+		return m_GameMode && m_GameMode.GetSpectatorFirstPersonLock() && !PS_PovAccess.IsPrivilegedLocal();
+	}
+
+	protected void EnsureLockedFirstPersonTarget(float timeSlice)
+	{
+		if (!IsFirstPersonSpectatorLocked())
+		{
+			m_fLockedPovRetrySeconds = 0;
+			return;
+		}
+		if (!m_PlayableManager)
+		{
+			m_fLockedPovRetrySeconds = 2.0;
+			return;
+		}
+
+		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		if (view.IsActive())
+		{
+			int watcherPlayerId = SCR_PlayerController.GetLocalPlayerId();
+			FactionKey watcherFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(watcherPlayerId);
+			FactionKey targetFaction = m_PlayableManager.GetSlotFactionForPlayer(view.GetTargetPlayerId());
+			if (targetFaction.IsEmpty())
+				targetFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(view.GetTargetPlayerId());
+
+			if (!watcherFaction.IsEmpty() && watcherFaction == targetFaction)
+			{
+				m_fLockedPovRetrySeconds = 0;
+				return;
+			}
+
+			PS_PovSpectatorView.StopIfActive();
+		}
+
+		m_fLockedPovRetrySeconds -= timeSlice;
+		if (m_fLockedPovRetrySeconds > 0)
+			return;
+
+		m_fLockedPovRetrySeconds = 2.0;
+		int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
+		FactionKey localFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(localPlayerId);
+		if (localFaction.IsEmpty())
+			return;
+
+		array<PS_PlayableContainer> playables = m_PlayableManager.GetPlayablesSorted();
+		foreach (PS_PlayableContainer playable : playables)
+		{
+			if (!playable || playable.GetDamageState() == EDamageState.DESTROYED || playable.GetFactionKey() != localFaction)
+				continue;
+
+			int targetPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
+			if (targetPlayerId < 1 || targetPlayerId == localPlayerId || PS_PovAccess.IsSpectator(targetPlayerId))
+				continue;
+
+			if (RequestPovViewById(playable.GetRplId()))
+				return;
+		}
 	}
 	
 	bool IsUIVisible()
@@ -830,6 +900,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void Action_ToggleMap()
 	{
+		if (!m_MapEntity.IsOpen() && IsFirstPersonSpectatorLocked())
+			return;
+
 		if (!m_MapEntity.IsOpen()) OpenMap();
 		else CloseMap();
 	}

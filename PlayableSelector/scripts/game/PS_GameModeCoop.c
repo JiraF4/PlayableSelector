@@ -161,9 +161,11 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected bool m_bDisableGarbageSystem;
 
 	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
-	protected bool m_bFriendliesSpectatorOnly;
+	protected bool m_SpectatorFactionLock;
 	[Attribute("0", UIWidgets.CheckBox, "Allow first-person spectating: a spectator can watch a living player through their own camera, with their sights and weapon pose. Streams one target per spectator from that player's machine; off by default, and the spectator keeps only the camera modes it had before.", category: "Reforger Lobby")]
 	protected bool m_bSpectatorFirstPerson;
+	[Attribute("0", UIWidgets.CheckBox, "Lock regular spectators to first-person spectating and friendly targets. Enabling this also allows first-person spectating.", category: "Reforger Lobby")]
+	protected bool m_SpectatorFirstPersonLock;
 
 
 	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
@@ -2264,7 +2266,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	{
 		if (!GetGame().GetPlayerController()) return true;
 		if (SCR_Global.IsAdmin(GetGame().GetPlayerController().GetPlayerId())) return false;
-		return m_bFriendliesSpectatorOnly;
+		return m_SpectatorFactionLock;
+	}
+
+	bool IsSpectatorFactionLockEnabled()
+	{
+		return m_SpectatorFactionLock;
 	}
 
 	bool GetDisablePlayablesStreaming()
@@ -2354,7 +2361,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	bool GetSpectatorFirstPerson()
 	{
-		return m_bSpectatorFirstPerson;
+		return m_bSpectatorFirstPerson || m_SpectatorFirstPersonLock;
 	}
 	void SetSpectatorFirstPerson(bool spectatorFirstPerson)
 	{
@@ -2366,12 +2373,32 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	{
 		m_bSpectatorFirstPerson = spectatorFirstPerson;
 
-		if (m_bSpectatorFirstPerson)
+		if (GetSpectatorFirstPerson())
 			return;
 
 		// every client drops its own stream; the free camera it returns to is the one it already had
 		if (PS_PovSpectatorView.IsSpectateActive())
 			PS_PovSpectatorView.GetInstance().Stop();
+	}
+
+	bool GetSpectatorFirstPersonLock()
+	{
+		return m_SpectatorFirstPersonLock;
+	}
+
+	void SetSpectatorFirstPersonLock(bool spectatorFirstPersonLock, int playerId)
+	{
+		if (!Replication.IsServer() || !PS_PovAccess.IsPrivileged(playerId))
+			return;
+
+		RPC_SetSpectatorFirstPersonLock(spectatorFirstPersonLock);
+		Rpc(RPC_SetSpectatorFirstPersonLock, spectatorFirstPersonLock);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RPC_SetSpectatorFirstPersonLock(bool spectatorFirstPersonLock)
+	{
+		m_SpectatorFirstPersonLock = spectatorFirstPersonLock;
 	}
 
 
@@ -2479,6 +2506,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		writer.WriteBool(m_bDefenseRotation);
 		writer.WriteInt(m_iDefenseRotationCooldownMs);
 		writer.WriteBool(m_bSpectatorFirstPerson);
+		writer.WriteBool(m_SpectatorFirstPersonLock);
 
 		return true;
 	}
@@ -2493,6 +2521,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadBool(m_bDefenseRotation);
 		reader.ReadInt(m_iDefenseRotationCooldownMs);
 		reader.ReadBool(m_bSpectatorFirstPerson);
+		reader.ReadBool(m_SpectatorFirstPersonLock);
 
 		return true;
 	}
