@@ -68,6 +68,7 @@ class PS_SpectatorMenu: MenuBase
 	protected ref PS_FirstPersonOutline m_FirstPersonXRay = new PS_FirstPersonOutline();
 	protected PS_FirstPersonInfoPanelComponent m_FirstPersonPanel;
 	protected float m_fLockedFirstPersonRetrySeconds;
+	protected bool m_bCameraInputLocked;
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
@@ -323,6 +324,9 @@ class PS_SpectatorMenu: MenuBase
 	// Context menu
 	void OpenContext(SCR_ChimeraCharacter character)
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
 		if (!menu || menu != this)
 			return;
@@ -377,6 +381,9 @@ class PS_SpectatorMenu: MenuBase
 	}
 	void OnActionAttachTo(PS_ContextAction contextAction, PS_ContextActionDataCharacter contextActionDataCharacter)
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
 		if (!attachComponent)
 			return;
@@ -386,6 +393,9 @@ class PS_SpectatorMenu: MenuBase
 	}
 	void OnActionDetachFrom(PS_ContextAction contextAction, PS_ContextActionDataCharacter contextActionDataCharacter)
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
 		if (!attachComponent)
 			return;
@@ -394,6 +404,9 @@ class PS_SpectatorMenu: MenuBase
 	}
 	void OnActionLookAt(PS_ContextAction contextAction, PS_ContextActionDataCharacter contextActionDataCharacter)
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
 		PS_SpectatorLabel spectatorLabel = PS_SpectatorLabel.Cast(character.FindComponent(PS_SpectatorLabel));
 		if (!spectatorLabel)
@@ -912,15 +925,59 @@ class PS_SpectatorMenu: MenuBase
 		return m_GameMode && m_GameMode.GetSpectatorFirstPersonLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
 	}
 
+	void OnSpectatorFirstPersonLockChanged(bool locked)
+	{
+		if (locked && IsFirstPersonSpectatorLocked())
+		{
+			if (m_MapEntity && m_MapEntity.IsOpen())
+				CloseMap();
+
+			m_fLockedFirstPersonRetrySeconds = 0;
+			EnsureLockedFirstPersonTarget(0);
+			return;
+		}
+
+		if (m_bCameraInputLocked)
+			SetSpectatorCameraInputLocked(false);
+	}
+
+	protected void SetSpectatorCameraInputLocked(bool locked)
+	{
+		m_bCameraInputLocked = locked;
+
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return;
+
+		SCR_ManualCamera camera = SCR_ManualCamera.Cast(cameraManager.CurrentCamera());
+		if (!camera)
+			return;
+
+		if (locked)
+		{
+			camera.SetInputEnabled(false);
+			PS_ManualCameraSpectator spectatorCamera = PS_ManualCameraSpectator.Cast(camera);
+			if (spectatorCamera)
+				spectatorCamera.SetLockEntity(null);
+			return;
+		}
+
+		if (!PS_FirstPersonSpectatorView.IsSpectateActive() && (!m_MapEntity || !m_MapEntity.IsOpen()))
+			camera.SetInputEnabled(true);
+	}
+
 	protected void EnsureLockedFirstPersonTarget(float timeSlice)
 	{
 		if (!IsFirstPersonSpectatorLocked())
 		{
 			m_fLockedFirstPersonRetrySeconds = 0;
+			if (m_bCameraInputLocked)
+				SetSpectatorCameraInputLocked(false);
 			return;
 		}
 		if (!m_PlayableManager)
 		{
+			SetSpectatorCameraInputLocked(true);
 			m_fLockedFirstPersonRetrySeconds = 2.0;
 			return;
 		}
@@ -943,6 +1000,11 @@ class PS_SpectatorMenu: MenuBase
 			PS_FirstPersonSpectatorView.StopIfActive();
 		}
 
+		SetSpectatorCameraInputLocked(true);
+		SetLookTarget(null);
+		if (PS_AttachManualCameraObserverComponent.s_Instance && PS_AttachManualCameraObserverComponent.s_Instance.GetTarget())
+			PS_AttachManualCameraObserverComponent.s_Instance.Detach();
+
 		m_fLockedFirstPersonRetrySeconds -= timeSlice;
 		if (m_fLockedFirstPersonRetrySeconds > 0)
 			return;
@@ -953,6 +1015,7 @@ class PS_SpectatorMenu: MenuBase
 		if (localFaction.IsEmpty())
 			return;
 
+		PlayerManager playerManager = GetGame().GetPlayerManager();
 		array<PS_PlayableContainer> playables = m_PlayableManager.GetPlayablesSorted();
 		foreach (PS_PlayableContainer playable : playables)
 		{
@@ -960,7 +1023,9 @@ class PS_SpectatorMenu: MenuBase
 				continue;
 
 			int targetPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
-			if (targetPlayerId < 1 || targetPlayerId == localPlayerId || PS_FirstPersonAccess.IsSpectator(targetPlayerId))
+			if (targetPlayerId < 1 || targetPlayerId == localPlayerId)
+				continue;
+			if (playerManager && !playerManager.IsPlayerConnected(targetPlayerId))
 				continue;
 
 			if (RequestFirstPersonViewById(playable.GetRplId()))
@@ -984,12 +1049,18 @@ class PS_SpectatorMenu: MenuBase
 	
 	void Action_EditorLastNotificationTeleport()
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		if (m_vLastPingPosition != vector.Zero)
 			MoveCamera(m_vLastPingPosition);
 	}
 	
 	void Action_ManualCameraTeleport()
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		MoveCamera(GetCursorWorldPos());
 	}
 	
@@ -1059,6 +1130,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void OpenMap()
 	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
 		// the map draws from its own observer, so a running first person stream is stopped rather than paused
 		PS_FirstPersonSpectatorView.StopIfActive();
 
@@ -1091,7 +1165,7 @@ class PS_SpectatorMenu: MenuBase
 	void CloseMap()
 	{
 		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera)
+		if (camera && !IsFirstPersonSpectatorLocked())
 			camera.SetInputEnabled(true);
 		
 		m_wMapFrame.SetVisible(false);

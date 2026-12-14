@@ -2399,6 +2399,15 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected void RPC_SetSpectatorFirstPersonLock(bool spectatorFirstPersonLock)
 	{
 		m_SpectatorFirstPersonLock = spectatorFirstPersonLock;
+
+		if (PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.OnSpectatorFirstPersonLockChanged(spectatorFirstPersonLock);
+
+		if (GetSpectatorFirstPerson())
+			return;
+
+		if (PS_FirstPersonSpectatorView.IsSpectateActive())
+			PS_FirstPersonSpectatorView.GetInstance().Stop();
 	}
 
 
