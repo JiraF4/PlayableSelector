@@ -120,9 +120,9 @@ class PS_SpectatorMenu: MenuBase
 	}
 	
 	/*
-		Watching someone means seeing what they see, and only the stream can offer that. No local entity is
-		needed either: the server answers with the target's position, and standing the camera on it is what
-		loads them into our bubble.
+		Watching someone means seeing what they see, and only the stream can offer that. Where the mission
+		has it switched off the row still has to answer, so the free camera is flown to the target instead -
+		and standing the camera next to them is what loads them into our bubble either way.
 	*/
 	bool SetCameraCharacter(RplId rplId)
 	{
@@ -139,6 +139,9 @@ class PS_SpectatorMenu: MenuBase
 					return false;
 			}
 		}
+
+		if (!m_GameMode.GetSpectatorFirstPerson())
+			return RequestFlyToById(rplId);
 
 		return RequestFirstPersonViewById(rplId);
 	}
@@ -463,6 +466,28 @@ class PS_SpectatorMenu: MenuBase
 		return true;
 	}
 	
+	/*
+		The row predates the stream and keeps its own way out: no first person means no target entity here,
+		so the server - which always has them - is asked where the target stands.
+	*/
+	protected bool RequestFlyToById(RplId playableId)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return false;
+
+		int targetPlayerId = playableManager.GetPlayerByPlayable(playableId);
+		if (targetPlayerId < 1)
+			return false;
+
+		PS_FirstPersonSpectatorComponent spectatorComp = PS_FirstPersonSpectatorComponent.GetLocal();
+		if (!spectatorComp)
+			return false;
+
+		spectatorComp.RequestFlyTo(targetPlayerId);
+		return true;
+	}
+
 	void RoomSwitchToGlobal()
 	{
 		PlayerController playerController = GetGame().GetPlayerController();

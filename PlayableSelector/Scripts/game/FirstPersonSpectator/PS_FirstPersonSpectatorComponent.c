@@ -366,6 +366,22 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             Rpc(RPC_Server_RequestSpectate, targetPlayerId);
     }
 
+    /*
+        The list row has to reach a player even when the mission keeps first person spectating switched off,
+        and a target outside this client's replication bubble has no local entity to read a place off. The
+        server has every target, so it answers with theirs.
+    */
+    void RequestFlyTo(int targetPlayerId)
+    {
+        if (targetPlayerId < 1)
+            return;
+
+        if (Replication.IsServer())
+            RPC_Server_RequestFlyTo(targetPlayerId);
+        else
+            Rpc(RPC_Server_RequestFlyTo, targetPlayerId);
+    }
+
     // start can wait for the editor to close: no schema until the view has reset its target and takes packets
     void NotifySpectatorReady(int targetPlayerId)
     {
@@ -519,6 +535,48 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             RPC_Owner_SpectateStarted(targetPlayerId, targetName, targetPosition);
         else
             Rpc(RPC_Owner_SpectateStarted, targetPlayerId, targetName, targetPosition);
+    }
+
+    [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+    protected void RPC_Server_RequestFlyTo(int targetPlayerId)
+    {
+        int watcherId = GetOwnerPlayerId();
+        if (watcherId == -1 || (!PS_FirstPersonAccess.IsPrivileged(watcherId) && !CanSpectate(watcherId)))
+            return;
+
+        // the same faction rule the stream applies, so the fallback cannot reach who the lock hides
+        if (!CanWatch(watcherId, targetPlayerId))
+        {
+            SendOwnerNotification("#PS-FirstPerson_OtherFaction");
+            return;
+        }
+
+        IEntity target = GetGame().GetPlayerManager().GetPlayerControlledEntity(targetPlayerId);
+        if (!target)
+            return;
+
+        vector transform[4];
+        target.GetWorldTransform(transform);
+
+        if (IsOwnerLocal())
+            RPC_Owner_FlyTo(transform[3], transform[2]);
+        else
+            Rpc(RPC_Owner_FlyTo, transform[3], transform[2]);
+    }
+
+    // the free camera is the one that moves; a stream owns its camera and the row must not pull it away
+    [RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+    protected void RPC_Owner_FlyTo(vector position, vector forward)
+    {
+        CameraManager cameraManager = GetGame().GetCameraManager();
+        if (!cameraManager)
+            return;
+
+        PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+        if (!camera || camera.IsFirstPersonActive())
+            return;
+
+        camera.SetCameraBehindPosition(position, forward);
     }
 
     [RplRpc(RplChannel.Reliable, RplRcver.Server)]
