@@ -541,7 +541,7 @@ class PS_PlayableControllerComponent : ScriptComponent
 		if (!camera)
 			return;
 		// the streamed target is whoever the watcher is looking through
-		SCR_ChimeraCharacter character = PS_PovSpectatorView.GetInstance().GetTargetCharacter();
+		SCR_ChimeraCharacter character = PS_FirstPersonSpectatorView.GetInstance().GetTargetCharacter();
 		if (!character)
 		{
 			SCR_AttachEntity attachEntity = SCR_AttachEntity.Cast(camera.GetParent());

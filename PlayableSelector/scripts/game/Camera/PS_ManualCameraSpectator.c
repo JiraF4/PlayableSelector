@@ -6,26 +6,26 @@ class PS_ManualCameraSpectatorClass : SCR_ManualCameraClass
 class PS_ManualCameraSpectator : SCR_ManualCamera
 {
 	// while set, the camera stops steering itself and mirrors the spectated player instead
-	protected PS_PovSpectatorView m_PovProvider;
+	protected PS_FirstPersonSpectatorView m_FirstPersonProvider;
 	protected float m_fDefaultNearPlane;
 	protected float m_fDefaultFov;
 
 	// the body's pose for this frame, evaluated in FRAME and placed in POSTFRAME
-	protected bool m_bPovPoseEvaluated;
-	protected vector m_aPovTransform[4];
-	protected float m_fPovFov;
+	protected bool m_bFirstPersonPoseEvaluated;
+	protected vector m_aFirstPersonTransform[4];
+	protected float m_fFirstPersonFov;
 
-	bool IsPovActive()
+	bool IsFirstPersonActive()
 	{
-		return m_PovProvider != null;
+		return m_FirstPersonProvider != null;
 	}
 
 	//@workaround SetVerticalFOV and SetNearPlane are written every frame because a player camera and a free
 	// camera disagree about both; whatever else moves the camera (an idle manual component) is
 	// suppressed while a provider is set, otherwise it wins the frame.
-	void SetPovProvider(PS_PovSpectatorView provider)
+	void SetFirstPersonProvider(PS_FirstPersonSpectatorView provider)
 	{
-		m_PovProvider = provider;
+		m_FirstPersonProvider = provider;
 
 		if (provider)
 		{
@@ -38,7 +38,7 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		}
 
 		ClearEventMask(EntityEvent.FRAME);
-		m_bPovPoseEvaluated = false;
+		m_bFirstPersonPoseEvaluated = false;
 
 		if (m_fDefaultNearPlane > 0)
 			SetNearPlane(m_fDefaultNearPlane);
@@ -58,8 +58,8 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 
 	override protected void EOnPostFrame(IEntity owner, float timeSlice)
 	{
-		if (m_PovProvider)
-			UpdatePovCamera(timeSlice);
+		if (m_FirstPersonProvider)
+			UpdateFirstPersonCamera(timeSlice);
 
 		super.EOnPostFrame(owner, timeSlice);
 	}
@@ -71,16 +71,16 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 	*/
 	override protected void EOnFrame(IEntity owner, float timeSlice)
 	{
-		m_bPovPoseEvaluated = false;
+		m_bFirstPersonPoseEvaluated = false;
 
-		if (!m_PovProvider)
+		if (!m_FirstPersonProvider)
 			return;
 
-		m_PovProvider.EvaluateCamera(timeSlice, m_aPovTransform, m_fPovFov);
-		m_bPovPoseEvaluated = m_PovProvider.IsBodyShown();
+		m_FirstPersonProvider.EvaluateCamera(timeSlice, m_aFirstPersonTransform, m_fFirstPersonFov);
+		m_bFirstPersonPoseEvaluated = m_FirstPersonProvider.IsBodyShown();
 	}
 
-	protected void UpdatePovCamera(float timeSlice)
+	protected void UpdateFirstPersonCamera(float timeSlice)
 	{
 		CameraManager cameraManager = GetGame().GetCameraManager();
 		if (!cameraManager || cameraManager.CurrentCamera() != this)
@@ -90,26 +90,26 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		float fov;
 		bool isValid;
 
-		if (m_bPovPoseEvaluated)
+		if (m_bFirstPersonPoseEvaluated)
 		{
 			isValid = true;
-			Math3D.MatrixCopy(m_aPovTransform, transform);
-			fov = m_fPovFov;
-			m_bPovPoseEvaluated = false;
+			Math3D.MatrixCopy(m_aFirstPersonTransform, transform);
+			fov = m_fFirstPersonFov;
+			m_bFirstPersonPoseEvaluated = false;
 		}
 		else
 		{
-			isValid = m_PovProvider.EvaluateCamera(timeSlice, transform, fov);
+			isValid = m_FirstPersonProvider.EvaluateCamera(timeSlice, transform, fov);
 		}
 
 		if (isValid)
 		{
 			vector local[4];
-			PlacePovCamera(m_PovProvider.GetCameraParent(local), transform, local);
+			PlaceFirstPersonCamera(m_FirstPersonProvider.GetCameraParent(local), transform, local);
 			SetVerticalFOV(fov);
 
 			// a player aims through a camera that clips far closer than a free one, or the weapon is cut off
-			float nearPlane = m_PovProvider.GetCameraNearPlane();
+			float nearPlane = m_FirstPersonProvider.GetCameraNearPlane();
 			if (nearPlane <= 0)
 				nearPlane = m_fDefaultNearPlane;
 
@@ -118,14 +118,14 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		}
 
 		ApplyTransform(timeSlice);
-		m_PovProvider.OnCameraPostFrame(timeSlice);
+		m_FirstPersonProvider.OnCameraPostFrame(timeSlice);
 	}
 
 	/*
 		On the body the camera is a child of the part it looks along, so the engine resolves both in one
 		hierarchy and draws them from the same evaluation. Otherwise it is placed in world space.
 	*/
-	protected void PlacePovCamera(IEntity parent, vector world[4], vector local[4])
+	protected void PlaceFirstPersonCamera(IEntity parent, vector world[4], vector local[4])
 	{
 		IEntity currentParent = GetParent();
 		if (parent)
@@ -151,7 +151,7 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 	// while mirroring a player nothing else may move the camera - an idle component still writes the transform
 	override protected void ProcessComponents(float timeSlice = 0)
 	{
-		if (m_PovProvider)
+		if (m_FirstPersonProvider)
 			return;
 
 		super.ProcessComponents(timeSlice);

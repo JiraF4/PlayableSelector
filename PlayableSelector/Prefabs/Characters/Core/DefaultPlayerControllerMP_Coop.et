@@ -3,7 +3,7 @@ SCR_PlayerController : "{225E51284CC95CFA}Prefabs/Characters/Core/DefaultPlayerC
  components {
   PS_PlayableControllerComponent "{5EA7206115A83E71}" {
   }
-  PS_PovSpectatorComponent "{6F0BAC1E00000070}" {
+  PS_FirstPersonSpectatorComponent "{6F0BAC1E00000070}" {
   }
   SCR_FastTravelComponent "{5DAA74121E45C2EB}" {
    m_iCooldown 0

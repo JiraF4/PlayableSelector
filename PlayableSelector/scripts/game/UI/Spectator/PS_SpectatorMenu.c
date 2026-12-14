@@ -65,9 +65,9 @@ class PS_SpectatorMenu: MenuBase
 	protected vector m_vSelectedPosition;
 
 	// first person spectate: this menu is the overlay of the stream, so it drives the nameplate and X-Ray
-	protected ref PS_PovOutline m_PovXRay = new PS_PovOutline();
-	protected PS_PovInfoPanelComponent m_PovPanel;
-	protected float m_fLockedPovRetrySeconds;
+	protected ref PS_FirstPersonOutline m_FirstPersonXRay = new PS_FirstPersonOutline();
+	protected PS_FirstPersonInfoPanelComponent m_FirstPersonPanel;
+	protected float m_fLockedFirstPersonRetrySeconds;
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
@@ -140,7 +140,7 @@ class PS_SpectatorMenu: MenuBase
 			}
 		}
 
-		return RequestPovViewById(rplId);
+		return RequestFirstPersonViewById(rplId);
 	}
 	
 	void ReceivePing(int reporterId, vector position, RplId targetID)
@@ -235,11 +235,11 @@ class PS_SpectatorMenu: MenuBase
 		m_bNavigationSwitchSpectatorUI.m_OnClicked.Insert(Action_SwitchSpectatorUI);
 
 		// by handler and not by name: embedding the panel in this layout renames its root
-		m_PovPanel = PS_PovInfoPanelComponent.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_PovInfoPanelComponent));
-		if (m_PovPanel)
+		m_FirstPersonPanel = PS_FirstPersonInfoPanelComponent.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_FirstPersonInfoPanelComponent));
+		if (m_FirstPersonPanel)
 		{
-			m_PovPanel.SetXRay(m_PovXRay);
-			m_PovPanel.SetVisible(false);
+			m_FirstPersonPanel.SetXRay(m_FirstPersonXRay);
+			m_FirstPersonPanel.SetVisible(false);
 		}
 		
 		super.OnMenuOpen();
@@ -414,10 +414,10 @@ class PS_SpectatorMenu: MenuBase
 
 		// the stream is the only first person there is. Whether the mission allows it is the server's
 		// answer, and it is the answer the watcher hears, not a head lock that only looks the same.
-		RequestPovView(character);
+		RequestFirstPersonView(character);
 	}
 
-	bool RequestPovView(SCR_ChimeraCharacter character)
+	bool RequestFirstPersonView(SCR_ChimeraCharacter character)
 	{
 		if (!character)
 			return false;
@@ -426,14 +426,14 @@ class PS_SpectatorMenu: MenuBase
 		if (!playableComponent)
 			return false;
 
-		return RequestPovViewById(playableComponent.GetRplId());
+		return RequestFirstPersonViewById(playableComponent.GetRplId());
 	}
 
 	/*
 		By playable rather than by character: a target outside this client's replication bubble has no local
 		entity to ask, and the server is the one machine that always has them.
 	*/
-	bool RequestPovViewById(RplId playableId)
+	bool RequestFirstPersonViewById(RplId playableId)
 	{
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		if (!playableManager)
@@ -445,17 +445,17 @@ class PS_SpectatorMenu: MenuBase
 
 		// the same target again is the way back out: the spectator menu itself never closes, so nothing
 		// else would stop a view that is already up
-		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 		if (view.IsActive() && view.GetTargetPlayerId() == targetPlayerId)
 		{
 			if (IsFirstPersonSpectatorLocked())
 				return true;
 
-			PS_PovSpectatorView.StopIfActive();
+			PS_FirstPersonSpectatorView.StopIfActive();
 			return true;
 		}
 
-		PS_PovSpectatorComponent spectatorComp = PS_PovSpectatorComponent.GetLocal();
+		PS_FirstPersonSpectatorComponent spectatorComp = PS_FirstPersonSpectatorComponent.GetLocal();
 		if (!spectatorComp)
 			return false;
 
@@ -497,9 +497,9 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.AddActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.AddActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
-			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
-			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
-			m_InputManager.AddActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopPovView);
+			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
+			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
+			m_InputManager.AddActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
 #ifdef WORKBENCH
 			m_InputManager.AddActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -511,7 +511,7 @@ class PS_SpectatorMenu: MenuBase
 	{
 		// the stream, the body and the nameplate all live in this menu's overlay
 		if (!IsFirstPersonSpectatorLocked())
-			PS_PovSpectatorView.StopIfActive();
+			PS_FirstPersonSpectatorView.StopIfActive();
 
 		super.OnMenuClose();
 		
@@ -530,9 +530,9 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.RemoveActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
 			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.RemoveActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
-			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_TogglePovXRay);
-			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_TogglePovDebug);
-			m_InputManager.RemoveActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopPovView);
+			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
+			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
+			m_InputManager.RemoveActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
 #ifdef WORKBENCH
 			m_InputManager.RemoveActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -570,7 +570,7 @@ class PS_SpectatorMenu: MenuBase
 		
 		UpdateCursorTarget();
 		SyncCameraWidgetVisibility(IsUIVisible());
-		UpdatePovOverlay();
+		UpdateFirstPersonOverlay();
 		
 		if (m_ChatPanel)
 			m_ChatPanel.OnUpdateChat(tDelta);
@@ -789,68 +789,68 @@ class PS_SpectatorMenu: MenuBase
 
 	//------------------------------------------------------------------------------------------------
 	//! The nameplate and the outlining only mean something while a stream runs; leaving the mode drops both.
-	protected void UpdatePovOverlay()
+	protected void UpdateFirstPersonOverlay()
 	{
-		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 		if (!view.IsActive())
 		{
-			m_PovXRay.SetEnabled(false);
-			if (m_PovPanel)
-				m_PovPanel.SetVisible(false);
+			m_FirstPersonXRay.SetEnabled(false);
+			if (m_FirstPersonPanel)
+				m_FirstPersonPanel.SetVisible(false);
 
 			return;
 		}
 
-		m_PovXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
+		m_FirstPersonXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
 
-		if (!m_PovPanel)
+		if (!m_FirstPersonPanel)
 			return;
 
-		m_PovPanel.SetVisible(IsUIVisible());
-		m_PovPanel.Update();
+		m_FirstPersonPanel.SetVisible(IsUIVisible());
+		m_FirstPersonPanel.Update();
 	}
 
-	protected void Action_TogglePovXRay()
+	protected void Action_ToggleFirstPersonXRay()
 	{
-		m_PovXRay.SetEnabled(!m_PovXRay.IsEnabled());
+		m_FirstPersonXRay.SetEnabled(!m_FirstPersonXRay.IsEnabled());
 	}
 
-	protected void Action_TogglePovDebug()
+	protected void Action_ToggleFirstPersonDebug()
 	{
-		if (!m_PovPanel || !PS_PovAccess.IsPrivilegedLocal())
+		if (!m_FirstPersonPanel || !PS_FirstPersonAccess.IsPrivilegedLocal())
 			return;
 
-		m_PovPanel.ToggleDebug();
+		m_FirstPersonPanel.ToggleDebug();
 	}
 	
 	// the spectator menu is never closed while one spectates, so leaving a view needs its own key
-	protected void Action_StopPovView()
+	protected void Action_StopFirstPersonView()
 	{
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
-		PS_PovSpectatorView.StopIfActive();
+		PS_FirstPersonSpectatorView.StopIfActive();
 	}
 
 	protected bool IsFirstPersonSpectatorLocked()
 	{
-		return m_GameMode && m_GameMode.GetSpectatorFirstPersonLock() && !PS_PovAccess.IsPrivilegedLocal();
+		return m_GameMode && m_GameMode.GetSpectatorFirstPersonLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
 	}
 
 	protected void EnsureLockedFirstPersonTarget(float timeSlice)
 	{
 		if (!IsFirstPersonSpectatorLocked())
 		{
-			m_fLockedPovRetrySeconds = 0;
+			m_fLockedFirstPersonRetrySeconds = 0;
 			return;
 		}
 		if (!m_PlayableManager)
 		{
-			m_fLockedPovRetrySeconds = 2.0;
+			m_fLockedFirstPersonRetrySeconds = 2.0;
 			return;
 		}
 
-		PS_PovSpectatorView view = PS_PovSpectatorView.GetInstance();
+		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 		if (view.IsActive())
 		{
 			int watcherPlayerId = SCR_PlayerController.GetLocalPlayerId();
@@ -861,18 +861,18 @@ class PS_SpectatorMenu: MenuBase
 
 			if (!watcherFaction.IsEmpty() && watcherFaction == targetFaction)
 			{
-				m_fLockedPovRetrySeconds = 0;
+				m_fLockedFirstPersonRetrySeconds = 0;
 				return;
 			}
 
-			PS_PovSpectatorView.StopIfActive();
+			PS_FirstPersonSpectatorView.StopIfActive();
 		}
 
-		m_fLockedPovRetrySeconds -= timeSlice;
-		if (m_fLockedPovRetrySeconds > 0)
+		m_fLockedFirstPersonRetrySeconds -= timeSlice;
+		if (m_fLockedFirstPersonRetrySeconds > 0)
 			return;
 
-		m_fLockedPovRetrySeconds = 2.0;
+		m_fLockedFirstPersonRetrySeconds = 2.0;
 		int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
 		FactionKey localFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(localPlayerId);
 		if (localFaction.IsEmpty())
@@ -885,10 +885,10 @@ class PS_SpectatorMenu: MenuBase
 				continue;
 
 			int targetPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
-			if (targetPlayerId < 1 || targetPlayerId == localPlayerId || PS_PovAccess.IsSpectator(targetPlayerId))
+			if (targetPlayerId < 1 || targetPlayerId == localPlayerId || PS_FirstPersonAccess.IsSpectator(targetPlayerId))
 				continue;
 
-			if (RequestPovViewById(playable.GetRplId()))
+			if (RequestFirstPersonViewById(playable.GetRplId()))
 				return;
 		}
 	}
@@ -985,7 +985,7 @@ class PS_SpectatorMenu: MenuBase
 	void OpenMap()
 	{
 		// the map draws from its own observer, so a running first person stream is stopped rather than paused
-		PS_PovSpectatorView.StopIfActive();
+		PS_FirstPersonSpectatorView.StopIfActive();
 
 		ClearStatusTooltip_C(null);
 		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());

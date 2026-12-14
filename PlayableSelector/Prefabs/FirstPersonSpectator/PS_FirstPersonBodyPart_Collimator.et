@@ -1,0 +1,11 @@
+PS_FirstPersonBodyPart {
+ ID "6F0BAC1E00000051"
+ components {
+  ParametricMaterialInstanceComponent "{6F0BAC1E00000061}" {
+   UserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  SCR_CollimatorControllerComponent "{6F0BAC1E00000062}" {
+  }
+ }
+}

@@ -2377,8 +2377,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			return;
 
 		// every client drops its own stream; the free camera it returns to is the one it already had
-		if (PS_PovSpectatorView.IsSpectateActive())
-			PS_PovSpectatorView.GetInstance().Stop();
+		if (PS_FirstPersonSpectatorView.IsSpectateActive())
+			PS_FirstPersonSpectatorView.GetInstance().Stop();
 	}
 
 	bool GetSpectatorFirstPersonLock()
@@ -2388,7 +2388,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	void SetSpectatorFirstPersonLock(bool spectatorFirstPersonLock, int playerId)
 	{
-		if (!Replication.IsServer() || !PS_PovAccess.IsPrivileged(playerId))
+		if (!Replication.IsServer() || !PS_FirstPersonAccess.IsPrivileged(playerId))
 			return;
 
 		RPC_SetSpectatorFirstPersonLock(spectatorFirstPersonLock);
