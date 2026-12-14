@@ -143,10 +143,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected ref array<ref PS_FactionRespawnCount> m_aFactionRespawnCount;
 	protected ref map<FactionKey, PS_FactionRespawnCount> m_mFactionRespawnCount = new map<FactionKey, PS_FactionRespawnCount>();
 
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Disables the vanilla group menu input so the lobby's group and slot UI is used instead.", category: "Reforger Lobby")]
 	protected bool m_bDisableVanillaGroupMenu;
 
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Disables forced streaming of all playable entities. This reduces replication load; distant playables may not stream until approached.", category: "Reforger Lobby")]
 	protected bool m_bDisablePlayablesStreaming;
 
 	[Attribute("0", UIWidgets.CheckBox, "Stream the world around spectator cameras via a per-connection MPObserver (deferred + throttled). Enable this when DisablePlayablesStreaming is OFF so spectators still see the action without force-streaming every playable.", category: "Reforger Lobby")]
@@ -157,10 +157,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected bool m_bPreloadHookSubscribed; // runtime: OnSlotChangePreload subscribed to slot-change events
 	protected ref array<int> m_aPreloadObservers = {}; // RplIdentity values that currently hold a preload observer (leak tracking)
 	
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Disables the engine garbage collection system for this world.", category: "Reforger Lobby")]
 	protected bool m_bDisableGarbageSystem;
 
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Restrict regular spectators to players of their remembered faction. Administrators and Game Masters can spectate any faction.", category: "Reforger Lobby")]
 	protected bool m_SpectatorFactionLock;
 	[Attribute("0", UIWidgets.CheckBox, "Allow first-person spectating: a spectator can watch a living player through their own camera, with their sights and weapon pose. Streams one target per spectator from that player's machine; off by default, and the spectator keeps only the camera modes it had before.", category: "Reforger Lobby")]
 	protected bool m_bSpectatorFirstPerson;
@@ -168,19 +168,19 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected bool m_SpectatorFirstPersonLock;
 
 
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Prevents players from firing weapons during the freeze period.", category: "Reforger Lobby")]
 	protected bool m_bFreezeTimeShootingForbiden;
 	
-	[Attribute("1", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("1", UIWidgets.CheckBox, "Disables Arma Vision post-processing effects.", category: "Reforger Lobby")]
 	protected bool m_bDisableArmaVision;
 	
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby")]
+	[Attribute("0", UIWidgets.CheckBox, "Disables building mode after freeze time ends.", category: "Reforger Lobby")]
 	protected bool m_bDisableBuildingModeAfterFreezeTime;
 	
 	[Attribute("0", UIWidgets.CheckBox, "Allow AI groups to report spotted enemies as military markers on the map (vanilla 1.8 feature). Off by default: in a lobby mission those markers reveal player squads. A faction whose own settings forbid AI reports never reports, even when this is on.", category: "Reforger Lobby")]
 	protected bool m_bAllowAiSpotReports;
 	
-	[Attribute("-1", UIWidgets.Auto, "", category: "Reforger Lobby (WIP)")]
+	[Attribute("-1", UIWidgets.Auto, "Maximum allowed difference between faction player counts when balancing playable selection. -1 disables this limit.", category: "Reforger Lobby (WIP)")]
 	protected int m_iFactionsBalance;
 
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Defense Rotation: the faction that was outnumbered (defending) in the previous round stays locked for its own players this round, so nobody defends twice in a row. Keyed by identity GUID, lasts one round.", category: "Reforger Lobby"), RplProp()]
@@ -189,13 +189,13 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("60000", uiwidget: UIWidgets.EditBox, "Defense Rotation cooldown in ms: how long after the slot stage opens that faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer (locked for the whole slot stage).", category: "Reforger Lobby"), RplProp()]
 	protected int m_iDefenseRotationCooldownMs;
 
-	[Attribute("0", UIWidgets.CheckBox, "", category: "Reforger Lobby (WIP)")]
+	[Attribute("0", UIWidgets.CheckBox, "Enables the lobby cutscene during the stage transition.", category: "Reforger Lobby (WIP)")]
 	protected bool m_bShowCutscene;
 
-	[Attribute("1", UIWidgets.CheckBox, "", category: "Reforger Lobby (WIP)")]
+	[Attribute("1", UIWidgets.CheckBox, "Holsters the player's weapon during lobby or stage transitions.", category: "Reforger Lobby (WIP)")]
 	protected bool m_bHolsterWeapon;
 
-	[Attribute("0", UIWidgets.Auto, "", category: "Reforger Lobby (WIP)")]
+	[Attribute("0", UIWidgets.Auto, "Sets the client maximum frame rate while the lobby menu is open. 0 leaves the current limit unchanged.", category: "Reforger Lobby (WIP)")]
 	protected int m_iForceMenuFramerate;
 	protected static int m_iOldMenuFramerate;
 
