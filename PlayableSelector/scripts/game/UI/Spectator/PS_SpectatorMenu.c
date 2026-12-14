@@ -120,9 +120,8 @@ class PS_SpectatorMenu: MenuBase
 	}
 	
 	/*
-		Watching someone means seeing what they see, and only the stream can offer that. Where the mission
-		has it switched off the row still has to answer, so the free camera is flown to the target instead -
-		and standing the camera next to them is what loads them into our bubble either way.
+		Watching someone means seeing what they see, and only the stream can offer that. Where the mission has
+		it switched off the row falls back to the head lock the spectator had before the stream (FR-017).
 	*/
 	bool SetCameraCharacter(RplId rplId)
 	{
@@ -139,9 +138,6 @@ class PS_SpectatorMenu: MenuBase
 					return false;
 			}
 		}
-
-		if (!m_GameMode.GetSpectatorFirstPerson())
-			return RequestFlyToById(rplId);
 
 		return RequestFirstPersonViewById(rplId);
 	}
@@ -425,11 +421,53 @@ class PS_SpectatorMenu: MenuBase
 		if (!character)
 			return false;
 
+		if (!IsFirstPersonViewEnabled())
+			return ToggleCameraLock(character);
+
 		PS_PlayableComponent playableComponent = character.PS_GetPlayable();
 		if (!playableComponent)
 			return false;
 
 		return RequestFirstPersonViewById(playableComponent.GetRplId());
+	}
+
+	bool IsFirstPersonViewEnabled()
+	{
+		return m_GameMode && m_GameMode.GetSpectatorFirstPerson();
+	}
+
+	/*
+		The view a spectator had before the stream existed: pin the free camera to the target's head. It needs
+		a local entity, so a target this client has not streamed is flown to first and locks on the next click.
+	*/
+	protected bool ToggleCameraLock(IEntity targetEntity)
+	{
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return false;
+
+		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+		if (!camera)
+			return false;
+
+		// the same target again is the way back out, which is how the stream's own toggle works too
+		if (camera.IsLockActive() && camera.GetLockEntity() == targetEntity)
+		{
+			camera.SetLockEntity(null);
+			return true;
+		}
+
+		camera.SetLockEntity(targetEntity);
+		return true;
+	}
+
+	protected bool RequestCameraLockById(RplId playableId)
+	{
+		SCR_ChimeraCharacter target = PS_FirstPersonAccess.GetCharacterEntity(playableId);
+		if (!target)
+			return RequestFlyToById(playableId);
+
+		return ToggleCameraLock(target);
 	}
 
 	/*
@@ -438,6 +476,9 @@ class PS_SpectatorMenu: MenuBase
 	*/
 	bool RequestFirstPersonViewById(RplId playableId)
 	{
+		if (!IsFirstPersonViewEnabled())
+			return RequestCameraLockById(playableId);
+
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		if (!playableManager)
 			return false;
@@ -855,6 +896,15 @@ class PS_SpectatorMenu: MenuBase
 			return;
 
 		PS_FirstPersonSpectatorView.StopIfActive();
+
+		// the fallback lives on the camera rather than in a stream, so the exit key has to release it too
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return;
+
+		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+		if (camera)
+			camera.SetLockEntity(null);
 	}
 
 	protected bool IsFirstPersonSpectatorLocked()
