@@ -610,6 +610,18 @@ FrameWidgetClass {
         }
        }
       }
+      ButtonWidgetClass "{36E16A5F04634381}" : "{08CF3B69CB1ACBC4}UI/layouts/WidgetLibrary/Buttons/WLib_NavigationButton.layout" {
+       Name "NavigationSpectatorSettings"
+       Slot LayoutSlot "{761DE7BB8CBB4D60}" {
+        Padding 20 0 0 0
+       }
+       components {
+        SCR_InputButtonComponent "{5D346C3DD81D95CD}" {
+         m_sActionName "SpectatorToggleSettings"
+         m_sLabel "#PS_SpectatorSettings_Open"
+        }
+       }
+      }
      }
     }
    }
@@ -931,6 +943,292 @@ FrameWidgetClass {
          Wrap 1
         }
        }
+      }
+     }
+    }
+   }
+  }
+  FrameWidgetClass "{9B4270BAE2D84B93}" {
+   Name "SpectatorSettingsOverlay"
+   "Z Order" 50
+   components {
+    PS_SpectatorSettingsDialog "{51EF26F4140C47EA}" {
+    }
+   }
+   Slot FrameWidgetSlot "{E528A5BE8E4A4526}" {
+    Anchor 0 0 1 1
+    PositionX 0
+    OffsetLeft 0
+    PositionY 0
+    OffsetTop 0
+    SizeX 0
+    OffsetRight 0
+    SizeY 0
+    OffsetBottom 0
+   }
+   {
+    ImageWidgetClass "{2CC81D853F4A46E7}" {
+     Name "SpectatorSettingsDim"
+     Slot FrameWidgetSlot "{16B4559D7FD04ABD}" {
+      Anchor 0 0 1 1
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 0
+      OffsetRight 0
+      SizeY 0
+      OffsetBottom 0
+     }
+     Color 0 0 0 0.78
+    }
+    FrameWidgetClass "{DBB3E0ADB57E4AAE}" {
+     Name "SpectatorSettingsPanel"
+     Slot FrameWidgetSlot "{D87CAC39CD8C49E9}" {
+      Anchor 0.5 0.5 0.5 0.5
+      PositionX 0
+      OffsetLeft -500
+      PositionY 0
+      OffsetTop -300
+      SizeX 1000
+      OffsetRight -500
+      SizeY 600
+      OffsetBottom -300
+      Alignment 0 0
+     }
+     {
+      ImageWidgetClass "{8BC1820392AE4BA2}" {
+       Name "SpectatorSettingsPanelBackground"
+       Slot FrameWidgetSlot "{01F5E3A94B9A4F6A}" {
+        Anchor 0 0 1 1
+        PositionX 0
+        OffsetLeft 0
+        PositionY 0
+        OffsetTop 0
+        SizeX 0
+        OffsetRight 0
+        SizeY 0
+        OffsetBottom 0
+       }
+       Color 0.035 0.045 0.055 0.98
+      }
+      TextWidgetClass "{CA86156C0EFA4ACD}" {
+       Name "SpectatorSettingsTitle"
+       Slot FrameWidgetSlot "{8C3D29984DD743D1}" {
+        Anchor 0 0 1 0
+        PositionX 36
+        OffsetLeft 36
+        PositionY 34
+        OffsetTop 34
+        SizeX -72
+        OffsetRight 36
+        SizeY 42
+        OffsetBottom -76
+       }
+       Text "#PS_SpectatorSettings_Title"
+       "Font Size" 30
+       "Min Font Size" 24
+       "Horizontal Alignment" Center
+       Color 1 1 1 1
+      }
+      ImageWidgetClass "{887429466C8941C3}" {
+       Name "SpectatorSettingsTitleLine"
+       Slot FrameWidgetSlot "{CE41C7F3C21B4160}" {
+        Anchor 0 0 1 0
+        PositionX 36
+        OffsetLeft 36
+        PositionY 88
+        OffsetTop 88
+        SizeX -72
+        OffsetRight 36
+        SizeY 3
+        OffsetBottom -91
+       }
+       Color 0.91 0.42 0.12 1
+      }
+      TextWidgetClass "{5B0549809A9841C5}" {
+       Name "SpectatorSettingsPlayerListSection"
+       Slot FrameWidgetSlot "{CF3BE78B8D474FAB}" {
+        PositionX 58
+        OffsetLeft 58
+        PositionY 112
+        OffsetTop 112
+        SizeX 884
+        OffsetRight -942
+        SizeY 26
+        OffsetBottom -138
+       }
+       Text "#PS_SpectatorSettings_SectionPlayerList"
+       "Font Size" 19
+       "Min Font Size" 17
+       Color 0.91 0.42 0.12 1
+      }
+      ButtonWidgetClass "{816CDF5CB7F541AA}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+       Name "PS_PlayerListPinned"
+       Slot FrameWidgetSlot "{8902C26B2A084432}" {
+        PositionX 48
+        OffsetLeft 48
+        PositionY 142
+        OffsetTop 142
+        SizeX 904
+        OffsetRight -952
+        SizeY 58
+        OffsetBottom -200
+       }
+       components {
+        SCR_SpinBoxComponent "{25DDEA7D52ED442B}" {
+         m_sLabel "#PS_SpectatorSettings_DisplayMode"
+         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+         m_aElementNames {
+          "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pinned"
+         }
+         m_bUseLightArrows 1
+         m_bCycleMode 1
+        }
+       }
+      }
+      ButtonWidgetClass "{44E994441F3D47E8}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+       Name "PS_ShowDeadPlayers"
+       Slot FrameWidgetSlot "{0173213F72C24849}" {
+        PositionX 48
+        OffsetLeft 48
+        PositionY 208
+        OffsetTop 208
+        SizeX 904
+        OffsetRight -952
+        SizeY 58
+        OffsetBottom -266
+       }
+       components {
+        SCR_SpinBoxComponent "{CB508B7B5A874F16}" {
+         m_sLabel "#PS_SpectatorSettings_ShowDeadPlayers"
+         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+         m_aElementNames {
+          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+         }
+         m_bUseLightArrows 1
+         m_bCycleMode 1
+        }
+       }
+      }
+      TextWidgetClass "{AB5CFD875229403A}" {
+       Name "SpectatorSettingsVoiceChatSection"
+       Slot FrameWidgetSlot "{1EF2135EBAA44223}" {
+        PositionX 58
+        OffsetLeft 58
+        PositionY 282
+        OffsetTop 282
+        SizeX 884
+        OffsetRight -942
+        SizeY 26
+        OffsetBottom -308
+       }
+       Text "#PS_SpectatorSettings_SectionVoiceChat"
+       "Font Size" 19
+       "Min Font Size" 17
+       Color 0.91 0.42 0.12 1
+      }
+      ButtonWidgetClass "{B8BB70E26B404509}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+       Name "PS_VoiceChatPinned"
+       Slot FrameWidgetSlot "{2679677E1E434866}" {
+        PositionX 48
+        OffsetLeft 48
+        PositionY 312
+        OffsetTop 312
+        SizeX 904
+        OffsetRight -952
+        SizeY 58
+        OffsetBottom -370
+       }
+       components {
+        SCR_SpinBoxComponent "{D7937127AF0F446F}" {
+         m_sLabel "#PS_SpectatorSettings_DisplayMode"
+         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+         m_aElementNames {
+          "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pinned"
+         }
+         m_bUseLightArrows 1
+         m_bCycleMode 1
+        }
+       }
+      }
+      TextWidgetClass "{03E8EC00BF8A42A9}" {
+       Name "SpectatorSettingsInterfaceSection"
+       Slot FrameWidgetSlot "{260E0E2D44FA4F57}" {
+        PositionX 58
+        OffsetLeft 58
+        PositionY 378
+        OffsetTop 378
+        SizeX 884
+        OffsetRight -942
+        SizeY 26
+        OffsetBottom -404
+       }
+       Text "#PS_SpectatorSettings_SectionInterface"
+       "Font Size" 19
+       "Min Font Size" 17
+       Color 0.91 0.42 0.12 1
+      }
+      ButtonWidgetClass "{2383923EF9D34F8F}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+       Name "PS_ShowCharacterIcons"
+       Slot FrameWidgetSlot "{BCBD110CBA8D4621}" {
+        PositionX 48
+        OffsetLeft 48
+        PositionY 408
+        OffsetTop 408
+        SizeX 904
+        OffsetRight -952
+        SizeY 58
+        OffsetBottom -466
+       }
+       components {
+        SCR_SpinBoxComponent "{E4BC5F3F376A4BBB}" {
+         m_sLabel "#PS_SpectatorSettings_ShowCharacterIcons"
+         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+         m_aElementNames {
+          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+         }
+         m_bUseLightArrows 1
+         m_bCycleMode 1
+        }
+       }
+      }
+      TextWidgetClass "{C3AF2A5967044625}" {
+       Name "SpectatorSettingsCloseHint"
+       Slot FrameWidgetSlot "{D55BAC668CFF476F}" {
+        PositionX 42
+        OffsetLeft 42
+        PositionY 536
+        OffsetTop 536
+        SizeX 420
+        OffsetRight -462
+        SizeY 28
+        OffsetBottom -564
+       }
+       Text "#PS_SpectatorSettings_CloseHint"
+       "Font Size" 17
+       "Min Font Size" 15
+       Color 0.83 0.85 0.87 1
+      }
+      TextWidgetClass "{9777E7CCDF554A88}" {
+       Name "SpectatorSettingsResetHint"
+       Slot FrameWidgetSlot "{FDCD154D94F347C5}" {
+        Anchor 1 0 1 0
+        PositionX -42
+        OffsetLeft 420
+        PositionY 536
+        OffsetTop 536
+        SizeX -462
+        OffsetRight 42
+        SizeY 28
+        OffsetBottom -564
+        Alignment 2 0
+       }
+       Text "#PS_SpectatorSettings_ResetHint"
+       "Font Size" 17
+       "Min Font Size" 15
+       "Horizontal Alignment" Right
+       Color 0.83 0.85 0.87 1
       }
      }
     }

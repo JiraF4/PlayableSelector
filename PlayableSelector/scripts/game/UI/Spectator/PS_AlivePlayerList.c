@@ -296,6 +296,18 @@ class PS_AlivePlayerList : ScriptedWidgetComponent
 	
 	void ShowDeadButtonClicked(SCR_ButtonBaseComponent deadButton)
 	{
-		m_OnShowDead.Invoke(m_hShowDeathButton.IsToggled());
+		SetShowDead(m_hShowDeathButton.IsToggled());
+	}
+
+	/**
+	 * @brief Updates the dead-player filter and notifies every player row.
+	 */
+	void SetShowDead(bool showDead)
+	{
+		if (!m_hShowDeathButton)
+			return;
+
+		m_hShowDeathButton.SetToggled(showDead, false, false, true);
+		m_OnShowDead.Invoke(showDead);
 	}
 }

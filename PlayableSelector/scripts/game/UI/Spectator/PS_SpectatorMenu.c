@@ -42,6 +42,8 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_VoiceRoomsUI m_hVoiceChatList;
 	protected SCR_ButtonBaseComponent m_hVoiceChatListPinButton;
 	protected PS_AlivePlayerList m_hAlivePlayerList;
+	protected PS_SpectatorSettingsDialog m_hSpectatorSettingsDialog;
+	protected bool m_bApplyingSpectatorSettings;
 
 	PS_AlivePlayerList GetAlivePlayerList()
 	{
@@ -108,6 +110,12 @@ class PS_SpectatorMenu: MenuBase
 	}
 	protected void OpenPauseMenu()
 	{
+		if (m_hSpectatorSettingsDialog && m_hSpectatorSettingsDialog.IsOpen())
+		{
+			m_hSpectatorSettingsDialog.Close();
+			return;
+		}
+
 		if (!GetGame().GetMenuManager().IsAnyDialogOpen() && IsFocused())
 			ArmaReforgerScripted.OpenPauseMenu();
 	}
@@ -204,6 +212,17 @@ class PS_SpectatorMenu: MenuBase
 		m_wSidesRatio = GetRootWidget().FindAnyWidget("SidesRatio");
 		m_wGameTimerText = TextWidget.Cast(GetRootWidget().FindAnyWidget("GameTimerText"));
 		m_wVoNOverlay = GetRootWidget().FindAnyWidget("SpectatorVoNOverlay");
+		m_hSpectatorSettingsDialog = PS_SpectatorSettingsDialog.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_SpectatorSettingsDialog));
+		if (m_hSpectatorSettingsDialog)
+			m_hSpectatorSettingsDialog.SetSpectatorMenu(this);
+
+		if (m_hAlivePlayerListPinButton)
+			m_hAlivePlayerListPinButton.m_OnToggled.Insert(OnSpectatorPinToggled);
+		if (m_hVoiceChatListPinButton)
+			m_hVoiceChatListPinButton.m_OnToggled.Insert(OnSpectatorPinToggled);
+		if (m_hAlivePlayerList)
+			m_hAlivePlayerList.GetOnShowDead().Insert(OnShowDeadChanged);
+		ApplySpectatorSettings();
 
 		m_wStatusTooltip = GetRootWidget().FindAnyWidget("PS_StatusTooltip");
 		if (m_wStatusTooltip)
@@ -565,6 +584,8 @@ class PS_SpectatorMenu: MenuBase
 		{
 			m_InputManager.AddActionListener("ShowScoreboard", EActionTrigger.DOWN, OnShowPlayerList);
 			m_InputManager.AddActionListener("MenuOpen", EActionTrigger.DOWN, OpenPauseMenu);
+			m_InputManager.AddActionListener("SpectatorToggleSettings", EActionTrigger.DOWN, Action_ToggleSpectatorSettings);
+			m_InputManager.AddActionListener("SpectatorResetCamera", EActionTrigger.DOWN, ResetSpectatorSettings);
 			m_InputManager.AddActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.AddActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
 			m_InputManager.AddActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
@@ -586,6 +607,17 @@ class PS_SpectatorMenu: MenuBase
 	{
 		// the stream, the body and the nameplate all live in this menu's overlay
 		PS_FirstPersonSpectatorView.StopIfActive();
+		if (m_hSpectatorSettingsDialog)
+		{
+			m_hSpectatorSettingsDialog.Close();
+			m_hSpectatorSettingsDialog.SetSpectatorMenu(null);
+		}
+		if (m_hAlivePlayerListPinButton)
+			m_hAlivePlayerListPinButton.m_OnToggled.Remove(OnSpectatorPinToggled);
+		if (m_hVoiceChatListPinButton)
+			m_hVoiceChatListPinButton.m_OnToggled.Remove(OnSpectatorPinToggled);
+		if (m_hAlivePlayerList)
+			m_hAlivePlayerList.GetOnShowDead().Remove(OnShowDeadChanged);
 
 		super.OnMenuClose();
 		
@@ -599,6 +631,8 @@ class PS_SpectatorMenu: MenuBase
 		{
 			m_InputManager.RemoveActionListener("ShowScoreboard", EActionTrigger.DOWN, OnShowPlayerList);
 			m_InputManager.RemoveActionListener("MenuOpen", EActionTrigger.DOWN, OpenPauseMenu);
+			m_InputManager.RemoveActionListener("SpectatorToggleSettings", EActionTrigger.DOWN, Action_ToggleSpectatorSettings);
+			m_InputManager.RemoveActionListener("SpectatorResetCamera", EActionTrigger.DOWN, ResetSpectatorSettings);
 			m_InputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.RemoveActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
 			m_InputManager.RemoveActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
@@ -847,12 +881,73 @@ class PS_SpectatorMenu: MenuBase
 		m_wEarlyAccessRoot.SetVisible(visible);
 		m_wAlivePlayerList.SetVisible(visible);
 		m_wKillListFrame.SetVisible(visible);
-		m_wIconsFrame.SetVisible(visible);
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		m_wIconsFrame.SetVisible(visible && settings.ShowCharacterIcons);
 		m_wSidesRatioFrame.SetVisible(visible);
 		if (m_wVoNOverlay) m_wVoNOverlay.SetVisible(visible);
 		if (!visible)
 			ClearStatusTooltip_C(null);
 		SyncCameraWidgetVisibility(visible);
+	}
+
+	protected void Action_ToggleSpectatorSettings()
+	{
+		if (!m_hSpectatorSettingsDialog || (m_MapEntity && m_MapEntity.IsOpen()))
+			return;
+
+		if (m_hSpectatorSettingsDialog.IsOpen())
+			m_hSpectatorSettingsDialog.Close();
+		else
+			m_hSpectatorSettingsDialog.Open();
+	}
+
+	protected void ResetSpectatorSettings()
+	{
+		if (m_hSpectatorSettingsDialog && m_hSpectatorSettingsDialog.IsOpen())
+			m_hSpectatorSettingsDialog.ResetToDefaults();
+	}
+
+	void ApplySpectatorSettings()
+	{
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		m_bApplyingSpectatorSettings = true;
+
+		if (m_hAlivePlayerListPinButton && m_hAlivePlayerListPinButton.IsToggled() != settings.PlayerListPinned)
+			m_hAlivePlayerListPinButton.SetToggled(settings.PlayerListPinned, false, false, true);
+		if (m_hVoiceChatListPinButton && m_hVoiceChatListPinButton.IsToggled() != settings.VoiceChatPinned)
+			m_hVoiceChatListPinButton.SetToggled(settings.VoiceChatPinned, false, false, true);
+		if (m_hAlivePlayerList)
+			m_hAlivePlayerList.SetShowDead(settings.ShowDeadPlayers);
+		if (m_wIconsFrame)
+			m_wIconsFrame.SetVisible(settings.ShowCharacterIcons && IsUIVisible());
+
+		m_bApplyingSpectatorSettings = false;
+	}
+
+	protected void OnSpectatorPinToggled(SCR_ButtonBaseComponent button, bool toggled)
+	{
+		if (m_bApplyingSpectatorSettings)
+			return;
+
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		if (button == m_hAlivePlayerListPinButton)
+			settings.PlayerListPinned = toggled;
+		else if (button == m_hVoiceChatListPinButton)
+			settings.VoiceChatPinned = toggled;
+		else
+			return;
+
+		settings.Save();
+	}
+
+	protected void OnShowDeadChanged(bool showDead)
+	{
+		if (m_bApplyingSpectatorSettings)
+			return;
+
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		settings.ShowDeadPlayers = showDead;
+		settings.Save();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -945,6 +1040,9 @@ class PS_SpectatorMenu: MenuBase
 
 	protected void Action_ResetCamera()
 	{
+		if (m_hSpectatorSettingsDialog && m_hSpectatorSettingsDialog.IsOpen())
+			return;
+
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
