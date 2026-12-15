@@ -10,7 +10,7 @@ class PS_FirstPersonInfoPanelComponent : SCR_ScriptedWidgetComponent
     protected TextWidget m_SightsW;
     protected Widget m_SightsHeaderW;
 
-    protected PS_FirstPersonOutline m_XRay;
+    protected PS_SpectatorOutline m_XRay;
     protected ref PS_FirstPersonDebug m_Debug = new PS_FirstPersonDebug();
 
     override void HandlerAttached(Widget w)
@@ -30,7 +30,7 @@ class PS_FirstPersonInfoPanelComponent : SCR_ScriptedWidgetComponent
     }
 
     // the renderer whose state the nameplate reports; null reads as off
-    void SetXRay(PS_FirstPersonOutline xray)
+    void SetXRay(PS_SpectatorOutline xray)
     {
         m_XRay = xray;
     }

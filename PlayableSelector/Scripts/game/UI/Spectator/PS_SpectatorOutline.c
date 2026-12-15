@@ -1,4 +1,4 @@
-class PS_FirstPersonOutline
+class PS_SpectatorOutline
 {
     protected static const float RANGE = 1000.0;
     protected static const float OCCLUDED_OPACITY = 1.0;
@@ -44,7 +44,7 @@ class PS_FirstPersonOutline
         return RANGE;
     }
 
-    // ignoredEntity is the spectated character - outlining it would fill the screen
+    // ignoredEntity is the character under the camera (first person target or lock), or null for a free camera - outlining it would fill the screen
     void Update(vector cameraPosition, IEntity ignoredEntity)
     {
         if (!m_bEnabled)
