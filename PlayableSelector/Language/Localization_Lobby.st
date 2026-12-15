@@ -393,32 +393,6 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
-  CustomStringTableItem "{5EC27C54F0000A01}" {
-   Id "PS-MissionDescription_ObjectiveCompleted"
-   Target_en_us "Completed"
-   Target_fr_fr "Terminé"
-   Target_es_es "Completado"
-   Target_pl_pl "Ukończone"
-   Target_ru_ru "Выполнено"
-   Target_pt_br "Concluído"
-   Target_uk_ua "Виконано"
-   Modified 1796688000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{5EC27C54F0000A02}" {
-   Id "PS-MissionDescription_ObjectivePending"
-   Target_en_us "Pending"
-   Target_fr_fr "En attente"
-   Target_es_es "Pendiente"
-   Target_pl_pl "Oczekuje"
-   Target_ru_ru "В ожидании"
-   Target_pt_br "Pendente"
-   Target_uk_ua "Очікує"
-   Modified 1796688000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
   CustomStringTableItem "{5EC27C54E131620A}" {
    Id "PS-Description_HeaderRules"
    Target_en_us "Rules"
@@ -457,6 +431,22 @@ StringTable {
    Modified 1642793452
    Author "zazul"
    LastChanged "SeskPC"
+  }
+  CustomStringTableItem "{6F0BAC1E0000003A}" {
+   Id "PS-Editor_ContextAction_FirstPersonSpectate_Description"
+   Target_en_us "Open the first person view of the selected player."
+   Target_ru_ru "Открыть вид от первого лица выбранного игрока."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000039}" {
+   Id "PS-Editor_ContextAction_FirstPersonSpectate_Name"
+   Target_en_us "Watch first person"
+   Target_ru_ru "Смотреть от первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
   }
   CustomStringTableItem "{64A33B842940A2A4}" {
    Id "PS-Editor_ContextAction_RespawnEntity_Name"
@@ -623,6 +613,60 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{6F0BAC1E00000037}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson"
+   Target_en_us "Allow first-person spectating"
+   Target_ru_ru "Разрешить наблюдение от первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000038}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson_Description"
+   Target_en_us "A spectator watches a living player through that player's own camera, sights and weapon. The view is streamed from the machine of the player being watched, one target per spectator."
+   Target_ru_ru "Наблюдатель видит картинку живого игрока через его собственную камеру, прицел и оружие. Вид идёт с машины наблюдаемого, одна цель на наблюдателя."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{D06D370E31F54D80}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock"
+   Target_en_us "Lock spectators to first person"
+   Target_fr_fr "Verrouiller les spectateurs en vue à la première personne"
+   Target_it_it "Blocca gli spettatori in prima persona"
+   Target_de_de "Zuschauer auf Ego-Perspektive festlegen"
+   Target_es_es "Forzar a los espectadores a la primera persona"
+   Target_cs_cz "Uzamknout diváky v pohledu první osoby"
+   Target_pl_pl "Wymuś widok pierwszoosobowy dla obserwatorów"
+   Target_ru_ru "Закрепить спектаторов в режиме от первого лица"
+   Target_ja_jp "観戦者を一人称視点に固定"
+   Target_ko_kr "관전자를 1인칭 시점으로 고정"
+   Target_pt_br "Manter espectadores em primeira pessoa"
+   Target_zh_cn "锁定观战者为第一人称视角"
+   Target_uk_ua "Закріпити глядачів у режимі від першої особи"
+   Modified 1797200000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{EDD5B544C4FC4DD7}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock_Description"
+   Target_en_us "Regular spectators automatically watch a living player from the same faction and cannot return to free camera. Admins and Game Masters are exempt. This also enables first-person spectating."
+   Target_fr_fr "Les spectateurs ordinaires suivent automatiquement un joueur vivant de leur faction et ne peuvent pas revenir à la caméra libre. Les administrateurs et les Game Masters ne sont pas concernés. Cette option active aussi la vue à la première personne."
+   Target_it_it "Gli spettatori normali osservano automaticamente un giocatore vivo della propria fazione e non possono tornare alla telecamera libera. Amministratori e Game Master sono esclusi. Questa opzione abilita anche la visuale in prima persona."
+   Target_de_de "Normale Zuschauer beobachten automatisch einen lebenden Spieler ihrer Fraktion und können nicht zur freien Kamera zurückkehren. Administratoren und Game Master sind davon ausgenommen. Diese Einstellung aktiviert auch die Ego-Perspektive."
+   Target_es_es "Los espectadores normales observan automáticamente a un jugador vivo de su facción y no pueden volver a la cámara libre. Los administradores y los Game Masters están exentos. Esta opción también activa la vista en primera persona."
+   Target_cs_cz "Běžní diváci automaticky sledují živého hráče ze své frakce a nemohou se vrátit k volné kameře. Administrátoři a Game Master nejsou omezeni. Toto nastavení také zapíná pohled z první osoby."
+   Target_pl_pl "Zwykli obserwatorzy automatycznie śledzą żywego gracza ze swojej frakcji i nie mogą wrócić do swobodnej kamery. Administratorzy i Game Master nie podlegają temu ograniczeniu. Ta opcja włącza też widok pierwszoosobowy."
+   Target_ru_ru "Обычные спектаторы автоматически наблюдают за живым игроком своей фракции и не могут вернуться к свободной камере. Администраторы и Game Master не ограничены. Эта настройка также включает наблюдение от первого лица."
+   Target_ja_jp "通常の観戦者は同じ陣営の生存プレイヤーを自動的に観戦し、フリーカメラには戻れません。管理者とGame Masterは対象外です。この設定を有効にすると一人称観戦も有効になります。"
+   Target_ko_kr "일반 관전자는 같은 진영의 생존 플레이어를 자동으로 관전하며 자유 카메라로 돌아갈 수 없습니다. 관리자와 Game Master는 제한되지 않습니다. 이 설정은 1인칭 관전도 활성화합니다."
+   Target_pt_br "Espectadores comuns acompanham automaticamente um jogador vivo da própria facção e não podem voltar para a câmera livre. Administradores e Game Masters não são afetados. Esta opção também habilita a visão em primeira pessoa."
+   Target_zh_cn "普通观战者将自动观看同阵营的存活玩家，且不能切换回自由镜头。管理员和 Game Master 不受限制。启用此项也会开启第一人称观战。"
+   Target_uk_ua "Звичайні глядачі автоматично спостерігають за живим гравцем свого угруповання й не можуть повернутися до вільної камери. Адміністратори та Game Master не обмежені. Цей параметр також вмикає спостереження від першої особи."
+   Modified 1797200000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{5EF9620B995D2494}" {
    Id "PS-EditorAttribute_MissionDescription_FactionEmpty"
    Target_en_us "Show to empty faction"
@@ -778,6 +822,78 @@ StringTable {
    Modified 1642793948
    Author "zazul"
    LastChanged "SeskPC"
+  }
+  CustomStringTableItem "{6F0BAC1E00000030}" {
+   Id "PS-FirstPerson_CommandUsage"
+   Target_en_us "/spec <player id> watches that player in first person, /unspec stops"
+   Target_ru_ru "/spec <id игрока> - смотреть от первого лица, /unspec - выйти"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000031}" {
+   Id "PS-FirstPerson_Disabled"
+   Target_en_us "First person spectating is disabled for this mission."
+   Target_ru_ru "Наблюдение от первого лица выключено в этой миссии."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E0000003C}" {
+   Id "PS-FirstPerson_ExitHint"
+   Target_en_us "V - exit first person"
+   Target_ru_ru "V - выйти из первого лица"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000034}" {
+   Id "PS-FirstPerson_NoSlot"
+   Target_en_us "That player has no slot to watch."
+   Target_ru_ru "У этого игрока нет слота для наблюдения."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000033}" {
+   Id "PS-FirstPerson_NotConnected"
+   Target_en_us "That player is not connected."
+   Target_ru_ru "Этого игрока нет в сети."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000035}" {
+   Id "PS-FirstPerson_OtherFaction"
+   Target_en_us "You can only watch players of your faction."
+   Target_ru_ru "Можно смотреть только игроков своей фракции."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000032}" {
+   Id "PS-FirstPerson_SpectateSelfDenied"
+   Target_en_us "You cannot watch yourself."
+   Target_ru_ru "Нельзя смотреть себя."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E0000003B}" {
+   Id "PS-FirstPerson_Spectating"
+   Target_en_us "Spectating"
+   Target_ru_ru "Наблюдение"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6F0BAC1E00000036}" {
+   Id "PS-FirstPerson_WaitingForSignal"
+   Target_en_us "Waiting for the player's view"
+   Target_ru_ru "Ожидание вида игрока"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
   }
   CustomStringTableItem "{5F2B43CA207C0B28}" {
    Id "PS-Freeze_End"
@@ -1050,10 +1166,74 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{67F8C10200000040}" {
+   Id "PS-KillList_CauseBleeding"
+   Target_en_us "Bleeding"
+   Target_ru_ru "Кровопотеря"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000041}" {
+   Id "PS-KillList_CauseFall"
+   Target_en_us "Fall"
+   Target_ru_ru "Падение с высоты"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000042}" {
+   Id "PS-KillList_CauseGrenade"
+   Target_en_us "Fragmentation grenade"
+   Target_ru_ru "Осколочная граната"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000043}" {
+   Id "PS-KillList_CauseRoadkill"
+   Target_en_us "Vehicle collision"
+   Target_ru_ru "Наезд транспортом"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000044}" {
+   Id "PS-KillList_CauseUnderbarrel"
+   Target_en_us "Underbarrel round"
+   Target_ru_ru "Подствольный выстрел"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000045}" {
+   Id "PS-KillList_Faction_FIA"
+   Target_en_us "FIA"
+   Target_ru_ru "FIA"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000046}" {
+   Id "PS-KillList_Faction_US"
+   Target_en_us "US"
+   Target_ru_ru "США"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{67F8C10200000047}" {
+   Id "PS-KillList_Faction_USSR"
+   Target_en_us "USSR"
+   Target_ru_ru "ВС РФ"
+   Modified 1788476152
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
   CustomStringTableItem "{67F8C10200000014}" {
    Id "PS-KillList_Head"
    Target_en_us "HEAD"
-    Target_ru_ru "ГОЛОВА"
+   Target_ru_ru "ГОЛОВА"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1077,7 +1257,7 @@ StringTable {
   CustomStringTableItem "{67F8C10200000017}" {
    Id "PS-KillList_LeftArm"
    Target_en_us "ARM"
-    Target_ru_ru "РУКА"
+   Target_ru_ru "РУКА"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1085,7 +1265,7 @@ StringTable {
   CustomStringTableItem "{67F8C10200000019}" {
    Id "PS-KillList_LeftLeg"
    Target_en_us "LEG"
-    Target_ru_ru "НОГА"
+   Target_ru_ru "НОГА"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1093,7 +1273,7 @@ StringTable {
   CustomStringTableItem "{67F8C10200000016}" {
    Id "PS-KillList_LowerTorso"
    Target_en_us "STOMACH"
-    Target_ru_ru "ЖИВОТ"
+   Target_ru_ru "ЖИВОТ"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1101,7 +1281,7 @@ StringTable {
   CustomStringTableItem "{67F8C10200000018}" {
    Id "PS-KillList_RightArm"
    Target_en_us "ARM"
-    Target_ru_ru "РУКА"
+   Target_ru_ru "РУКА"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1109,7 +1289,7 @@ StringTable {
   CustomStringTableItem "{67F8C1020000001A}" {
    Id "PS-KillList_RightLeg"
    Target_en_us "LEG"
-    Target_ru_ru "НОГА"
+   Target_ru_ru "НОГА"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1125,7 +1305,7 @@ StringTable {
   CustomStringTableItem "{67F8C10200000015}" {
    Id "PS-KillList_UpperTorso"
    Target_en_us "TORSO"
-    Target_ru_ru "ТОРС"
+   Target_ru_ru "ТОРС"
    Modified 1788476152
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1158,6 +1338,14 @@ StringTable {
    Modified 1642794214
    Author "SeskPC"
    LastChanged "SeskPC"
+  }
+  CustomStringTableItem "{68B1C2D300000006}" {
+   Id "PS-Lobby_DefenseRotationLocked"
+   Target_en_us "Defense rotation: your side was defending last round. Pick another one."
+   Target_ru_ru "Ротация обороны: твоя сторона была в обороне прошлый раунд. Выбери другую."
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
   }
   CustomStringTableItem "{5EA73DBF442B2167}" {
    Id "PS-Lobby_Factions"
@@ -1354,6 +1542,32 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{5EC27C54F0000A01}" {
+   Id "PS-MissionDescription_ObjectiveCompleted"
+   Target_en_us "Completed"
+   Target_fr_fr "Terminé"
+   Target_es_es "Completado"
+   Target_pl_pl "Ukończone"
+   Target_ru_ru "Выполнено"
+   Target_pt_br "Concluído"
+   Target_uk_ua "Виконано"
+   Modified 1796688000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{5EC27C54F0000A02}" {
+   Id "PS-MissionDescription_ObjectivePending"
+   Target_en_us "Pending"
+   Target_fr_fr "En attente"
+   Target_es_es "Pendiente"
+   Target_pl_pl "Oczekuje"
+   Target_ru_ru "В ожидании"
+   Target_pt_br "Pendente"
+   Target_uk_ua "Очікує"
+   Modified 1796688000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
   CustomStringTableItem "{60BA84375EEF27A8}" {
    Id "PS-ObjectiveLevel_Draw"
    Target_en_us "Draw"
@@ -1512,6 +1726,40 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{68A1B2C300000002}" {
+   Id "PS-StageTimer_Briefing"
+   Target_en_us "Starting briefing!"
+   Target_ru_ru "Старт на брифинг!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68A1B2C300000003}" {
+   Id "PS-StageTimer_Game"
+   Target_en_us "Starting game!"
+   Target_ru_ru "Старт в игру!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68A1B2C300000001}" {
+   Id "PS-StageTimer_Slotting"
+   Target_en_us "Slotting!"
+   Target_ru_ru "Слотинг!"
+   Modified 1796050000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{6B10A11A00000101}" {
+   Id "PS-VoNRoom_AllianceCommand"
+   Target_en_us "Alliance HQ"
+   Target_fr_fr "QG de l'alliance"
+   Target_es_es "Mando de alianza"
+   Target_pl_pl "Sztab sojuszu"
+   Target_ru_ru "Командование союза"
+   Target_pt_br "Comando da aliança"
+   Target_uk_ua "Командування союзу"
+  }
   CustomStringTableItem "{5EB6E12BC67891C4}" {
    Id "PS-VoNRoom_Command"
    Target_en_us "HQ"
@@ -1524,16 +1772,6 @@ StringTable {
    Modified 1642794425
    Author "SeskPC"
    LastChanged "SeskPC"
-  }
-  CustomStringTableItem "{6B10A11A00000101}" {
-   Id "PS-VoNRoom_AllianceCommand"
-   Target_en_us "Alliance HQ"
-   Target_fr_fr "QG de l'alliance"
-   Target_es_es "Mando de alianza"
-   Target_pl_pl "Sztab sojuszu"
-   Target_ru_ru "Командование союза"
-   Target_pt_br "Comando da aliança"
-   Target_uk_ua "Командування союзу"
   }
   CustomStringTableItem "{A90D3742C4B16002}" {
    Id "PS-VoNRoom_Deafen"
@@ -1626,98 +1864,447 @@ StringTable {
    Author "zazul"
    LastChanged "zazul"
   }
-  CustomStringTableItem "{67F8C10200000040}" {
-   Id "PS-KillList_CauseBleeding"
+  CustomStringTableItem "{CAE94282F636433F}" {
+   Id "PS_SpectatorSettings_AutoHide"
+   Target_en_us "Auto-hide"
+   Target_fr_fr "Masquer automatiquement"
+   Target_it_it "Nascondi automaticamente"
+   Target_de_de "Automatisch ausblenden"
+   Target_es_es "Ocultar automáticamente"
+   Target_cs_cz "Automaticky skrývat"
+   Target_pl_pl "Ukrywaj automatycznie"
+   Target_ru_ru "Автоскрытие"
+   Target_ja_jp "自動的に隠す"
+   Target_ko_kr "자동 숨김"
+   Target_pt_br "Ocultar automaticamente"
+   Target_zh_cn "自动隐藏"
+   Target_uk_ua "Автоматично приховувати"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{ACA3873C961B47DD}" {
+   Id "PS_SpectatorSettings_CloseHint"
+   Target_en_us "Close"
+   Target_fr_fr "Fermer"
+   Target_it_it "Chiudi"
+   Target_de_de "Schließen"
+   Target_es_es "Cerrar"
+   Target_cs_cz "Zavřít"
+   Target_pl_pl "Zamknij"
+   Target_ru_ru "Закрыть"
+   Target_ja_jp "閉じる"
+   Target_ko_kr "닫기"
+   Target_pt_br "Fechar"
+   Target_zh_cn "关闭"
+   Target_uk_ua "Закрити"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{FAC497FB5D7F409F}" {
+   Id "PS_SpectatorSettings_Compact"
+   Target_en_us "Compact"
+   Target_fr_fr "Compact"
+   Target_it_it "Compatto"
+   Target_de_de "Kompakt"
+   Target_es_es "Compacto"
+   Target_cs_cz "Kompaktní"
+   Target_pl_pl "Kompaktowy"
+   Target_ru_ru "Компактно"
+   Target_ja_jp "コンパクト"
+   Target_ko_kr "컴팩트"
+   Target_pt_br "Compacto"
+   Target_zh_cn "紧凑"
+   Target_uk_ua "Компактно"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{7D2EB15FEA1E445C}" {
+   Id "PS_SpectatorSettings_DisplayMode"
+   Target_en_us "Display mode"
+   Target_fr_fr "Mode visuel"
+   Target_it_it "Modalità di visualizzazione"
+   Target_de_de "Anzeigemodus"
+   Target_es_es "Modo de visualización"
+   Target_cs_cz "Způsob zobrazení"
+   Target_pl_pl "Tryb wyświetlania"
+   Target_ru_ru "Способ отображения"
+   Target_ja_jp "表示モード"
+   Target_ko_kr "표시 모드"
+   Target_pt_br "Modo de exibição"
+   Target_zh_cn "显示模式"
+   Target_uk_ua "Спосіб відображення"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{50CA249AE1F0425B}" {
+   Id "PS_SpectatorSettings_Hide"
+   Target_en_us "Hide"
+   Target_fr_fr "Masquer"
+   Target_it_it "Nascondi"
+   Target_de_de "Ausblenden"
+   Target_es_es "Ocultar"
+   Target_cs_cz "Skrýt"
+   Target_pl_pl "Ukryj"
+   Target_ru_ru "Скрыть"
+   Target_ja_jp "非表示"
+   Target_ko_kr "숨기기"
+   Target_pt_br "Ocultar"
+   Target_zh_cn "隐藏"
+   Target_uk_ua "Приховати"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{FCD162C148A3467C}" {
+   Id "PS_SpectatorSettings_No"
+   Target_en_us "No"
+   Target_fr_fr "Non"
+   Target_it_it "No"
+   Target_de_de "Nein"
+   Target_es_es "No"
+   Target_cs_cz "Ne"
+   Target_pl_pl "Nie"
+   Target_ru_ru "Нет"
+   Target_ja_jp "いいえ"
+   Target_ko_kr "아니요"
+   Target_pt_br "Não"
+   Target_zh_cn "否"
+   Target_uk_ua "Ні"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{819E9F1AC5744BE6}" {
+   Id "PS_SpectatorSettings_Open"
+   Target_en_us "Settings"
+   Target_fr_fr "Réglages"
+   Target_it_it "Impostazioni"
+   Target_de_de "Einstellungen"
+   Target_es_es "Ajustes"
+   Target_cs_cz "Nastavení"
+   Target_pl_pl "Ustawienia"
+   Target_ru_ru "Настройки"
+   Target_ja_jp "設定"
+   Target_ko_kr "설정"
+   Target_pt_br "Configurações"
+   Target_zh_cn "设置"
+   Target_uk_ua "Налаштування"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{1C59692CA8FE4ECE}" {
+   Id "PS_SpectatorSettings_Pin"
+   Target_en_us "Pin"
+   Target_fr_fr "Épingler"
+   Target_it_it "Fissa"
+   Target_de_de "Anheften"
+   Target_es_es "Fijar"
+   Target_cs_cz "Připnout"
+   Target_pl_pl "Przypnij"
+   Target_ru_ru "Закрепить"
+   Target_ja_jp "固定"
+   Target_ko_kr "고정"
+   Target_pt_br "Fixar"
+   Target_zh_cn "固定"
+   Target_uk_ua "Закріпити"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{566624E385B0486A}" {
+   Id "PS_SpectatorSettings_ResetHint"
+   Target_en_us "Return changes"
+   Target_fr_fr "Restaurer les modifications"
+   Target_it_it "Annulla modifiche"
+   Target_de_de "Änderungen zurücksetzen"
+   Target_es_es "Revertir cambios"
+   Target_cs_cz "Vrátit změny"
+   Target_pl_pl "Cofnij zmiany"
+   Target_ru_ru "Вернуть изменения"
+   Target_ja_jp "変更を取り消す"
+   Target_ko_kr "변경 되돌리기"
+   Target_pt_br "Reverter alterações"
+   Target_zh_cn "还原更改"
+   Target_uk_ua "Повернути зміни"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{9EFEB8A408274E1F}" {
+   Id "PS_SpectatorSettings_SectionInterface"
+   Target_en_us "Interface"
+   Target_fr_fr "Interface"
+   Target_it_it "Interfaccia"
+   Target_de_de "Benutzeroberfläche"
+   Target_es_es "Interfaz"
+   Target_cs_cz "Rozhraní"
+   Target_pl_pl "Interfejs"
+   Target_ru_ru "Интерфейс"
+   Target_ja_jp "インターフェース"
+   Target_ko_kr "인터페이스"
+   Target_pt_br "Interface"
+   Target_zh_cn "界面"
+   Target_uk_ua "Інтерфейс"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{EA85180251E640F9}" {
+   Id "PS_SpectatorSettings_SectionKillFeed"
+   Target_en_us "Kill feed"
+   Target_fr_fr "Killfeed"
+   Target_it_it "Killfeed"
+   Target_de_de "Killfeed"
+   Target_es_es "Killfeed"
+   Target_cs_cz "Killfeed"
+   Target_pl_pl "Killfeed"
+   Target_ru_ru "Киллфид"
+   Target_ja_jp "キルフィード"
+   Target_ko_kr "킬 피드"
+   Target_pt_br "Killfeed"
+   Target_zh_cn "击杀播报"
+   Target_uk_ua "Кілфід"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{BD3AC852A13940D8}" {
+   Id "PS_SpectatorSettings_SectionPlayerList"
+   Target_en_us "Player list"
+   Target_fr_fr "Liste des joueurs"
+   Target_it_it "Elenco giocatori"
+   Target_de_de "Spielerliste"
+   Target_es_es "Lista de jugadores"
+   Target_cs_cz "Seznam hráčů"
+   Target_pl_pl "Lista graczy"
+   Target_ru_ru "Список игроков"
+   Target_ja_jp "プレイヤーリスト"
+   Target_ko_kr "플레이어 목록"
+   Target_pt_br "Lista de jogadores"
+   Target_zh_cn "玩家列表"
+   Target_uk_ua "Список гравців"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{264C00E383264EFC}" {
+   Id "PS_SpectatorSettings_SectionVoiceChat"
+   Target_en_us "Voice chat"
+   Target_fr_fr "Chat vocal"
+   Target_it_it "Chat vocale"
+   Target_de_de "Sprachchat"
+   Target_es_es "Chat de voz"
+   Target_cs_cz "Hlasový chat"
+   Target_pl_pl "Czat głosowy"
+   Target_ru_ru "Голосовой чат"
+   Target_ja_jp "ボイスチャット"
+   Target_ko_kr "음성 채팅"
+   Target_pt_br "Chat de voz"
+   Target_zh_cn "语音聊天"
+   Target_uk_ua "Голосовий чат"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{8531FC53753841DF}" {
+   Id "PS_SpectatorSettings_ShowCharacterIcons"
+   Target_en_us "Show character icons"
+   Target_fr_fr "Afficher les icônes des personnages"
+   Target_it_it "Mostra icone personaggi"
+   Target_de_de "Charakter-Symbole anzeigen"
+   Target_es_es "Mostrar iconos de personaje"
+   Target_cs_cz "Zobrazit ikony postav"
+   Target_pl_pl "Pokaż ikony postaci"
+   Target_ru_ru "Показывать иконки персонажей"
+   Target_ja_jp "キャラクターアイコンを表示"
+   Target_ko_kr "캐릭터 아이콘 표시"
+   Target_pt_br "Mostrar ícones de personagem"
+   Target_zh_cn "显示角色图标"
+   Target_uk_ua "Показувати іконки персонажів"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{302B92B2BA214C6A}" {
+   Id "PS_SpectatorSettings_ShowDeadPlayers"
+   Target_en_us "Show dead players"
+   Target_fr_fr "Afficher les joueurs morts"
+   Target_it_it "Mostra giocatori morti"
+   Target_de_de "Tote Spieler anzeigen"
+   Target_es_es "Mostrar jugadores muertos"
+   Target_cs_cz "Zobrazit mrtvé hráče"
+   Target_pl_pl "Pokaż martwych graczy"
+   Target_ru_ru "Показывать убитых игроков"
+   Target_ja_jp "死亡したプレイヤーを表示"
+   Target_ko_kr "사망한 플레이어 표시"
+   Target_pt_br "Mostrar jogadores mortos"
+   Target_zh_cn "显示已阵亡玩家"
+   Target_uk_ua "Показувати загиблих гравців"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{E37244EDFA6F4FF6}" {
+   Id "PS_SpectatorSettings_ShowGameTimer"
+   Target_en_us "Game timer"
+   Target_fr_fr "Chronomètre de partie"
+   Target_it_it "Timer di gioco"
+   Target_de_de "Spielzeit"
+   Target_es_es "Temporizador de partida"
+   Target_cs_cz "Časovač hry"
+   Target_pl_pl "Licznik gry"
+   Target_ru_ru "Таймер игры"
+   Target_ja_jp "ゲームタイマー"
+   Target_ko_kr "게임 타이머"
+   Target_pt_br "Cronômetro da partida"
+   Target_zh_cn "游戏计时器"
+   Target_uk_ua "Таймер гри"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{0A2B5983442B4709}" {
+   Id "PS_SpectatorSettings_ShowStatusTooltip"
+   Target_en_us "Status card on hover"
+   Target_fr_fr "Carte de statut"
+   Target_it_it "Scheda di stato"
+   Target_de_de "Statuskarte"
+   Target_es_es "Tarjeta de estado"
+   Target_cs_cz "Karta stavu"
+   Target_pl_pl "Karta stanu"
+   Target_ru_ru "Карточка статуса"
+   Target_ja_jp "ステータスカード"
+   Target_ko_kr "상태 카드"
+   Target_pt_br "Cartão de status"
+   Target_zh_cn "状态卡片"
+   Target_uk_ua "Картка стану"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{4F926CD5BCB34D04}" {
+   Id "PS_SpectatorSettings_ShowVoNOverlay"
+   Target_en_us "Speaking players"
+   Target_fr_fr "Joueurs qui parlent"
+   Target_it_it "Giocatori che parlano"
+   Target_de_de "Sprechende Spieler"
+   Target_es_es "Jugadores hablando"
+   Target_cs_cz "Mluvící hráči"
+   Target_pl_pl "Mówiący gracze"
+   Target_ru_ru "Говорящие игроки"
+   Target_ja_jp "発言中のプレイヤー"
+   Target_ko_kr "말하는 플레이어"
+   Target_pt_br "Jogadores falando"
+   Target_zh_cn "正在说话的玩家"
+   Target_uk_ua "Гравці, що говорять"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{8E4A1D6F0C2B5947}" {
+   Id "PS_SpectatorSettings_ShowXRay"
+   Target_en_us "X-Ray outline"
+   Target_fr_fr "Contour X-Ray"
+   Target_it_it "Contorno X-Ray"
+   Target_de_de "X-Ray-Umriss"
+   Target_es_es "Contorno X-Ray"
+   Target_cs_cz "Obrys X-Ray"
+   Target_pl_pl "Kontur X-Ray"
+   Target_ru_ru "X-Ray подсветка"
+   Target_ja_jp "X線アウトライン"
+   Target_ko_kr "X-Ray 윤곽선"
+   Target_pt_br "Contorno X-Ray"
+   Target_zh_cn "X-Ray 轮廓"
+   Target_uk_ua "X-Ray підсвічування"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{35DC578F75F6461E}" {
+   Id "PS_SpectatorSettings_SidesRatio"
+   Target_en_us "Sides ratio"
+   Target_fr_fr "Rapport des forces"
+   Target_it_it "Rapporto di forza"
+   Target_de_de "Kräfteverhältnis"
+   Target_es_es "Proporción de fuerzas"
+   Target_cs_cz "Poměr sil"
+   Target_pl_pl "Bilans sił"
+   Target_ru_ru "Соотношение сил"
+   Target_ja_jp "勢力比"
+   Target_ko_kr "세력 비율"
+   Target_pt_br "Proporção de forças"
+   Target_zh_cn "势力对比"
+   Target_uk_ua "Співвідношення сил"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{B50E18AA44744EA6}" {
+   Id "PS_SpectatorSettings_SidesRatioShow"
+   Target_en_us "Show"
+   Target_fr_fr "Afficher"
+   Target_it_it "Mostra"
+   Target_de_de "Anzeigen"
+   Target_es_es "Mostrar"
+   Target_cs_cz "Zobrazit"
+   Target_pl_pl "Pokaż"
+   Target_ru_ru "Показать"
+   Target_ja_jp "表示"
+   Target_ko_kr "표시"
+   Target_pt_br "Mostrar"
+   Target_zh_cn "显示"
+   Target_uk_ua "Показати"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{0F17DEB2783149DB}" {
+   Id "PS_SpectatorSettings_Title"
+   Target_en_us "Spectator settings"
+   Target_fr_fr "Réglages du spectateur"
+   Target_it_it "Impostazioni spettatore"
+   Target_de_de "Spectator-Einstellungen"
+   Target_es_es "Ajustes de espectador"
+   Target_cs_cz "Nastavení diváka"
+   Target_pl_pl "Ustawienia obserwatora"
+   Target_ru_ru "Настройки спектатора"
+   Target_ja_jp "観戦者設定"
+   Target_ko_kr "관전자 설정"
+   Target_pt_br "Configurações do espectador"
+   Target_zh_cn "观察者设置"
+   Target_uk_ua "Налаштування глядача"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{3829D3B0A7EF449F}" {
+   Id "PS_SpectatorSettings_Yes"
+   Target_en_us "Yes"
+   Target_fr_fr "Oui"
+   Target_it_it "Sì"
+   Target_de_de "Ja"
+   Target_es_es "Sí"
+   Target_cs_cz "Ano"
+   Target_pl_pl "Tak"
+   Target_ru_ru "Да"
+   Target_ja_jp "はい"
+   Target_ko_kr "예"
+   Target_pt_br "Sim"
+   Target_zh_cn "是"
+   Target_uk_ua "Так"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{68B1C2D300000005}" {
+   Id "PS_SpectatorStatus_Bleeding"
    Target_en_us "Bleeding"
-   Target_ru_ru "Кровопотеря"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000041}" {
-   Id "PS-KillList_CauseFall"
-   Target_en_us "Fall"
-   Target_ru_ru "Падение с высоты"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000042}" {
-   Id "PS-KillList_CauseGrenade"
-   Target_en_us "Fragmentation grenade"
-   Target_ru_ru "Осколочная граната"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000043}" {
-   Id "PS-KillList_CauseRoadkill"
-   Target_en_us "Vehicle collision"
-   Target_ru_ru "Наезд транспортом"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000044}" {
-   Id "PS-KillList_CauseUnderbarrel"
-   Target_en_us "Underbarrel round"
-   Target_ru_ru "Подствольный выстрел"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000045}" {
-   Id "PS-KillList_Faction_FIA"
-   Target_en_us "FIA"
-   Target_ru_ru "FIA"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000046}" {
-   Id "PS-KillList_Faction_US"
-   Target_en_us "US"
-   Target_ru_ru "США"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{67F8C10200000047}" {
-   Id "PS-KillList_Faction_USSR"
-   Target_en_us "USSR"
-   Target_ru_ru "ВС РФ"
-   Modified 1788476152
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{68A1B2C300000001}" {
-   Id "PS-StageTimer_Slotting"
-   Target_en_us "Slotting!"
-   Target_ru_ru "Слотинг!"
-   Modified 1796050000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{68A1B2C300000002}" {
-   Id "PS-StageTimer_Briefing"
-   Target_en_us "Starting briefing!"
-   Target_ru_ru "Старт на брифинг!"
-   Modified 1796050000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{68A1B2C300000003}" {
-   Id "PS-StageTimer_Game"
-   Target_en_us "Starting game!"
-   Target_ru_ru "Старт в игру!"
-   Modified 1796050000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{68B1C2D300000001}" {
-   Id "PS_SpectatorStatus_Health"
-   Target_en_us "Health"
-   Target_ru_ru "Здоровье"
+   Target_ru_ru "Кровотечение"
    Modified 1796060000
    Author "RamboKZ"
    LastChanged "RamboKZ"
@@ -1730,14 +2317,6 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-  CustomStringTableItem "{68B1C2D300000003}" {
-   Id "PS_SpectatorStatus_Unconscious"
-   Target_en_us "Unconscious"
-   Target_ru_ru "Без сознания"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
   CustomStringTableItem "{68B1C2D300000004}" {
    Id "PS_SpectatorStatus_Dead"
    Target_en_us "Dead"
@@ -1746,429 +2325,40 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-  CustomStringTableItem "{68B1C2D300000005}" {
-   Id "PS_SpectatorStatus_Bleeding"
-   Target_en_us "Bleeding"
-   Target_ru_ru "Кровотечение"
+  CustomStringTableItem "{68B1C2D300000001}" {
+   Id "PS_SpectatorStatus_Health"
+   Target_en_us "Health"
+   Target_ru_ru "Здоровье"
    Modified 1796060000
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-  CustomStringTableItem "{68B1C2D300000006}" {
-   Id "PS-Lobby_DefenseRotationLocked"
-   Target_en_us "Defense rotation: your side was defending last round. Pick another one."
-   Target_ru_ru "Ротация обороны: твоя сторона была в обороне прошлый раунд. Выбери другую."
+  CustomStringTableItem "{68B1C2D300000003}" {
+   Id "PS_SpectatorStatus_Unconscious"
+   Target_en_us "Unconscious"
+   Target_ru_ru "Без сознания"
    Modified 1796060000
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-  CustomStringTableItem "{6F0BAC1E00000030}" {
-   Id "PS-FirstPerson_CommandUsage"
-   Target_en_us "/spec <player id> watches that player in first person, /unspec stops"
-   Target_ru_ru "/spec <id игрока> - смотреть от первого лица, /unspec - выйти"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E0000003B}" {
-   Id "PS-FirstPerson_Spectating"
-   Target_en_us "Spectating"
-   Target_ru_ru "Наблюдение"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000031}" {
-   Id "PS-FirstPerson_Disabled"
-   Target_en_us "First person spectating is disabled for this mission."
-   Target_ru_ru "Наблюдение от первого лица выключено в этой миссии."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000032}" {
-   Id "PS-FirstPerson_SpectateSelfDenied"
-   Target_en_us "You cannot watch yourself."
-   Target_ru_ru "Нельзя смотреть себя."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000033}" {
-   Id "PS-FirstPerson_NotConnected"
-   Target_en_us "That player is not connected."
-   Target_ru_ru "Этого игрока нет в сети."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000034}" {
-   Id "PS-FirstPerson_NoSlot"
-   Target_en_us "That player has no slot to watch."
-   Target_ru_ru "У этого игрока нет слота для наблюдения."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000035}" {
-   Id "PS-FirstPerson_OtherFaction"
-   Target_en_us "You can only watch players of your faction."
-   Target_ru_ru "Можно смотреть только игроков своей фракции."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000036}" {
-   Id "PS-FirstPerson_WaitingForSignal"
-   Target_en_us "Waiting for the player's view"
-   Target_ru_ru "Ожидание вида игрока"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000037}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson"
-   Target_en_us "Allow first-person spectating"
-   Target_ru_ru "Разрешить наблюдение от первого лица"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E00000038}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson_Description"
-   Target_en_us "A spectator watches a living player through that player's own camera, sights and weapon. The view is streamed from the machine of the player being watched, one target per spectator."
-   Target_ru_ru "Наблюдатель видит картинку живого игрока через его собственную камеру, прицел и оружие. Вид идёт с машины наблюдаемого, одна цель на наблюдателя."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{D06D370E31F54D80}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock"
-   Target_en_us "Lock spectators to first person"
-   Target_ru_ru "Закрепить спектаторов в режиме от первого лица"
-   Target_uk_ua "Закріпити глядачів у режимі від першої особи"
-   Target_de_de "Zuschauer auf Ego-Perspektive festlegen"
-   Target_fr_fr "Verrouiller les spectateurs en vue à la première personne"
-   Target_es_es "Forzar a los espectadores a la primera persona"
-   Target_it_it "Blocca gli spettatori in prima persona"
-   Target_pt_br "Manter espectadores em primeira pessoa"
-   Target_pl_pl "Wymuś widok pierwszoosobowy dla obserwatorów"
-   Target_cs_cz "Uzamknout diváky v pohledu první osoby"
-   Target_ja_jp "観戦者を一人称視点に固定"
-   Target_ko_kr "관전자를 1인칭 시점으로 고정"
-   Target_zh_cn "锁定观战者为第一人称视角"
-   Modified 1797200000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{EDD5B544C4FC4DD7}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPersonLock_Description"
-   Target_en_us "Regular spectators automatically watch a living player from the same faction and cannot return to free camera. Admins and Game Masters are exempt. This also enables first-person spectating."
-   Target_ru_ru "Обычные спектаторы автоматически наблюдают за живым игроком своей фракции и не могут вернуться к свободной камере. Администраторы и Game Master не ограничены. Эта настройка также включает наблюдение от первого лица."
-   Target_uk_ua "Звичайні глядачі автоматично спостерігають за живим гравцем свого угруповання й не можуть повернутися до вільної камери. Адміністратори та Game Master не обмежені. Цей параметр також вмикає спостереження від першої особи."
-   Target_de_de "Normale Zuschauer beobachten automatisch einen lebenden Spieler ihrer Fraktion und können nicht zur freien Kamera zurückkehren. Administratoren und Game Master sind davon ausgenommen. Diese Einstellung aktiviert auch die Ego-Perspektive."
-   Target_fr_fr "Les spectateurs ordinaires suivent automatiquement un joueur vivant de leur faction et ne peuvent pas revenir à la caméra libre. Les administrateurs et les Game Masters ne sont pas concernés. Cette option active aussi la vue à la première personne."
-   Target_es_es "Los espectadores normales observan automáticamente a un jugador vivo de su facción y no pueden volver a la cámara libre. Los administradores y los Game Masters están exentos. Esta opción también activa la vista en primera persona."
-   Target_it_it "Gli spettatori normali osservano automaticamente un giocatore vivo della propria fazione e non possono tornare alla telecamera libera. Amministratori e Game Master sono esclusi. Questa opzione abilita anche la visuale in prima persona."
-   Target_pt_br "Espectadores comuns acompanham automaticamente um jogador vivo da própria facção e não podem voltar para a câmera livre. Administradores e Game Masters não são afetados. Esta opção também habilita a visão em primeira pessoa."
-   Target_pl_pl "Zwykli obserwatorzy automatycznie śledzą żywego gracza ze swojej frakcji i nie mogą wrócić do swobodnej kamery. Administratorzy i Game Master nie podlegają temu ograniczeniu. Ta opcja włącza też widok pierwszoosobowy."
-   Target_cs_cz "Běžní diváci automaticky sledují živého hráče ze své frakce a nemohou se vrátit k volné kameře. Administrátoři a Game Master nejsou omezeni. Toto nastavení také zapíná pohled z první osoby."
-   Target_ja_jp "通常の観戦者は同じ陣営の生存プレイヤーを自動的に観戦し、フリーカメラには戻れません。管理者とGame Masterは対象外です。この設定を有効にすると一人称観戦も有効になります。"
-   Target_ko_kr "일반 관전자는 같은 진영의 생존 플레이어를 자동으로 관전하며 자유 카메라로 돌아갈 수 없습니다. 관리자와 Game Master는 제한되지 않습니다. 이 설정은 1인칭 관전도 활성화합니다."
-   Target_zh_cn "普通观战者将自动观看同阵营的存活玩家，且不能切换回自由镜头。管理员和 Game Master 不受限制。启用此项也会开启第一人称观战。"
-   Modified 1797200000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{6F0BAC1E00000039}" {
-   Id "PS-Editor_ContextAction_FirstPersonSpectate_Name"
-   Target_en_us "Watch first person"
-   Target_ru_ru "Смотреть от первого лица"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E0000003A}" {
-   Id "PS-Editor_ContextAction_FirstPersonSpectate_Description"
-   Target_en_us "Open the first person view of the selected player."
-   Target_ru_ru "Открыть вид от первого лица выбранного игрока."
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{6F0BAC1E0000003C}" {
-   Id "PS-FirstPerson_ExitHint"
-   Target_en_us "V - exit first person"
-   Target_ru_ru "V - выйти из первого лица"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{0F17DEB2783149DB}" {
-   Id "PS_SpectatorSettings_Title"
-   Target_en_us "Spectator settings"
-   Target_cs_cz "Nastavení diváka"
-   Target_de_de "Spectator-Einstellungen"
-   Target_es_es "Ajustes de espectador"
-   Target_fr_fr "Réglages du spectateur"
-   Target_it_it "Impostazioni spettatore"
-   Target_ja_jp "観戦者設定"
-   Target_ko_kr "관전자 설정"
-   Target_pl_pl "Ustawienia obserwatora"
-   Target_pt_br "Configurações do espectador"
-   Target_ru_ru "Настройки спектатора"
-   Target_uk_ua "Налаштування глядача"
-   Target_zh_cn "观察者设置"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{302B92B2BA214C6A}" {
-   Id "PS_SpectatorSettings_ShowDeadPlayers"
-   Target_en_us "Show dead players"
-   Target_cs_cz "Zobrazit mrtvé hráče"
-   Target_de_de "Tote Spieler anzeigen"
-   Target_es_es "Mostrar jugadores muertos"
-   Target_fr_fr "Afficher les joueurs morts"
-   Target_it_it "Mostra giocatori morti"
-   Target_ja_jp "死亡したプレイヤーを表示"
-   Target_ko_kr "사망한 플레이어 표시"
-   Target_pl_pl "Pokaż martwych graczy"
-   Target_pt_br "Mostrar jogadores mortos"
-   Target_ru_ru "Показывать убитых игроков"
-   Target_uk_ua "Показувати загиблих гравців"
-   Target_zh_cn "显示已阵亡玩家"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{8531FC53753841DF}" {
-   Id "PS_SpectatorSettings_ShowCharacterIcons"
-   Target_en_us "Show character icons"
-   Target_cs_cz "Zobrazit ikony postav"
-   Target_de_de "Charakter-Symbole anzeigen"
-   Target_es_es "Mostrar iconos de personaje"
-   Target_fr_fr "Afficher les icônes des personnages"
-   Target_it_it "Mostra icone personaggi"
-   Target_ja_jp "キャラクターアイコンを表示"
-   Target_ko_kr "캐릭터 아이콘 표시"
-   Target_pl_pl "Pokaż ikony postaci"
-   Target_pt_br "Mostrar ícones de personagem"
-   Target_ru_ru "Показывать иконки персонажей"
-   Target_uk_ua "Показувати іконки персонажів"
-   Target_zh_cn "显示角色图标"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{FCD162C148A3467C}" {
-   Id "PS_SpectatorSettings_No"
-   Target_en_us "No"
-   Target_cs_cz "Ne"
-   Target_de_de "Nein"
-   Target_es_es "No"
-   Target_fr_fr "Non"
-   Target_it_it "No"
-   Target_ja_jp "いいえ"
-   Target_ko_kr "아니요"
-   Target_pl_pl "Nie"
-   Target_pt_br "Não"
-   Target_ru_ru "Нет"
-   Target_uk_ua "Ні"
-   Target_zh_cn "否"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{3829D3B0A7EF449F}" {
-   Id "PS_SpectatorSettings_Yes"
-   Target_en_us "Yes"
-   Target_cs_cz "Ano"
-   Target_de_de "Ja"
-   Target_es_es "Sí"
-   Target_fr_fr "Oui"
-   Target_it_it "Sì"
-   Target_ja_jp "はい"
-   Target_ko_kr "예"
-   Target_pl_pl "Tak"
-   Target_pt_br "Sim"
-   Target_ru_ru "Да"
-   Target_uk_ua "Так"
-   Target_zh_cn "是"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{ACA3873C961B47DD}" {
-   Id "PS_SpectatorSettings_CloseHint"
-   Target_en_us "Close"
-   Target_cs_cz "Zavřít"
-   Target_de_de "Schließen"
-   Target_es_es "Cerrar"
-   Target_fr_fr "Fermer"
-   Target_it_it "Chiudi"
-   Target_ja_jp "閉じる"
-   Target_ko_kr "닫기"
-   Target_pl_pl "Zamknij"
-   Target_pt_br "Fechar"
-   Target_ru_ru "Закрыть"
-   Target_uk_ua "Закрити"
-   Target_zh_cn "关闭"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{566624E385B0486A}" {
-   Id "PS_SpectatorSettings_ResetHint"
-   Target_en_us "Return changes"
-   Target_cs_cz "Vrátit změny"
-   Target_de_de "Änderungen zurücksetzen"
-   Target_es_es "Revertir cambios"
-   Target_fr_fr "Restaurer les modifications"
-   Target_it_it "Annulla modifiche"
-   Target_ja_jp "変更を取り消す"
-   Target_ko_kr "변경 되돌리기"
-   Target_pl_pl "Cofnij zmiany"
-   Target_pt_br "Reverter alterações"
-   Target_ru_ru "Вернуть изменения"
-   Target_uk_ua "Повернути зміни"
-   Target_zh_cn "还原更改"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{819E9F1AC5744BE6}" {
-   Id "PS_SpectatorSettings_Open"
-   Target_en_us "Settings"
-   Target_cs_cz "Nastavení"
-   Target_de_de "Einstellungen"
-   Target_es_es "Ajustes"
-   Target_fr_fr "Réglages"
-   Target_it_it "Impostazioni"
-   Target_ja_jp "設定"
-   Target_ko_kr "설정"
-   Target_pl_pl "Ustawienia"
-   Target_pt_br "Configurações"
-   Target_ru_ru "Настройки"
-   Target_uk_ua "Налаштування"
-   Target_zh_cn "设置"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{BD3AC852A13940D8}" {
-   Id "PS_SpectatorSettings_SectionPlayerList"
-   Target_en_us "Player list"
-   Target_cs_cz "Seznam hráčů"
-   Target_de_de "Spielerliste"
-   Target_es_es "Lista de jugadores"
-   Target_fr_fr "Liste des joueurs"
-   Target_it_it "Elenco giocatori"
-   Target_ja_jp "プレイヤーリスト"
-   Target_ko_kr "플레이어 목록"
-   Target_pl_pl "Lista graczy"
-   Target_pt_br "Lista de jogadores"
-   Target_ru_ru "Список игроков"
-   Target_uk_ua "Список гравців"
-   Target_zh_cn "玩家列表"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{264C00E383264EFC}" {
-   Id "PS_SpectatorSettings_SectionVoiceChat"
-   Target_en_us "Voice chat"
-   Target_cs_cz "Hlasový chat"
-   Target_de_de "Sprachchat"
-   Target_es_es "Chat de voz"
-   Target_fr_fr "Chat vocal"
-   Target_it_it "Chat vocale"
-   Target_ja_jp "ボイスチャット"
-   Target_ko_kr "음성 채팅"
-   Target_pl_pl "Czat głosowy"
-   Target_pt_br "Chat de voz"
-   Target_ru_ru "Голосовой чат"
-   Target_uk_ua "Голосовий чат"
-   Target_zh_cn "语音聊天"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{9EFEB8A408274E1F}" {
-   Id "PS_SpectatorSettings_SectionInterface"
-   Target_en_us "Interface"
-   Target_cs_cz "Rozhraní"
-   Target_de_de "Benutzeroberfläche"
-   Target_es_es "Interfaz"
-   Target_fr_fr "Interface"
-   Target_it_it "Interfaccia"
-   Target_ja_jp "インターフェース"
-   Target_ko_kr "인터페이스"
-   Target_pl_pl "Interfejs"
-   Target_pt_br "Interface"
-   Target_ru_ru "Интерфейс"
-   Target_uk_ua "Інтерфейс"
-   Target_zh_cn "界面"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{7D2EB15FEA1E445C}" {
-   Id "PS_SpectatorSettings_DisplayMode"
-   Target_en_us "Display mode"
-   Target_cs_cz "Způsob zobrazení"
-   Target_de_de "Anzeigemodus"
-   Target_es_es "Modo de visualización"
-   Target_fr_fr "Mode visuel"
-   Target_it_it "Modalità di visualizzazione"
-   Target_ja_jp "表示モード"
-   Target_ko_kr "표시 모드"
-   Target_pl_pl "Tryb wyświetlania"
-   Target_pt_br "Modo de exibição"
-   Target_ru_ru "Способ отображения"
-   Target_uk_ua "Спосіб відображення"
-   Target_zh_cn "显示模式"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{CAE94282F636433F}" {
-   Id "PS_SpectatorSettings_AutoHide"
-   Target_en_us "Auto-hide"
-   Target_cs_cz "Automaticky skrývat"
-   Target_de_de "Automatisch ausblenden"
-   Target_es_es "Ocultar automáticamente"
-   Target_fr_fr "Masquer automatiquement"
-   Target_it_it "Nascondi automaticamente"
-   Target_ja_jp "自動的に隠す"
-   Target_ko_kr "자동 숨김"
-   Target_pl_pl "Ukrywaj automatycznie"
-   Target_pt_br "Ocultar automaticamente"
-   Target_ru_ru "Автоскрытие"
-   Target_uk_ua "Автоматично приховувати"
-   Target_zh_cn "自动隐藏"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{1C59692CA8FE4ECE}" {
-   Id "PS_SpectatorSettings_Pin"
-   Target_en_us "Pin"
-   Target_cs_cz "Připnout"
-   Target_de_de "Anheften"
-   Target_es_es "Fijar"
-   Target_fr_fr "Épingler"
-   Target_it_it "Fissa"
-   Target_ja_jp "固定"
-   Target_ko_kr "고정"
-   Target_pl_pl "Przypnij"
-   Target_pt_br "Fixar"
-   Target_ru_ru "Закрепить"
-   Target_uk_ua "Закріпити"
-   Target_zh_cn "固定"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
+   CustomStringTableItem "{E16D83CD795D47ED}" {
+    Id "PS_SpectatorSettings_ShowCameraSpeed"
+    Target_en_us "Camera speed indicator"
+    Target_cs_cz "Indikátor rychlosti kamery"
+    Target_de_de "Kamera-Geschwindigkeitsanzeige"
+    Target_es_es "Indicador de velocidad de cámara"
+    Target_fr_fr "Indicateur de vitesse de caméra"
+    Target_it_it "Indicatore velocità camera"
+    Target_ja_jp "カメラ速度インジケーター"
+    Target_ko_kr "카메라 속도 표시기"
+    Target_pl_pl "Wskaźnik prędkości kamery"
+    Target_pt_br "Indicador de velocidade da câmera"
+    Target_ru_ru "Индикатор скорости камеры"
+    Target_uk_ua "Індикатор швидкості камери"
+    Target_zh_cn "相机速度指示器"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
  }
 }
