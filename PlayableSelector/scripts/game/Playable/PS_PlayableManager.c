@@ -172,7 +172,8 @@ class PS_PlayableManager : ScriptComponent
 		if (!Replication.IsServer())
 			return;
 
-		m_CallQueue.Remove(StartTime);
+		if (m_CallQueue)
+			m_CallQueue.Remove(StartTime);
 		m_eStartTimerExpectedState = SCR_EGameModeState.NULL;
 		m_bFactionsReadySended = false;
 		if (m_iStartTimerCounter != -1)
