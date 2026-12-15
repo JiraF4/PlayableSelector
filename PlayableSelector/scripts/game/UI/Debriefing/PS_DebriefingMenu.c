@@ -53,6 +53,9 @@ class PS_DebriefingMenu : ChimeraMenuBase
 	
 	void Update()
 	{
+		if (!m_hGameModeHeader)
+			return;
+
 		m_hGameModeHeader.Update();
 	}
 

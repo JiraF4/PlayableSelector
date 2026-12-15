@@ -233,6 +233,9 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 	
 	void Update()
 	{
+		if (!m_hGameModeHeader)
+			return;
+
 		m_hGameModeHeader.Update();
 	}
 	

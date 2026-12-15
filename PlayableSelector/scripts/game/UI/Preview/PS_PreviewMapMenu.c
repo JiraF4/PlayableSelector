@@ -103,6 +103,9 @@ class PS_PreviewMapMenu: ChimeraMenuBase
 	
 	void Update()
 	{
+		if (!m_hGameModeHeader)
+			return;
+
 		m_hGameModeHeader.Update();
 	}
 	
