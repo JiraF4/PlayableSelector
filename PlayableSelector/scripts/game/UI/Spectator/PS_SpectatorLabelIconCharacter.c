@@ -395,7 +395,15 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		vector pos = m_eChimeraCharacter.GetOrigin();
 		float screenX, screenY;
 		mapEntity.WorldToScreen(pos[0], pos[2], screenX, screenY, true);
-		FrameSlot.SetPos(m_wMapPlayerName, screenX, screenY + 14);
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		float nameX = screenX;
+		float nameY = screenY + 14;
+		if (ws)
+		{
+			nameX = ws.DPIUnscale(screenX);
+			nameY = ws.DPIUnscale(screenY) + 14;
+		}
+		FrameSlot.SetPos(m_wMapPlayerName, nameX, nameY);
 		m_wMapPlayerName.SetText(playerName);
 		m_wMapPlayerName.SetVisible(true);
 	}
