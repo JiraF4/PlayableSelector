@@ -45,6 +45,16 @@ class PS_PreviewMapMenu: ChimeraMenuBase
 		GetGame().GetInputManager().AddActionListener("MenuBack", EActionTrigger.DOWN, Action_Exit);
 		
 		GetGame().GetCallqueue().CallLater(UpdateCycle, 0);
+
+		// Preview opens only in PREGAME, before slot selection exists: the
+		// "playable not selected" hint can never be satisfied here and only blocks the map.
+		// Hidden by widget name, so layout GUID regeneration does not break it.
+		Widget wNotSelectedOverlay = GetRootWidget().FindAnyWidget("PlayableNotSelectedOverlay");
+		if (wNotSelectedOverlay)
+		{
+			wNotSelectedOverlay.SetVisible(false);
+			wNotSelectedOverlay.SetOpacity(0);
+		}
 	}
 	void OpenMap()
 	{
