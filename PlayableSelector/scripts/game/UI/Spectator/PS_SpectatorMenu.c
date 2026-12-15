@@ -35,10 +35,6 @@ class PS_SpectatorMenu: MenuBase
 	protected Widget m_wKillListFrame;
 	protected Widget m_wVoNOverlay;
 	protected TextWidget m_wGameTimerText;
-	// Флаг отображения таймера игры в спектаторе:
-	// true  - таймер виден всем игрокам в спектаторе
-	// false - таймер виден только администраторам и серверу
-	protected bool m_bShowTimerForAll = true;
 	protected PS_VoiceRoomsUI m_hVoiceChatList;
 	protected SCR_ButtonBaseComponent m_hVoiceChatListPinButton;
 	protected PS_AlivePlayerList m_hAlivePlayerList;
@@ -56,6 +52,7 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_SpectatorLabelIcon m_LookTarget;
 	
 	SCR_InputButtonComponent m_bNavigationSwitchSpectatorUI;
+	SCR_InputButtonComponent m_bNavigationSpectatorSettings;
 
 	protected ResourceName m_rPlayableIconPath = "{EE28CD1CBCAED99D}UI/Spectator/SpectatorPlayableIcon.layout";
 	protected FrameWidget m_wIconsFrame;
@@ -71,8 +68,8 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_SpectatorLabelIcon m_SelectedLabel;
 	protected vector m_vSelectedPosition;
 
-	// first person spectate: this menu is the overlay of the stream, so it drives the nameplate and X-Ray
-	protected ref PS_FirstPersonOutline m_FirstPersonXRay = new PS_FirstPersonOutline();
+	// this menu is the overlay of both spectator cameras, so it drives the nameplate and X-Ray for either
+	protected ref PS_SpectatorOutline m_SpectatorXRay = new PS_SpectatorOutline();
 	protected PS_FirstPersonInfoPanelComponent m_FirstPersonPanel;
 	protected float m_fLockedFirstPersonRetrySeconds;
 	protected bool m_bCameraInputLocked;
@@ -220,6 +217,8 @@ class PS_SpectatorMenu: MenuBase
 			m_hAlivePlayerListPinButton.m_OnToggled.Insert(OnSpectatorPinToggled);
 		if (m_hVoiceChatListPinButton)
 			m_hVoiceChatListPinButton.m_OnToggled.Insert(OnSpectatorPinToggled);
+		if (m_hKillListPinButton)
+			m_hKillListPinButton.m_OnToggled.Insert(OnSpectatorPinToggled);
 		if (m_hAlivePlayerList)
 			m_hAlivePlayerList.GetOnShowDead().Insert(OnShowDeadChanged);
 		ApplySpectatorSettings();
@@ -250,11 +249,19 @@ class PS_SpectatorMenu: MenuBase
 		m_bNavigationSwitchSpectatorUI = SCR_InputButtonComponent.Cast(GetRootWidget().FindAnyWidget("NavigationSwitchSpectatorUI").FindHandler(SCR_InputButtonComponent));
 		m_bNavigationSwitchSpectatorUI.m_OnClicked.Insert(Action_SwitchSpectatorUI);
 
+		Widget settingsNavButton = GetRootWidget().FindAnyWidget("NavigationSpectatorSettings");
+		if (settingsNavButton)
+		{
+			m_bNavigationSpectatorSettings = SCR_InputButtonComponent.Cast(settingsNavButton.FindHandler(SCR_InputButtonComponent));
+			if (m_bNavigationSpectatorSettings)
+				m_bNavigationSpectatorSettings.m_OnClicked.Insert(Action_ToggleSpectatorSettings);
+		}
+
 		// by handler and not by name: embedding the panel in this layout renames its root
 		m_FirstPersonPanel = PS_FirstPersonInfoPanelComponent.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_FirstPersonInfoPanelComponent));
 		if (m_FirstPersonPanel)
 		{
-			m_FirstPersonPanel.SetXRay(m_FirstPersonXRay);
+			m_FirstPersonPanel.SetXRay(m_SpectatorXRay);
 			m_FirstPersonPanel.SetVisible(false);
 		}
 		
@@ -266,6 +273,13 @@ class PS_SpectatorMenu: MenuBase
 	
 	void UpdateCursorTarget()
 	{
+		if (IsSpectatorSettingsOpen())
+		{
+			if (m_SelectedLabel)
+				SetSelectedTarget(null);
+			return;
+		}
+
 		int xs, ys;
 		WidgetManager.GetMousePos(xs, ys);
 		
@@ -327,6 +341,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void OpenContextClick()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (!m_SelectedLabel)
 		{
 			OpenContext(null);
@@ -592,7 +609,7 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.AddActionListener("MapContextualMenu", EActionTrigger.UP, Action_MapJump);
 			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.AddActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
-			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
+			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleSpectatorXRay);
 			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
 			m_InputManager.AddActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
 			m_InputManager.AddActionListener("SpectatorResetCamera", EActionTrigger.DOWN, Action_ResetCamera);
@@ -616,8 +633,12 @@ class PS_SpectatorMenu: MenuBase
 			m_hAlivePlayerListPinButton.m_OnToggled.Remove(OnSpectatorPinToggled);
 		if (m_hVoiceChatListPinButton)
 			m_hVoiceChatListPinButton.m_OnToggled.Remove(OnSpectatorPinToggled);
+		if (m_hKillListPinButton)
+			m_hKillListPinButton.m_OnToggled.Remove(OnSpectatorPinToggled);
 		if (m_hAlivePlayerList)
 			m_hAlivePlayerList.GetOnShowDead().Remove(OnShowDeadChanged);
+		if (m_bNavigationSpectatorSettings)
+			m_bNavigationSpectatorSettings.m_OnClicked.Remove(Action_ToggleSpectatorSettings);
 
 		super.OnMenuClose();
 		
@@ -639,7 +660,7 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.RemoveActionListener("MapContextualMenu", EActionTrigger.UP, Action_MapJump);
 			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.RemoveActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
-			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
+			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleSpectatorXRay);
 			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
 			m_InputManager.RemoveActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
 			m_InputManager.RemoveActionListener("SpectatorResetCamera", EActionTrigger.DOWN, Action_ResetCamera);
@@ -654,10 +675,11 @@ class PS_SpectatorMenu: MenuBase
 	{
 		super.OnMenuUpdate(tDelta);
 		EnsureLockedFirstPersonTarget(tDelta);
+		UpdateSpectatorCameraInput();
 		
 		if (m_wGameTimerText)
 		{
-			if (m_bShowTimerForAll || PS_PlayersHelper.IsAdminOrServer())
+			if (PS_SpectatorSettings.Get().ShowGameTimer)
 			{
 				m_wGameTimerText.SetVisible(true);
 				
@@ -849,6 +871,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void ChatToggle()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (!m_ChatPanel)
 			return;
 		
@@ -874,6 +899,9 @@ class PS_SpectatorMenu: MenuBase
 
 	void Action_SwitchSpectatorUI()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		bool visible = !m_wVoiceChatList.IsVisible();
 		//m_wChat.SetVisible(visible);
 		m_wVoiceChatList.SetVisible(visible);
@@ -883,11 +911,50 @@ class PS_SpectatorMenu: MenuBase
 		m_wKillListFrame.SetVisible(visible);
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
 		m_wIconsFrame.SetVisible(visible && settings.ShowCharacterIcons);
-		m_wSidesRatioFrame.SetVisible(visible);
-		if (m_wVoNOverlay) m_wVoNOverlay.SetVisible(visible);
+		m_wSidesRatioFrame.SetVisible(visible && settings.SidesRatioMode == 0);
+		if (m_wVoNOverlay) m_wVoNOverlay.SetVisible(visible && settings.ShowVoNOverlay);
 		if (!visible)
 			ClearStatusTooltip_C(null);
 		SyncCameraWidgetVisibility(visible);
+	}
+
+	protected bool IsSpectatorSettingsOpen()
+	{
+		return m_hSpectatorSettingsDialog && m_hSpectatorSettingsDialog.IsOpen();
+	}
+
+	// The settings overlay is modal: while it is up, spectator input (camera, hotkeys, clicks)
+	// must not leak to the HUD behind it. The dialog notifies on open/close, and OnMenuUpdate
+	// re-asserts the camera state every frame so other systems re-enabling input cannot leak.
+	void OnSpectatorSettingsDialogOpened()
+	{
+		ClearStatusTooltip_C(null);
+		if (m_SelectedLabel)
+			SetSelectedTarget(null);
+		UpdateSpectatorCameraInput();
+	}
+
+	void OnSpectatorSettingsDialogClosed()
+	{
+		UpdateSpectatorCameraInput();
+	}
+
+	protected void UpdateSpectatorCameraInput()
+	{
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return;
+
+		SCR_ManualCamera camera = SCR_ManualCamera.Cast(cameraManager.CurrentCamera());
+		if (!camera)
+			return;
+
+		bool enabled = !m_bCameraInputLocked
+			&& !IsSpectatorSettingsOpen()
+			&& !PS_FirstPersonSpectatorView.IsSpectateActive()
+			&& (!m_MapEntity || !m_MapEntity.IsOpen());
+		if (camera.IsInputEnabled() != enabled)
+			camera.SetInputEnabled(enabled);
 	}
 
 	protected void Action_ToggleSpectatorSettings()
@@ -916,10 +983,20 @@ class PS_SpectatorMenu: MenuBase
 			m_hAlivePlayerListPinButton.SetToggled(settings.PlayerListPinned, false, false, true);
 		if (m_hVoiceChatListPinButton && m_hVoiceChatListPinButton.IsToggled() != settings.VoiceChatPinned)
 			m_hVoiceChatListPinButton.SetToggled(settings.VoiceChatPinned, false, false, true);
+		if (m_hKillListPinButton && m_hKillListPinButton.IsToggled() != settings.KillListPinned)
+			m_hKillListPinButton.SetToggled(settings.KillListPinned, false, false, true);
 		if (m_hAlivePlayerList)
 			m_hAlivePlayerList.SetShowDead(settings.ShowDeadPlayers);
 		if (m_wIconsFrame)
 			m_wIconsFrame.SetVisible(settings.ShowCharacterIcons && IsUIVisible());
+		if (m_wSidesRatioFrame)
+			m_wSidesRatioFrame.SetVisible(settings.SidesRatioMode == 0 && IsUIVisible());
+		if (m_wVoNOverlay)
+			m_wVoNOverlay.SetVisible(settings.ShowVoNOverlay && IsUIVisible());
+		if (!settings.ShowStatusTooltip)
+			ClearStatusTooltip_C(null);
+		SyncCameraWidgetVisibility(IsUIVisible());
+		m_SpectatorXRay.SetEnabled(settings.ShowXRay);
 
 		m_bApplyingSpectatorSettings = false;
 	}
@@ -934,10 +1011,14 @@ class PS_SpectatorMenu: MenuBase
 			settings.PlayerListPinned = toggled;
 		else if (button == m_hVoiceChatListPinButton)
 			settings.VoiceChatPinned = toggled;
+		else if (button == m_hKillListPinButton)
+			settings.KillListPinned = toggled;
 		else
 			return;
 
 		settings.Save();
+		if (m_hSpectatorSettingsDialog)
+			m_hSpectatorSettingsDialog.UpdateFromSettings();
 	}
 
 	protected void OnShowDeadChanged(bool showDead)
@@ -948,12 +1029,15 @@ class PS_SpectatorMenu: MenuBase
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
 		settings.ShowDeadPlayers = showDead;
 		settings.Save();
+		if (m_hSpectatorSettingsDialog)
+			m_hSpectatorSettingsDialog.UpdateFromSettings();
 	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Keeps spectator camera overlays (e.g. speed multiplier) aligned with spectator HUD visibility.
 	protected void SyncCameraWidgetVisibility(bool visible)
 	{
+		visible = visible && PS_SpectatorSettings.Get().ShowCameraSpeed;
 		CameraManager cameraManager = GetGame().GetCameraManager();
 		if (!cameraManager)
 			return;
@@ -968,20 +1052,19 @@ class PS_SpectatorMenu: MenuBase
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The nameplate and the outlining only mean something while a stream runs; leaving the mode drops both.
+	//! The nameplate only means something while a stream runs; leaving the mode drops it. The outlining is shared with the free camera.
 	protected void UpdateFirstPersonOverlay()
 	{
+		UpdateSpectatorXRay();
+
 		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 		if (!view.IsActive())
 		{
-			m_FirstPersonXRay.SetEnabled(false);
 			if (m_FirstPersonPanel)
 				m_FirstPersonPanel.SetVisible(false);
 
 			return;
 		}
-
-		m_FirstPersonXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
 
 		if (!m_FirstPersonPanel)
 			return;
@@ -990,13 +1073,46 @@ class PS_SpectatorMenu: MenuBase
 		m_FirstPersonPanel.Update();
 	}
 
-	protected void Action_ToggleFirstPersonXRay()
+	// one toggle drives the outlining of whichever spectator camera is up: from the first person stream
+	// the character under the camera is excluded, from the free camera only a lock is
+	protected void UpdateSpectatorXRay()
 	{
-		m_FirstPersonXRay.SetEnabled(!m_FirstPersonXRay.IsEnabled());
+		if (PS_FirstPersonSpectatorView.IsSpectateActive())
+		{
+			PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
+			m_SpectatorXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
+			return;
+		}
+
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return;
+
+		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+		if (!camera)
+			return;
+
+		m_SpectatorXRay.Update(camera.GetOrigin(), camera.GetLockEntity());
+	}
+
+	protected void Action_ToggleSpectatorXRay()
+	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		settings.ShowXRay = !settings.ShowXRay;
+		settings.Save();
+		m_SpectatorXRay.SetEnabled(settings.ShowXRay);
+		if (m_hSpectatorSettingsDialog)
+			m_hSpectatorSettingsDialog.UpdateFromSettings();
 	}
 
 	protected void Action_ToggleFirstPersonDebug()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (!m_FirstPersonPanel || !PS_FirstPersonAccess.IsPrivilegedLocal())
 			return;
 
@@ -1006,6 +1122,9 @@ class PS_SpectatorMenu: MenuBase
 	// the spectator menu is never closed while one spectates, so leaving a view needs its own key
 	protected void Action_StopFirstPersonView()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
@@ -1024,6 +1143,9 @@ class PS_SpectatorMenu: MenuBase
 	// Closing the map is the feedback: it has no camera indicator.
 	protected void Action_MapJump()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
@@ -1156,25 +1278,18 @@ class PS_SpectatorMenu: MenuBase
 	{
 		m_bCameraInputLocked = locked;
 
-		CameraManager cameraManager = GetGame().GetCameraManager();
-		if (!cameraManager)
-			return;
-
-		SCR_ManualCamera camera = SCR_ManualCamera.Cast(cameraManager.CurrentCamera());
-		if (!camera)
-			return;
-
 		if (locked)
 		{
-			camera.SetInputEnabled(false);
-			PS_ManualCameraSpectator spectatorCamera = PS_ManualCameraSpectator.Cast(camera);
-			if (spectatorCamera)
-				spectatorCamera.SetLockEntity(null);
-			return;
+			CameraManager cameraManager = GetGame().GetCameraManager();
+			if (cameraManager)
+			{
+				PS_ManualCameraSpectator spectatorCamera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+				if (spectatorCamera)
+					spectatorCamera.SetLockEntity(null);
+			}
 		}
 
-		if (!PS_FirstPersonSpectatorView.IsSpectateActive() && (!m_MapEntity || !m_MapEntity.IsOpen()))
-			camera.SetInputEnabled(true);
+		UpdateSpectatorCameraInput();
 	}
 
 	protected void EnsureLockedFirstPersonTarget(float timeSlice)
@@ -1249,6 +1364,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void Action_ToggleMap()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (!m_MapEntity.IsOpen() && IsFirstPersonSpectatorLocked())
 			return;
 
@@ -1258,6 +1376,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void Action_EditorLastNotificationTeleport()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
@@ -1267,6 +1388,9 @@ class PS_SpectatorMenu: MenuBase
 	
 	void Action_ManualCameraTeleport()
 	{
+		if (IsSpectatorSettingsOpen())
+			return;
+
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
@@ -1426,13 +1550,10 @@ class PS_SpectatorMenu: MenuBase
 	
 	void CloseMap()
 	{
-		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
-		if (camera && !IsFirstPersonSpectatorLocked())
-			camera.SetInputEnabled(true);
-		
 		m_wMapFrame.SetVisible(false);
-		
+
 		m_MapEntity.CloseMap();
+		UpdateSpectatorCameraInput();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -1441,7 +1562,7 @@ class PS_SpectatorMenu: MenuBase
 		if (!owner || !m_wStatusTooltip)
 			return;
 
-		if (!IsUIVisible() || (m_MapEntity && m_MapEntity.IsOpen()))
+		if (!IsUIVisible() || !PS_SpectatorSettings.Get().ShowStatusTooltip || IsSpectatorSettingsOpen() || (m_MapEntity && m_MapEntity.IsOpen()))
 		{
 			ClearStatusTooltip_C(null);
 			return;

@@ -15,6 +15,43 @@ class PS_SpectatorSettings : ModuleGameSettings
 	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCharacterIcons = true;
 
+	[Attribute("false", UIWidgets.CheckBox)]
+	bool KillListPinned;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowVoNOverlay = true;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowGameTimer = true;
+
+	// 0 = show bar (no numbers, legacy look), 1 = hidden
+	[Attribute("0")]
+	int SidesRatioMode;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowStatusTooltip = true;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowCameraSpeed = true;
+
+	[Attribute("false", UIWidgets.CheckBox)]
+	bool ShowXRay;
+
+	bool IsDefault()
+	{
+		return !PlayerListPinned
+			&& ShowDeadPlayers
+			&& !VoiceChatPinned
+			&& ShowCharacterIcons
+			&& !KillListPinned
+			&& ShowVoNOverlay
+			&& ShowGameTimer
+			&& SidesRatioMode == 0
+			&& ShowStatusTooltip
+			&& ShowCameraSpeed
+			&& !ShowXRay;
+	}
+
 	protected static ref PS_SpectatorSettings s_Current;
 
 	static PS_SpectatorSettings Get()
@@ -48,6 +85,13 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowDeadPlayers = true;
 		VoiceChatPinned = false;
 		ShowCharacterIcons = true;
+		KillListPinned = false;
+		ShowVoNOverlay = true;
+		ShowGameTimer = true;
+		SidesRatioMode = 0;
+		ShowStatusTooltip = true;
+		ShowCameraSpeed = true;
+		ShowXRay = false;
 		Save();
 	}
 
