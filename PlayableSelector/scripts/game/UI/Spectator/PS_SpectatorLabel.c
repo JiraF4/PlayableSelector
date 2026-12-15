@@ -81,26 +81,57 @@ class PS_SpectatorLabel : ScriptComponent
 	protected SCR_MapEntity m_MapEntity;
 	protected FrameWidget m_wMapFrame;
 	protected PS_ManualMarkerComponent m_hManualMarkerComponent;
+	protected PS_SpectatorMapMarkerComponent m_hMapMarkerComponent;
+
+	ResourceName GetMarkerPrefab()
+	{
+		return m_sMarkerPrefab;
+	}
+
 	bool UpdateMarker()
 	{
 		if (!m_cMapMarkerConfig) return false;
-		if (!m_MapEntity.IsOpen()) return false;
-		if (!m_hManualMarkerComponent) CreateMarker();
-		
+		if (!m_MapEntity || !m_MapEntity.IsOpen()) return false;
+		if (!m_wRootMarker) CreateMarker();
+		if (!m_wRootMarker) return false;
+
+		bool hiddenByFactionLock = false;
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop.GetSpectatorFactionLock())
+		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
 		{
 			SCR_ChimeraCharacter chimeraCharacter = SCR_ChimeraCharacter.Cast(GetOwner());
-			if (chimeraCharacter.GetFactionKey() != PS_PlayableManager.GetInstance().GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId()))
+			PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+			PlayerController playerController = GetGame().GetPlayerController();
+			if (chimeraCharacter && playableManager && playerController)
 			{
-				m_hManualMarkerComponent.SetOpacity(0);
+				if (chimeraCharacter.GetFactionKey() != playableManager.GetPlayerFactionKeyRemembered(playerController.GetPlayerId()))
+					hiddenByFactionLock = true;
 			}
 		}
-		
+
+		if (m_hMapMarkerComponent)
+		{
+			m_hMapMarkerComponent.SetHiddenByFactionLock(hiddenByFactionLock);
+			m_hMapMarkerComponent.SetEntitySize(m_cMapMarkerConfig.m_fWorldSize);
+
+			vector origin = GetOwner().GetOrigin();
+			vector yawPitchRoll = GetOwner().GetYawPitchRoll();
+			m_hMapMarkerComponent.ProjectPose(origin[0], origin[2], yawPitchRoll[0]);
+
+			return true;
+		}
+
+		if (!m_hManualMarkerComponent) return false;
+
+		if (hiddenByFactionLock)
+			m_hManualMarkerComponent.SetOpacity(0);
+		else
+			m_hManualMarkerComponent.SetOpacity(1);
+
 		m_hManualMarkerComponent.SetSlotWorld(GetOwner().GetOrigin()
 			, GetOwner().GetYawPitchRoll() + Vector(90, 0, 0), m_cMapMarkerConfig.m_fWorldSize
 			, m_cMapMarkerConfig.m_bUseWorldScale, m_cMapMarkerConfig.m_fMinSize);
-		
+
 		return true;
 	}
 	
@@ -112,8 +143,26 @@ class PS_SpectatorLabel : ScriptComponent
 		if (!mapFrame) return; // Somethig gone wrong
 		
 		// Create and init marker
-		m_wRootMarker = GetGame().GetWorkspace().CreateWidgets(m_sMarkerPrefab, mapFrame);
+		m_wRootMarker = GetGame().GetWorkspace().CreateWidgets(GetMarkerPrefab(), mapFrame);
+		if (!m_wRootMarker) return;
+
+		m_hMapMarkerComponent = PS_SpectatorMapMarkerComponent.Cast(m_wRootMarker.FindHandler(PS_SpectatorMapMarkerComponent));
+		if (m_hMapMarkerComponent)
+		{
+			m_hMapMarkerComponent.SetEntitySize(m_cMapMarkerConfig.m_fWorldSize);
+
+			SCR_ChimeraCharacter mapMarkerCharacter = SCR_ChimeraCharacter.Cast(GetOwner());
+			if (mapMarkerCharacter)
+			{
+				SCR_Faction mapMarkerFaction = SCR_Faction.Cast(mapMarkerCharacter.GetFaction());
+				if (mapMarkerFaction)
+					m_hMapMarkerComponent.SetMarkerColor(mapMarkerFaction.GetOutlineFactionColor());
+			}
+			return;
+		}
+
 		m_hManualMarkerComponent = PS_ManualMarkerComponent.Cast(m_wRootMarker.FindHandler(PS_ManualMarkerComponent));
+		if (!m_hManualMarkerComponent) return;
 		m_hManualMarkerComponent.SetImage(m_cMapMarkerConfig.m_sImageSet, m_cMapMarkerConfig.m_sQuadName);
 		m_hManualMarkerComponent.SetImageGlow(m_cMapMarkerConfig.m_sImageSetGlow, m_cMapMarkerConfig.m_sQuadName);
 		m_hManualMarkerComponent.SetDescription(m_cMapMarkerConfig.m_sDescription);
@@ -132,8 +181,11 @@ class PS_SpectatorLabel : ScriptComponent
 	void RemoveMarker()
 	{
 		if (!m_wRootMarker) return;
-		
+
 		m_wRootMarker.RemoveFromHierarchy();
+		m_wRootMarker = null;
+		m_hManualMarkerComponent = null;
+		m_hMapMarkerComponent = null;
 	}
 	
 	void PS_SpectatorLabel(IEntityComponentSource src, IEntity ent, IEntity parent)

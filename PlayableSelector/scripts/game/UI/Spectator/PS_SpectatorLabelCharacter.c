@@ -23,26 +23,57 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 		m_cPlayableComponent = PS_PlayableContainer.Cast(m_eChimeraCharacter.FindComponent(PS_PlayableContainer));
 		m_ControllerComponent = SCR_CharacterControllerComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_CharacterControllerComponent));
 	}
+
+	override ResourceName GetMarkerPrefab()
+	{
+		return "{7B5E4C2A91D3F608}UI/Spectator/PS_SpectatorMapMarker.layout";
+	}
 	
 	override bool UpdateMarker()
 	{
 		if (!super.UpdateMarker()) return false;
 
-		if (m_hManualMarkerComponent && PS_SpectatorMenu.s_SpectatorMenu)
+		bool factionSelected = true;
+		if (PS_SpectatorMenu.s_SpectatorMenu)
 		{
 			PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
 			if (aliveList && m_eChimeraCharacter)
 			{
 				SCR_Faction faction = SCR_Faction.Cast(m_eChimeraCharacter.GetFaction());
 				if (faction && !aliveList.IsFactionSelected(faction))
-				{
-					m_wRootMarker.SetVisible(false);
-					return true;
-				}
+					factionSelected = false;
 			}
-			m_wRootMarker.SetVisible(true);
 		}
-		
+
+		if (m_hMapMarkerComponent)
+		{
+			m_hMapMarkerComponent.SetHiddenByFilter(!factionSelected);
+
+			if (m_ControllerComponent)
+			{
+				bool isDead = m_ControllerComponent.IsDead();
+				m_bDead = isDead;
+				m_hMapMarkerComponent.SetDeadState(isDead);
+
+				bool isUnconscious = false;
+				if (!isDead)
+					isUnconscious = m_ControllerComponent.IsUnconscious();
+				m_bWounded = isUnconscious;
+				m_hMapMarkerComponent.SetUnconsciousState(isUnconscious);
+			}
+
+			return true;
+		}
+
+		if (m_wRootMarker)
+			m_wRootMarker.SetVisible(factionSelected);
+
+		if (!factionSelected)
+			return true;
+
+		if (!m_hManualMarkerComponent || !m_ControllerComponent)
+			return true;
+
 		if (!m_bDead)
 		{
 			if (!m_bWounded && m_ControllerComponent.IsUnconscious()) {

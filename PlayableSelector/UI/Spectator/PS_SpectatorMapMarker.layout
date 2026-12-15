@@ -1,0 +1,191 @@
+FrameWidgetClass {
+ Name "rootFrame"
+ Slot FrameWidgetSlot "{7B5E4C2A91D3F609}" {
+  OffsetLeft 0
+  OffsetTop 0
+  SizeX 1
+  OffsetRight -1
+  SizeY 1
+  OffsetBottom -1
+  Alignment 0.5 0.5
+ }
+ "Z Order" 60
+ Clipping False
+ "Ignore Cursor" 1
+ components {
+  PS_SpectatorMapMarkerComponent "{7B5E4C2A91D3F60A}" {
+  }
+ }
+ {
+  FrameWidgetClass "{7B5E4C2A91D3F60B}" {
+   Name "FrameWidget"
+   "Ignore Cursor" 1
+   Slot FrameWidgetSlot "{7B5E4C2A91D3F60C}" {
+   }
+   {
+    ImageWidgetClass "{7B5E4C2A91D3F60D}" {
+     Name "MarkerShadow"
+     "Ignore Cursor" 1
+     "Z Order" 0
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F60E}" {
+      PositionX -2
+      OffsetLeft -2
+      PositionY -2
+      OffsetTop -2
+      SizeX 64
+      OffsetRight -62
+      SizeY 64
+      OffsetBottom -62
+     }
+     Color 0.02 0.02 0.03 0.90
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "BG"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F60F}" {
+     Name "MarkerIcon"
+     "Ignore Cursor" 1
+     "Z Order" 1
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F610}" {
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 60
+      OffsetRight -60
+      SizeY 60
+      OffsetBottom -60
+     }
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "BG"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F611}" {
+     Name "DirectionArrowShadow"
+     "Ignore Cursor" 1
+     "Z Order" 2
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F612}" {
+      PositionX -2
+      OffsetLeft -2
+      PositionY -2
+      OffsetTop -2
+      SizeX 64
+      OffsetRight -62
+      SizeY 64
+      OffsetBottom -62
+     }
+     Color 0.02 0.02 0.03 0.90
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Arrow"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F613}" {
+     Name "DirectionArrowIcon"
+     "Ignore Cursor" 1
+     "Z Order" 3
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F614}" {
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 60
+      OffsetRight -60
+      SizeY 60
+      OffsetBottom -60
+     }
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Arrow"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F615}" {
+     Name "UnconsciousOutlineShadow"
+     "Is Visible" 0
+     "Ignore Cursor" 1
+     "Z Order" 4
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F616}" {
+      PositionX -2
+      OffsetLeft -2
+      PositionY -2
+      OffsetTop -2
+      SizeX 64
+      OffsetRight -62
+      SizeY 64
+      OffsetBottom -62
+     }
+     Color 0.02 0.02 0.03 0.90
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Outline"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F617}" {
+     Name "UnconsciousOutline"
+     "Is Visible" 0
+     "Ignore Cursor" 1
+     "Z Order" 5
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F618}" {
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 60
+      OffsetRight -60
+      SizeY 60
+      OffsetBottom -60
+     }
+     Color 0.98 0.84 0.10 1
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Outline"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F619}" {
+     Name "UnconsciousMedicShadow"
+     "Is Visible" 0
+     "Ignore Cursor" 1
+     "Z Order" 6
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F61A}" {
+      PositionX 14
+      OffsetLeft 14
+      PositionY 14
+      OffsetTop 14
+      SizeX 32
+      OffsetRight -46
+      SizeY 32
+      OffsetBottom -46
+     }
+     Color 0.02 0.02 0.03 0.85
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Medic"
+     Size 128 128
+    }
+    ImageWidgetClass "{7B5E4C2A91D3F61B}" {
+     Name "UnconsciousMedicIcon"
+     "Is Visible" 0
+     "Ignore Cursor" 1
+     "Z Order" 7
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F61C}" {
+      PositionX 15
+      OffsetLeft 15
+      PositionY 15
+      OffsetTop 15
+      SizeX 30
+      OffsetRight -45
+      SizeY 30
+      OffsetBottom -45
+     }
+     Color 1 1 1 1
+     Clipping False
+     Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
+     Image "Medic"
+     Size 128 128
+    }
+   }
+  }
+ }
+}
