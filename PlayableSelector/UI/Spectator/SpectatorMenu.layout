@@ -989,11 +989,11 @@ FrameWidgetClass {
       PositionX 0
       OffsetLeft -500
       PositionY 0
-      OffsetTop -442
+      OffsetTop -300
       SizeX 1000
       OffsetRight -500
-      SizeY 884
-      OffsetBottom -442
+      SizeY 600
+      OffsetBottom -300
       Alignment 0 0
      }
      {
@@ -1066,582 +1066,617 @@ FrameWidgetClass {
        }
        Color 0.91 0.42 0.12 1
       }
-      TextWidgetClass "{5B0549809A9841C5}" {
-       Name "SpectatorSettingsPlayerListSection"
-       Slot FrameWidgetSlot "{CF3BE78B8D474FAB}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 96
-        OffsetTop 96
-        SizeX 922
-        OffsetRight -961
-        SizeY 28
-        OffsetBottom -124
-       }
-       Text "#PS_SpectatorSettings_SectionPlayerList"
-       "Font Size" 24
-       "Min Font Size" 24
-       FontProperties FontProperties "{158DBE5748D8E2D3}" {
-        Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
-       }
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{816CDF5CB7F541AA}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_PlayerListPinned"
-       Slot FrameWidgetSlot "{8902C26B2A084432}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 134
-        OffsetTop 134
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -180
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_DisplayMode"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
+       ScrollLayoutWidgetClass "{88C9A6DD3AE14C0C}" {
+        Name "SpectatorSettingsScroll"
+        Slot FrameWidgetSlot "{DFDC207620E64F2F}" {
+         PositionX 39
+         OffsetLeft 39
+         PositionY 100
+         OffsetTop 100
+         SizeX 922
+         OffsetRight -961
+         SizeY 428
+         OffsetBottom -528
+        }
+        components {
+         SCR_GamepadScrollComponent "{765FF6232384427D}" {
          }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
+        }
+        {
+         FrameWidgetClass "{A18EE04534994E76}" {
+          Name "SpectatorSettingsContent"
+          Slot FrameWidgetSlot "{BA6D753E1564468D}" {
+           Anchor 0 0 0 0
+           PositionX 0
+           OffsetLeft 0
+           PositionY 0
+           OffsetTop 0
+           SizeX 922
+           OffsetRight -922
+           SizeY 748
+           OffsetBottom -748
+          }
+          {
+         TextWidgetClass "{5B0549809A9841C5}" {
+          Name "SpectatorSettingsPlayerListSection"
+          Slot FrameWidgetSlot "{CF3BE78B8D474FAB}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 0
+           OffsetTop 0
+           SizeX 922
+           OffsetRight -922
+           SizeY 28
+           OffsetBottom -28
+          }
+          Text "#PS_SpectatorSettings_SectionPlayerList"
+          "Font Size" 24
+          "Min Font Size" 24
+          FontProperties FontProperties "{158DBE5748D8E2D3}" {
+           Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+          }
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{816CDF5CB7F541AA}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_PlayerListPinned"
+          Slot FrameWidgetSlot "{8902C26B2A084432}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 38
+           OffsetTop 38
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -84
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_DisplayMode"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         ButtonWidgetClass "{44E994441F3D47E8}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowDeadPlayers"
+          Slot FrameWidgetSlot "{0173213F72C24849}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 90
+           OffsetTop 90
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -136
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowDeadPlayers"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{86F4C5E2DDD2EBD0}" {
+          Name "PS_SettingsLabel_PlayerListPinned"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{DC7FF79BB19940C5}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 51
+           OffsetTop 51
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -75
+          }
+          Text "#PS_SpectatorSettings_DisplayMode"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         TextWidgetClass "{1481916B48996461}" {
+          Name "PS_SettingsLabel_ShowDeadPlayers"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{020390C97887AF52}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 103
+           OffsetTop 103
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -127
+          }
+          Text "#PS_SpectatorSettings_ShowDeadPlayers"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         TextWidgetClass "{AB5CFD875229403A}" {
+          Name "SpectatorSettingsVoiceChatSection"
+          Slot FrameWidgetSlot "{1EF2135EBAA44223}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 148
+           OffsetTop 148
+           SizeX 922
+           OffsetRight -922
+           SizeY 28
+           OffsetBottom -176
+          }
+          Text "#PS_SpectatorSettings_SectionVoiceChat"
+          "Font Size" 24
+          "Min Font Size" 24
+          FontProperties FontProperties "{BA9EBB97DE70D2E0}" {
+           Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+          }
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{B8BB70E26B404509}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_VoiceChatPinned"
+          Slot FrameWidgetSlot "{2679677E1E434866}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 186
+           OffsetTop 186
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -232
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_DisplayMode"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{2BB047F5DDD473C8}" {
+          Name "PS_SettingsLabel_VoiceChatPinned"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{E34B01277D8BAAEA}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 199
+           OffsetTop 199
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -223
+          }
+          Text "#PS_SpectatorSettings_DisplayMode"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{9AB5C96F3C9E4AAB}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowVoNOverlay"
+          Slot FrameWidgetSlot "{4DEE4D805F3E44AE}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 238
+           OffsetTop 238
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -284
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowVoNOverlay"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{1C59BD3597DA4ABF}" {
+          Name "PS_SettingsLabel_ShowVoNOverlay"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{37D918CD90A44664}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 251
+           OffsetTop 251
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -275
+          }
+          Text "#PS_SpectatorSettings_ShowVoNOverlay"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         TextWidgetClass "{09D0376C2A96482E}" {
+          Name "SpectatorSettingsKillFeedSection"
+          Slot FrameWidgetSlot "{9572A039FDC34056}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 296
+           OffsetTop 296
+           SizeX 922
+           OffsetRight -922
+           SizeY 28
+           OffsetBottom -324
+          }
+          Text "#PS_SpectatorSettings_SectionKillFeed"
+          "Font Size" 24
+          "Min Font Size" 24
+          FontProperties FontProperties "{9BB4F753CF854ACC}" {
+           Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+          }
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{0EE026AA1B0449BC}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_KillListPinned"
+          Slot FrameWidgetSlot "{8D10A55F1B1A4036}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 334
+           OffsetTop 334
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -380
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_DisplayMode"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{814AC405DDEE4AAA}" {
+          Name "PS_SettingsLabel_KillListPinned"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{62FF3810CB294EA5}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 347
+           OffsetTop 347
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -371
+          }
+          Text "#PS_SpectatorSettings_DisplayMode"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         TextWidgetClass "{03E8EC00BF8A42A9}" {
+          Name "SpectatorSettingsInterfaceSection"
+          Slot FrameWidgetSlot "{260E0E2D44FA4F57}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 392
+           OffsetTop 392
+           SizeX 922
+           OffsetRight -922
+           SizeY 28
+           OffsetBottom -420
+          }
+          Text "#PS_SpectatorSettings_SectionInterface"
+          "Font Size" 24
+          "Min Font Size" 24
+          FontProperties FontProperties "{75B6F528CF182D30}" {
+           Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+          }
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{2383923EF9D34F8F}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowCharacterIcons"
+          Slot FrameWidgetSlot "{BCBD110CBA8D4621}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 430
+           OffsetTop 430
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -476
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowCharacterIcons"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{73D3434DAEC72CA9}" {
+          Name "PS_SettingsLabel_ShowCharacterIcons"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{C2BD3A2D1C323DA0}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 443
+           OffsetTop 443
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -467
+          }
+          Text "#PS_SpectatorSettings_ShowCharacterIcons"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{45FDEFCE985C42D0}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowGameTimer"
+          Slot FrameWidgetSlot "{03C064684D56480A}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 482
+           OffsetTop 482
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -528
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowGameTimer"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{1E42842495D143A1}" {
+          Name "PS_SettingsLabel_ShowGameTimer"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{D6FAFE9AE3A34BC6}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 495
+           OffsetTop 495
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -519
+          }
+          Text "#PS_SpectatorSettings_ShowGameTimer"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{F5CDAB3A90A24E1A}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_SidesRatio"
+          Slot FrameWidgetSlot "{C2214A3302DE4D9C}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 534
+           OffsetTop 534
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -580
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_SidesRatio"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_SidesRatioShow" "#PS_SpectatorSettings_Hide"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{33D13D2819D940CF}" {
+          Name "PS_SettingsLabel_SidesRatio"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{B001369095F34D9A}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 547
+           OffsetTop 547
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -571
+          }
+          Text "#PS_SpectatorSettings_SidesRatio"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{53969242C45E41FA}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowStatusTooltip"
+          Slot FrameWidgetSlot "{FF6AD9A8A63B49B0}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 586
+           OffsetTop 586
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -632
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowStatusTooltip"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{2BE0D224AB8646C2}" {
+          Name "PS_SettingsLabel_ShowStatusTooltip"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{1B683279EC3F4423}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 599
+           OffsetTop 599
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -623
+          }
+          Text "#PS_SpectatorSettings_ShowStatusTooltip"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{0F7B7305D651482F}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowXRay"
+          Slot FrameWidgetSlot "{4BE47621376243B5}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 638
+           OffsetTop 638
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -684
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowXRay"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{DA3C75FF0EDF4AC3}" {
+          Name "PS_SettingsLabel_ShowXRay"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{C45661CF24944BB2}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 651
+           OffsetTop 651
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -675
+          }
+          Text "#PS_SpectatorSettings_ShowXRay"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{DE8D84FB89E3467B}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowCameraSpeed"
+          Slot FrameWidgetSlot "{E32449A6589943B2}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 690
+           OffsetTop 690
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -736
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowCameraSpeed"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{C09B3554FC7E4A5A}" {
+          Name "PS_SettingsLabel_ShowCameraSpeed"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{FB12A598B50543CB}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 703
+           OffsetTop 703
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -727
+          }
+          Text "#PS_SpectatorSettings_ShowCameraSpeed"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+          }
+         }
         }
        }
-      }
-      ButtonWidgetClass "{44E994441F3D47E8}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowDeadPlayers"
-       Slot FrameWidgetSlot "{0173213F72C24849}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 186
-        OffsetTop 186
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -232
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowDeadPlayers"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{86F4C5E2DDD2EBD0}" {
-       Name "PS_SettingsLabel_PlayerListPinned"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{DC7FF79BB19940C5}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 147
-        OffsetTop 147
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -171
-       }
-       Text "#PS_SpectatorSettings_DisplayMode"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      TextWidgetClass "{1481916B48996461}" {
-       Name "PS_SettingsLabel_ShowDeadPlayers"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{020390C97887AF52}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 199
-        OffsetTop 199
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -223
-       }
-       Text "#PS_SpectatorSettings_ShowDeadPlayers"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      TextWidgetClass "{AB5CFD875229403A}" {
-       Name "SpectatorSettingsVoiceChatSection"
-       Slot FrameWidgetSlot "{1EF2135EBAA44223}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 244
-        OffsetTop 244
-        SizeX 922
-        OffsetRight -961
-        SizeY 28
-        OffsetBottom -272
-       }
-       Text "#PS_SpectatorSettings_SectionVoiceChat"
-       "Font Size" 24
-       "Min Font Size" 24
-       FontProperties FontProperties "{BA9EBB97DE70D2E0}" {
-        Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
-       }
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{B8BB70E26B404509}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_VoiceChatPinned"
-       Slot FrameWidgetSlot "{2679677E1E434866}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 282
-        OffsetTop 282
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -328
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_DisplayMode"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{2BB047F5DDD473C8}" {
-       Name "PS_SettingsLabel_VoiceChatPinned"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{E34B01277D8BAAEA}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 295
-        OffsetTop 295
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -319
-       }
-       Text "#PS_SpectatorSettings_DisplayMode"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{9AB5C96F3C9E4AAB}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowVoNOverlay"
-       Slot FrameWidgetSlot "{4DEE4D805F3E44AE}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 334
-        OffsetTop 334
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -380
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowVoNOverlay"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{1C59BD3597DA4ABF}" {
-       Name "PS_SettingsLabel_ShowVoNOverlay"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{37D918CD90A44664}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 347
-        OffsetTop 347
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -371
-       }
-       Text "#PS_SpectatorSettings_ShowVoNOverlay"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      TextWidgetClass "{09D0376C2A96482E}" {
-       Name "SpectatorSettingsKillFeedSection"
-       Slot FrameWidgetSlot "{9572A039FDC34056}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 392
-        OffsetTop 392
-        SizeX 922
-        OffsetRight -961
-        SizeY 28
-        OffsetBottom -420
-       }
-       Text "#PS_SpectatorSettings_SectionKillFeed"
-       "Font Size" 24
-       "Min Font Size" 24
-       FontProperties FontProperties "{9BB4F753CF854ACC}" {
-        Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
-       }
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{0EE026AA1B0449BC}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_KillListPinned"
-       Slot FrameWidgetSlot "{8D10A55F1B1A4036}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 430
-        OffsetTop 430
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -476
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_DisplayMode"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_AutoHide" "#PS_SpectatorSettings_Pin"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{814AC405DDEE4AAA}" {
-       Name "PS_SettingsLabel_KillListPinned"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{62FF3810CB294EA5}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 443
-        OffsetTop 443
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -467
-       }
-       Text "#PS_SpectatorSettings_DisplayMode"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      TextWidgetClass "{03E8EC00BF8A42A9}" {
-       Name "SpectatorSettingsInterfaceSection"
-       Slot FrameWidgetSlot "{260E0E2D44FA4F57}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 488
-        OffsetTop 488
-        SizeX 922
-        OffsetRight -961
-        SizeY 28
-        OffsetBottom -516
-       }
-       Text "#PS_SpectatorSettings_SectionInterface"
-       "Font Size" 24
-       "Min Font Size" 24
-       FontProperties FontProperties "{75B6F528CF182D30}" {
-        Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
-       }
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{2383923EF9D34F8F}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowCharacterIcons"
-       Slot FrameWidgetSlot "{BCBD110CBA8D4621}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 526
-        OffsetTop 526
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -572
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowCharacterIcons"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{73D3434DAEC72CA9}" {
-       Name "PS_SettingsLabel_ShowCharacterIcons"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{C2BD3A2D1C323DA0}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 539
-        OffsetTop 539
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -563
-       }
-       Text "#PS_SpectatorSettings_ShowCharacterIcons"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{45FDEFCE985C42D0}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowGameTimer"
-       Slot FrameWidgetSlot "{03C064684D56480A}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 578
-        OffsetTop 578
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -624
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowGameTimer"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{1E42842495D143A1}" {
-       Name "PS_SettingsLabel_ShowGameTimer"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{D6FAFE9AE3A34BC6}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 591
-        OffsetTop 591
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -615
-       }
-       Text "#PS_SpectatorSettings_ShowGameTimer"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{F5CDAB3A90A24E1A}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_SidesRatio"
-       Slot FrameWidgetSlot "{C2214A3302DE4D9C}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 630
-        OffsetTop 630
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -676
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_SidesRatio"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_SidesRatioShow" "#PS_SpectatorSettings_Hide"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{33D13D2819D940CF}" {
-       Name "PS_SettingsLabel_SidesRatio"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{B001369095F34D9A}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 643
-        OffsetTop 643
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -667
-       }
-       Text "#PS_SpectatorSettings_SidesRatio"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{53969242C45E41FA}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowStatusTooltip"
-       Slot FrameWidgetSlot "{FF6AD9A8A63B49B0}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 682
-        OffsetTop 682
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -728
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowStatusTooltip"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{2BE0D224AB8646C2}" {
-       Name "PS_SettingsLabel_ShowStatusTooltip"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{1B683279EC3F4423}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 695
-        OffsetTop 695
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -719
-       }
-       Text "#PS_SpectatorSettings_ShowStatusTooltip"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{0F7B7305D651482F}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowXRay"
-       Slot FrameWidgetSlot "{4BE47621376243B5}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 734
-        OffsetTop 734
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -780
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowXRay"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{DA3C75FF0EDF4AC3}" {
-       Name "PS_SettingsLabel_ShowXRay"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{C45661CF24944BB2}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 747
-        OffsetTop 747
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -771
-       }
-       Text "#PS_SpectatorSettings_ShowXRay"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
-      ButtonWidgetClass "{DE8D84FB89E3467B}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-       Name "PS_ShowCameraSpeed"
-       Slot FrameWidgetSlot "{E32449A6589943B2}" {
-        PositionX 39
-        OffsetLeft 39
-        PositionY 786
-        OffsetTop 786
-        SizeX 922
-        OffsetRight -961
-        SizeY 46
-        OffsetBottom -832
-       }
-       components {
-        SCR_SpinBoxComponent "{5472C6CBC0640458}" {
-         m_sLabel "#PS_SpectatorSettings_ShowCameraSpeed"
-         m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-         m_aElementNames {
-          "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
-         }
-         m_bUseLightArrows 1
-         m_bCycleMode 1
-         m_bShowHints 0
-        }
-       }
-      }
-      TextWidgetClass "{C09B3554FC7E4A5A}" {
-       Name "PS_SettingsLabel_ShowCameraSpeed"
-       "Ignore Cursor" 1
-       Slot FrameWidgetSlot "{FB12A598B50543CB}" {
-        PositionX 68
-        OffsetLeft 68
-        PositionY 799
-        OffsetTop 799
-        SizeX 380
-        OffsetRight -448
-        SizeY 24
-        OffsetBottom -823
-       }
-       Text "#PS_SpectatorSettings_ShowCameraSpeed"
-       "Font Size" 20
-       "Min Font Size" 20
-       "Horizontal Alignment" Left
-       Color 1 1 1 1
-      }
       HorizontalLayoutWidgetClass "{4F4F7056D9B0BFF1}" {
        Name "SpectatorSettingsFooter"
        Slot FrameWidgetSlot "{828B6B5CBAF1E742}" {
         Anchor 0 0 0 0
         PositionX 39
         OffsetLeft 39
-        PositionY 844
-        OffsetTop 844
+        PositionY 536
+        OffsetTop 536
         SizeX 600
         OffsetRight -639
         SizeY 28
-        OffsetBottom -872
+        OffsetBottom -564
        }
        {
         ButtonWidgetClass "{5A7B5330871A9E19}" : "{08CF3B69CB1ACBC4}UI/layouts/WidgetLibrary/Buttons/WLib_NavigationButton.layout" {
@@ -1672,8 +1707,8 @@ FrameWidgetClass {
         }
        }
       }
+      }
      }
-    }
    }
   }
  }
