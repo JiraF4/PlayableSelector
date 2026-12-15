@@ -31,14 +31,14 @@ class PS_FirstPersonAccess
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Does this player own the editor session? The editor manager entity exists once per session and
-	//! names the player it was opened for.
+	//! Does this player own the currently open editor session? The manager's player ID remains assigned
+	//! while the editor is closed, so ownership alone does not mean the player is acting as Game Master.
 	//! \param[in] playerId player to test
 	//! \return true when the editor session belongs to the player
 	static bool IsGameMaster(int playerId)
 	{
 		SCR_EditorManagerEntity editorManager = SCR_EditorManagerEntity.GetInstance();
-		if (!editorManager)
+		if (!editorManager || !editorManager.IsOpened())
 			return false;
 
 		return editorManager.GetPlayerID() == playerId;

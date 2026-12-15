@@ -42,6 +42,11 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_VoiceRoomsUI m_hVoiceChatList;
 	protected SCR_ButtonBaseComponent m_hVoiceChatListPinButton;
 	protected PS_AlivePlayerList m_hAlivePlayerList;
+
+	PS_AlivePlayerList GetAlivePlayerList()
+	{
+		return m_hAlivePlayerList;
+	}
 	protected SCR_ButtonBaseComponent m_hAlivePlayerListPinButton;
 	protected PS_KillList m_hKillList;
 	protected SCR_ButtonBaseComponent m_hKillListPinButton;
@@ -69,6 +74,7 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_FirstPersonInfoPanelComponent m_FirstPersonPanel;
 	protected float m_fLockedFirstPersonRetrySeconds;
 	protected bool m_bCameraInputLocked;
+	protected string m_sLastSpectatorLockDiagnostic;
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
@@ -126,21 +132,12 @@ class PS_SpectatorMenu: MenuBase
 	*/
 	bool SetCameraCharacter(RplId rplId)
 	{
-		// Friendly-only gate first - it reads the replicated PlayableManager, so it applies even when the
-		// target entity itself is not streamed to this client.
-		if (m_GameMode.GetSpectatorFactionLock() || IsFirstPersonSpectatorLocked())
-		{
-			PS_PlayableContainer playableContainer = m_PlayableManager.GetPlayableById(rplId);
-			if (playableContainer)
-			{
-				FactionKey playableFactionKey = playableContainer.GetFactionKey();
-				FactionKey lastPlayerFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId());
-				if (playableFactionKey != lastPlayerFaction)
-					return false;
-			}
-		}
+		return RequestFirstPersonViewById(rplId, true);
+	}
 
-		return RequestFirstPersonViewById(rplId);
+	bool IsFirstPersonSpectatorLocked_C()
+	{
+		return IsFirstPersonSpectatorLocked();
 	}
 	
 	void ReceivePing(int reporterId, vector position, RplId targetID)
@@ -324,9 +321,6 @@ class PS_SpectatorMenu: MenuBase
 	// Context menu
 	void OpenContext(SCR_ChimeraCharacter character)
 	{
-		if (IsFirstPersonSpectatorLocked())
-			return;
-
 		MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
 		if (!menu || menu != this)
 			return;
@@ -426,10 +420,10 @@ class PS_SpectatorMenu: MenuBase
 
 		// the stream is the only first person there is. Whether the mission allows it is the server's
 		// answer, and it is the answer the watcher hears, not a head lock that only looks the same.
-		RequestFirstPersonView(character);
+		RequestFirstPersonView(character, false);
 	}
 
-	bool RequestFirstPersonView(SCR_ChimeraCharacter character)
+	bool RequestFirstPersonView(SCR_ChimeraCharacter character, bool enforceFactionLock = false)
 	{
 		if (!character)
 			return false;
@@ -441,7 +435,7 @@ class PS_SpectatorMenu: MenuBase
 		if (!playableComponent)
 			return false;
 
-		return RequestFirstPersonViewById(playableComponent.GetRplId());
+		return RequestFirstPersonViewById(playableComponent.GetRplId(), enforceFactionLock);
 	}
 
 	bool IsFirstPersonViewEnabled()
@@ -487,7 +481,7 @@ class PS_SpectatorMenu: MenuBase
 		By playable rather than by character: a target outside this client's replication bubble has no local
 		entity to ask, and the server is the one machine that always has them.
 	*/
-	bool RequestFirstPersonViewById(RplId playableId)
+	bool RequestFirstPersonViewById(RplId playableId, bool enforceFactionLock = false)
 	{
 		if (!IsFirstPersonViewEnabled())
 			return RequestCameraLockById(playableId);
@@ -516,7 +510,7 @@ class PS_SpectatorMenu: MenuBase
 		if (!spectatorComp)
 			return false;
 
-		spectatorComp.RequestSpectate(targetPlayerId);
+		spectatorComp.RequestSpectate(targetPlayerId, enforceFactionLock);
 		return true;
 	}
 	
@@ -574,11 +568,13 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.AddActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.AddActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
 			m_InputManager.AddActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
+			m_InputManager.AddActionListener("MapContextualMenu", EActionTrigger.UP, Action_MapJump);
 			m_InputManager.AddActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.AddActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
 			m_InputManager.AddActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
 			m_InputManager.AddActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
 			m_InputManager.AddActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
+			m_InputManager.AddActionListener("SpectatorResetCamera", EActionTrigger.DOWN, Action_ResetCamera);
 #ifdef WORKBENCH
 			m_InputManager.AddActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -589,8 +585,7 @@ class PS_SpectatorMenu: MenuBase
 	override void OnMenuClose()
 	{
 		// the stream, the body and the nameplate all live in this menu's overlay
-		if (!IsFirstPersonSpectatorLocked())
-			PS_FirstPersonSpectatorView.StopIfActive();
+		PS_FirstPersonSpectatorView.StopIfActive();
 
 		super.OnMenuClose();
 		
@@ -607,11 +602,13 @@ class PS_SpectatorMenu: MenuBase
 			m_InputManager.RemoveActionListener("ChatToggle", EActionTrigger.DOWN, ChatToggle);
 			m_InputManager.RemoveActionListener("SwitchSpectatorUI", EActionTrigger.DOWN, Action_SwitchSpectatorUI);
 			m_InputManager.RemoveActionListener("GadgetMap", EActionTrigger.DOWN, Action_ToggleMap);
+			m_InputManager.RemoveActionListener("MapContextualMenu", EActionTrigger.UP, Action_MapJump);
 			m_InputManager.RemoveActionListener("ManualCameraTeleport", EActionTrigger.DOWN, Action_ManualCameraTeleport);
 			m_InputManager.RemoveActionListener("EditorLastNotificationTeleport", EActionTrigger.DOWN, Action_EditorLastNotificationTeleport);
 			m_InputManager.RemoveActionListener("SpectatorToggleXRay", EActionTrigger.DOWN, Action_ToggleFirstPersonXRay);
 			m_InputManager.RemoveActionListener("SpectatorToggleDebug", EActionTrigger.DOWN, Action_ToggleFirstPersonDebug);
 			m_InputManager.RemoveActionListener("SpectatorExitFirstPerson", EActionTrigger.DOWN, Action_StopFirstPersonView);
+			m_InputManager.RemoveActionListener("SpectatorResetCamera", EActionTrigger.DOWN, Action_ResetCamera);
 #ifdef WORKBENCH
 			m_InputManager.RemoveActionListener("MenuOpenWB", EActionTrigger.DOWN, OpenPauseMenu);
 #endif
@@ -798,12 +795,21 @@ class PS_SpectatorMenu: MenuBase
 				m_mIconsList.Insert(spectatorLabel, spectatorLabel);
 			}
 		}
+		SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
+		Widget mapFrame = null;
+		if (mapEntity && mapEntity.IsOpen())
+			mapFrame = mapEntity.GetMapWidget();
+
 		foreach (PS_SpectatorLabel spectatorLabel, PS_SpectatorLabel spectatorLabel2 : m_mIconsList)
 		{
 			if (!spectatorLabel)
 				continue;
 			spectatorLabel.UpdateLabel();
 			spectatorLabel.UpdateMarker();
+
+			PS_SpectatorLabelIconCharacter charIcon = PS_SpectatorLabelIconCharacter.Cast(spectatorLabel.GetLabelIcon());
+			if (charIcon)
+				charIcon.UpdateMapName(mapEntity, mapFrame);
 		}
 	}
 	
@@ -919,16 +925,123 @@ class PS_SpectatorMenu: MenuBase
 		if (camera)
 			camera.SetLockEntity(null);
 	}
+	
+	// Closing the map is the feedback: it has no camera indicator.
+	protected void Action_MapJump()
+	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
+		if (!m_MapEntity || !m_MapEntity.IsOpen())
+			return;
+
+		MenuManager menuManager = GetGame().GetMenuManager();
+		if (menuManager && menuManager.GetTopMenu() != this)
+			return;
+
+		JumpCameraOnMap(m_MapEntity);
+		Action_ToggleMap();
+	}
+
+	protected void Action_ResetCamera()
+	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
+		MenuManager menuManager = GetGame().GetMenuManager();
+		if (menuManager && menuManager.GetTopMenu() != this)
+			return;
+
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (!cameraManager)
+			return;
+
+		PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+		if (!camera || camera.IsFirstPersonActive())
+			return;
+
+		camera.ResetCamera();
+	}
 
 	protected bool IsFirstPersonSpectatorLocked()
 	{
-		return m_GameMode && m_GameMode.GetSpectatorFirstPersonLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
+		if (!m_GameMode || !m_GameMode.GetSpectatorFirstPersonLock())
+		{
+			LogSpectatorLockDiagnostic("inactive: game mode missing or lock disabled");
+			return false;
+		}
+
+		int playerId = SCR_PlayerController.GetLocalPlayerId();
+		if (SCR_Global.IsAdmin())
+		{
+			LogSpectatorLockDiagnostic("inactive: local player is admin");
+			return false;
+		}
+		if (PS_FirstPersonAccess.IsGameMaster(playerId))
+		{
+			LogSpectatorLockDiagnostic("inactive: local player owns active Game Master editor");
+			return false;
+		}
+
+		if (!m_PlayableManager)
+		{
+			LogSpectatorLockDiagnostic("waiting: playable manager unavailable");
+			return false;
+		}
+
+		FactionKey faction = m_PlayableManager.GetSlotFactionForPlayer(playerId);
+		if (faction.IsEmpty())
+			faction = m_PlayableManager.GetPlayerFactionKeyRemembered(playerId);
+		if (faction.IsEmpty())
+		{
+			LogSpectatorLockDiagnostic(string.Format("waiting: no current or remembered faction for player %1", playerId));
+			return false;
+		}
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		foreach (PS_PlayableContainer playable : m_PlayableManager.GetPlayablesSorted())
+		{
+			if (!playable || playable.GetDamageState() == EDamageState.DESTROYED || playable.GetFactionKey() != faction)
+				continue;
+
+			int targetPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
+			if (targetPlayerId < 1 || targetPlayerId == playerId)
+				continue;
+			if (playerManager && !playerManager.IsPlayerConnected(targetPlayerId))
+				continue;
+
+			return true;
+		}
+
+		LogSpectatorLockDiagnostic(string.Format("waiting: no connected living teammate for player %1 faction=%2", playerId, faction));
+		return false;
+	}
+
+	protected void LogSpectatorLockDiagnostic(string state)
+	{
+		if (m_sLastSpectatorLockDiagnostic == state)
+			return;
+
+		m_sLastSpectatorLockDiagnostic = state;
+		PrintFormat("[PS_SpecLock] CLIENT player=%1 %2", SCR_PlayerController.GetLocalPlayerId(), state);
 	}
 
 	void OnSpectatorFirstPersonLockChanged(bool locked)
 	{
 		if (locked && IsFirstPersonSpectatorLocked())
 		{
+			PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
+			if (view.IsActive())
+			{
+				int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
+				FactionKey localFaction = m_PlayableManager.GetSlotFactionForPlayer(localPlayerId);
+				if (localFaction.IsEmpty())
+					localFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(localPlayerId);
+				FactionKey targetFaction = m_PlayableManager.GetSlotFactionForPlayer(view.GetTargetPlayerId());
+				if (localFaction.IsEmpty() || targetFaction != localFaction)
+					PS_FirstPersonSpectatorView.StopIfActive();
+			}
+
 			if (m_MapEntity && m_MapEntity.IsOpen())
 				CloseMap();
 
@@ -979,25 +1092,16 @@ class PS_SpectatorMenu: MenuBase
 		{
 			SetSpectatorCameraInputLocked(true);
 			m_fLockedFirstPersonRetrySeconds = 2.0;
+			LogSpectatorLockDiagnostic("waiting: cannot choose target without playable manager");
 			return;
 		}
 
 		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 		if (view.IsActive())
 		{
-			int watcherPlayerId = SCR_PlayerController.GetLocalPlayerId();
-			FactionKey watcherFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(watcherPlayerId);
-			FactionKey targetFaction = m_PlayableManager.GetSlotFactionForPlayer(view.GetTargetPlayerId());
-			if (targetFaction.IsEmpty())
-				targetFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(view.GetTargetPlayerId());
-
-			if (!watcherFaction.IsEmpty() && watcherFaction == targetFaction)
-			{
-				m_fLockedFirstPersonRetrySeconds = 0;
-				return;
-			}
-
-			PS_FirstPersonSpectatorView.StopIfActive();
+			m_fLockedFirstPersonRetrySeconds = 0;
+			LogSpectatorLockDiagnostic(string.Format("active: watching player %1", view.GetTargetPlayerId()));
+			return;
 		}
 
 		SetSpectatorCameraInputLocked(true);
@@ -1011,7 +1115,9 @@ class PS_SpectatorMenu: MenuBase
 
 		m_fLockedFirstPersonRetrySeconds = 2.0;
 		int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
-		FactionKey localFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(localPlayerId);
+		FactionKey localFaction = m_PlayableManager.GetSlotFactionForPlayer(localPlayerId);
+		if (localFaction.IsEmpty())
+			localFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(localPlayerId);
 		if (localFaction.IsEmpty())
 			return;
 
@@ -1019,7 +1125,9 @@ class PS_SpectatorMenu: MenuBase
 		array<PS_PlayableContainer> playables = m_PlayableManager.GetPlayablesSorted();
 		foreach (PS_PlayableContainer playable : playables)
 		{
-			if (!playable || playable.GetDamageState() == EDamageState.DESTROYED || playable.GetFactionKey() != localFaction)
+			if (!playable || playable.GetDamageState() == EDamageState.DESTROYED)
+				continue;
+			if (playable.GetFactionKey() != localFaction)
 				continue;
 
 			int targetPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
@@ -1028,8 +1136,11 @@ class PS_SpectatorMenu: MenuBase
 			if (playerManager && !playerManager.IsPlayerConnected(targetPlayerId))
 				continue;
 
+			LogSpectatorLockDiagnostic(string.Format("requesting first person: player %1 -> teammate %2 playable=%3", localPlayerId, targetPlayerId, playable.GetRplId()));
 			if (RequestFirstPersonViewById(playable.GetRplId()))
 				return;
+
+			LogSpectatorLockDiagnostic(string.Format("request not queued: teammate %1 playable=%2", targetPlayerId, playable.GetRplId()));
 		}
 	}
 	
@@ -1061,7 +1172,60 @@ class PS_SpectatorMenu: MenuBase
 		if (IsFirstPersonSpectatorLocked())
 			return;
 
+		SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
+		if (mapEntity && mapEntity.IsOpen())
+		{
+			JumpCameraOnMap(mapEntity);
+			return;
+		}
+
 		MoveCamera(GetCursorWorldPos());
+	}
+
+	protected float GetSurfaceOrWaterY(BaseWorld world, float x, float z)
+	{
+		float surfaceY = world.GetSurfaceY(x, z);
+		float waterY = world.GetOceanBaseHeight();
+		if (surfaceY < waterY)
+			return waterY;
+
+		return surfaceY;
+	}
+
+	protected void JumpCameraOnMap(SCR_MapEntity mapEntity)
+	{
+		ArmaReforgerScripted game = GetGame();
+		BaseWorld world = game.GetWorld();
+		CameraManager cameraManager = game.GetCameraManager();
+		if (!world || !cameraManager)
+			return;
+
+		float worldX, worldY;
+		mapEntity.GetMapCursorWorldPosition(worldX, worldY);
+
+		vector worldMin, worldMax;
+		world.GetBoundBox(worldMin, worldMax);
+		if (worldX < worldMin[0] || worldX > worldMax[0] || worldY < worldMin[2] || worldY > worldMax[2])
+			return;
+
+		PS_ManualCameraSpectator specCam = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+		if (!specCam)
+			return;
+
+		vector camMat[4];
+		specCam.GetTransform(camMat);
+
+		float curSurfaceY = GetSurfaceOrWaterY(world, camMat[3][0], camMat[3][2]);
+		float heightAboveSurface = camMat[3][1] - curSurfaceY;
+		if (heightAboveSurface < 30.0)
+			heightAboveSurface = 30.0;
+
+		float destSurfaceY = GetSurfaceOrWaterY(world, worldX, worldY);
+		camMat[3] = Vector(worldX, destSurfaceY + heightAboveSurface, worldY);
+
+		specCam.SetLockEntity(null);
+		specCam.Detach();
+		specCam.SetTransform(camMat);
 	}
 	
 	void MoveCamera(vector worldPosition)

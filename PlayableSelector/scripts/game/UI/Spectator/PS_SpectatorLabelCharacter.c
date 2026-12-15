@@ -27,6 +27,21 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 	override bool UpdateMarker()
 	{
 		if (!super.UpdateMarker()) return false;
+
+		if (m_hManualMarkerComponent && PS_SpectatorMenu.s_SpectatorMenu)
+		{
+			PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
+			if (aliveList && m_eChimeraCharacter)
+			{
+				SCR_Faction faction = SCR_Faction.Cast(m_eChimeraCharacter.GetFaction());
+				if (faction && !aliveList.IsFactionSelected(faction))
+				{
+					m_wRootMarker.SetVisible(false);
+					return true;
+				}
+			}
+			m_wRootMarker.SetVisible(true);
+		}
 		
 		if (!m_bDead)
 		{

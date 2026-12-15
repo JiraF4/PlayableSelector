@@ -2264,9 +2264,28 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	bool GetSpectatorFactionLock()
 	{
-		if (!GetGame().GetPlayerController()) return true;
-		if (SCR_Global.IsAdmin(GetGame().GetPlayerController().GetPlayerId())) return false;
-		return m_SpectatorFactionLock;
+		if (!m_SpectatorFactionLock)
+			return false;
+
+		PlayerController pc = GetGame().GetPlayerController();
+		if (!pc)
+			return true;
+
+		int playerId = pc.GetPlayerId();
+		if (SCR_Global.IsAdmin(playerId))
+			return false;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (playableManager)
+		{
+			FactionKey faction = playableManager.GetSlotFactionForPlayer(playerId);
+			if (faction.IsEmpty())
+				faction = playableManager.GetPlayerFactionKeyRemembered(playerId);
+			if (faction.IsEmpty())
+				return false;
+		}
+
+		return true;
 	}
 
 	bool IsSpectatorFactionLockEnabled()

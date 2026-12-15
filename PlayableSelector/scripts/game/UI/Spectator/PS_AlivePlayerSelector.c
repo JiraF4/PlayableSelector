@@ -201,6 +201,10 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 	// --------------------------------------------------------------------------------------------------------------------------------
 	void OpenContext(SCR_ChimeraCharacter character)
 	{
+		PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
+		if (spectatorMenu && spectatorMenu.IsFirstPersonSpectatorLocked_C())
+			return;
+
 		MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
 		if (!menu)
 			return;
@@ -283,6 +287,9 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 	// -------------------- Buttons events --------------------
 	void AlivePlayerButtonClicked(SCR_ButtonBaseComponent playerButton)
 	{
+		if (m_mSpectatorMenu && m_mSpectatorMenu.IsFirstPersonSpectatorLocked_C())
+			return;
+
 		m_mSpectatorMenu.SetCameraCharacter(m_PlayableContainer.GetRplId());
 	}
 	

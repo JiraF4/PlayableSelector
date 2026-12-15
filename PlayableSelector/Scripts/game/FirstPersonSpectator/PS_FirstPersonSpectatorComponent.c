@@ -245,6 +245,8 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
     // --- server side ---
     protected ref array<int> m_aWatchers = {};      // players watching the owner of this component
     protected int m_iWatchedPlayerId = -1;          // player the owner of this component is watching
+    protected bool m_bWatchedBySpectatorContext;
+    protected bool m_bFactionLockWasEnabledWhenWatched;
 
     /*
         The owner's last full body schema and every delta on it since, in order, handed to a watcher that
@@ -355,15 +357,15 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         RequestStopSpectate();
     }
 
-    void RequestSpectate(int targetPlayerId)
+    void RequestSpectate(int targetPlayerId, bool enforceFactionLock = false)
     {
         if (targetPlayerId < 0)
             return;
 
         if (Replication.IsServer())
-            RPC_Server_RequestSpectate(targetPlayerId);
+            RPC_Server_RequestSpectate(targetPlayerId, enforceFactionLock);
         else
-            Rpc(RPC_Server_RequestSpectate, targetPlayerId);
+            Rpc(RPC_Server_RequestSpectate, targetPlayerId, enforceFactionLock);
     }
 
     /*
@@ -406,7 +408,8 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         }
 
         int watcherId = GetOwnerPlayerId();
-        if (watcherId < 0 || !CanWatch(watcherId, targetPlayerId))
+        bool enforceFactionLock = !m_bWatchedBySpectatorContext || (IsSpectatorFactionLockNowEnabled() && !m_bFactionLockWasEnabledWhenWatched);
+        if (watcherId < 0 || !CanWatch(watcherId, targetPlayerId, enforceFactionLock))
             return;
 
         PS_FirstPersonSpectatorComponent targetComp = FindByPlayerId(targetPlayerId);
@@ -453,10 +456,10 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         return PS_FirstPersonAccess.IsSpectator(playerId);
     }
 
-    static bool CanWatch(int watcherId, int targetPlayerId)
+    static bool CanWatch(int watcherId, int targetPlayerId, bool enforceFactionLock = true)
     {
         PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-        if (!gameMode || (!gameMode.IsSpectatorFactionLockEnabled() && !gameMode.GetSpectatorFirstPersonLock()))
+        if (!gameMode || !enforceFactionLock || !gameMode.IsSpectatorFactionLockEnabled() || !gameMode.GetSpectatorFirstPersonLock())
             return true;
 
         if (PS_FirstPersonAccess.IsPrivileged(watcherId))
@@ -473,27 +476,44 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             watcherFaction = playableManager.GetPlayerFactionKeyRemembered(watcherId);
 
         if (watcherFaction.IsEmpty())
-            return false;
+            return true;
 
         return watcherFaction == playableManager.GetSlotFactionForPlayer(targetPlayerId);
     }
 
+    protected bool IsSpectatorFactionLockNowEnabled()
+    {
+        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+        return gameMode && gameMode.IsSpectatorFactionLockEnabled() && gameMode.GetSpectatorFirstPersonLock();
+    }
+
     [RplRpc(RplChannel.Reliable, RplRcver.Server)]
-    protected void RPC_Server_RequestSpectate(int targetPlayerId)
+    protected void RPC_Server_RequestSpectate(int targetPlayerId, bool enforceFactionLock)
     {
         int watcherId = GetOwnerPlayerId();
-        if (watcherId == -1 || (!PS_FirstPersonAccess.IsPrivileged(watcherId) && !CanSpectate(watcherId)))
+        if (watcherId == -1)
+        {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=invalid watcher", watcherId, targetPlayerId);
             return;
+        }
+
+        if (!PS_FirstPersonAccess.IsPrivileged(watcherId) && !CanSpectate(watcherId))
+        {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=watcher is not spectator", watcherId, targetPlayerId);
+            return;
+        }
 
         // the operator owns the switch, and a request that arrives with it off changes nothing
         if (!IsEnabledByGameMode())
         {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=first person disabled", watcherId, targetPlayerId);
             SendOwnerNotification("#PS-FirstPerson_Disabled");
             return;
         }
 
         if (targetPlayerId == watcherId)
         {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=self target", watcherId, targetPlayerId);
             SendOwnerNotification("#PS-FirstPerson_SpectateSelfDenied");
             return;
         }
@@ -501,6 +521,7 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         PS_FirstPersonSpectatorComponent targetComp = FindByPlayerId(targetPlayerId);
         if (!targetComp)
         {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=target component missing", watcherId, targetPlayerId);
             SendOwnerNotification("#PS-FirstPerson_NotConnected");
             return;
         }
@@ -508,12 +529,14 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         // they are in the spectator themselves, so there is no first person to watch from
         if (CanSpectate(targetPlayerId))
         {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=target is spectator", watcherId, targetPlayerId);
             SendOwnerNotification("#PS-FirstPerson_NoSlot");
             return;
         }
 
-        if (!CanWatch(watcherId, targetPlayerId))
+        if (!CanWatch(watcherId, targetPlayerId, enforceFactionLock))
         {
+            PrintFormat("[PS_SpecLock] SERVER DENY watcher=%1 target=%2 reason=faction check failed enforce=%3", watcherId, targetPlayerId, enforceFactionLock);
             SendOwnerNotification("#PS-FirstPerson_OtherFaction");
             return;
         }
@@ -521,6 +544,8 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         ServerStopWatching();
 
         m_iWatchedPlayerId = targetPlayerId;
+        m_bWatchedBySpectatorContext = !enforceFactionLock;
+        m_bFactionLockWasEnabledWhenWatched = IsSpectatorFactionLockNowEnabled();
 
         PlayerManager playerManager = GetGame().GetPlayerManager();
         string targetName = playerManager.GetPlayerName(targetPlayerId);
@@ -530,6 +555,7 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         if (targetEntity)
             targetPosition = targetEntity.GetOrigin();
 
+		PrintFormat("[PS_SpecLock] SERVER ACCEPT watcher=%1 target=%2 enforceFactionLock=%3", watcherId, targetPlayerId, enforceFactionLock);
 
         if (IsOwnerLocal())
             RPC_Owner_SpectateStarted(targetPlayerId, targetName, targetPosition);
@@ -545,7 +571,7 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             return;
 
         // the same faction rule the stream applies, so the fallback cannot reach who the lock hides
-        if (!CanWatch(watcherId, targetPlayerId))
+        if (!CanWatch(watcherId, targetPlayerId, true))
         {
             SendOwnerNotification("#PS-FirstPerson_OtherFaction");
             return;
@@ -582,11 +608,6 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
     [RplRpc(RplChannel.Reliable, RplRcver.Server)]
     protected void RPC_Server_StopSpectate()
     {
-        int watcherId = GetOwnerPlayerId();
-        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-        if (gameMode && gameMode.GetSpectatorFirstPersonLock() && !PS_FirstPersonAccess.IsPrivileged(watcherId))
-            return;
-
         ServerStopWatching();
         SendOwnerSpectateStopped();
     }
@@ -596,6 +617,8 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
     {
 
         m_iWatchedPlayerId = -1;
+        m_bWatchedBySpectatorContext = false;
+        m_bFactionLockWasEnabledWhenWatched = false;
         SendOwnerSpectateStopped();
     }
 
@@ -610,6 +633,8 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             targetComp.ServerRemoveWatcher(GetOwnerPlayerId());
 
         m_iWatchedPlayerId = -1;
+        m_bWatchedBySpectatorContext = false;
+        m_bFactionLockWasEnabledWhenWatched = false;
     }
 
     protected void ServerDropAllWatchers()
@@ -630,10 +655,13 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         for (int i = m_aWatchers.Count() - 1; i >= 0; i--)
         {
             int watcherId = m_aWatchers[i];
-            if (CanWatch(watcherId, targetPlayerId))
+            PS_FirstPersonSpectatorComponent watcherComp = FindByPlayerId(watcherId);
+            bool enforceFactionLock = true;
+            if (watcherComp && watcherComp.m_bWatchedBySpectatorContext && watcherComp.m_bFactionLockWasEnabledWhenWatched)
+                enforceFactionLock = false;
+            if (CanWatch(watcherId, targetPlayerId, enforceFactionLock))
                 continue;
 
-            PS_FirstPersonSpectatorComponent watcherComp = FindByPlayerId(watcherId);
             if (watcherComp)
                 watcherComp.ServerOnTargetLost();
 

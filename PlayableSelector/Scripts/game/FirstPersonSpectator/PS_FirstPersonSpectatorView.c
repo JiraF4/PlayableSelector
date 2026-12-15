@@ -625,8 +625,8 @@ class PS_FirstPersonSpectatorView
         m_Camera.SetDirty(true);
 
         SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
-        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-        bool locked = gameMode && gameMode.GetSpectatorFirstPersonLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
+        PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.s_SpectatorMenu;
+        bool locked = spectatorMenu && spectatorMenu.IsFirstPersonSpectatorLocked_C();
         m_Camera.SetInputEnabled(!locked && (!mapEntity || !mapEntity.IsOpen()));
     }
 

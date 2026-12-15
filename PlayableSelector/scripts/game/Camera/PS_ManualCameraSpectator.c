@@ -309,6 +309,31 @@ class PS_ManualCameraSpectator : SCR_ManualCamera
 		SetTransform(mat);
 	}
 
+	void ResetCamera()
+	{
+		if (IsFirstPersonActive())
+			return;
+
+		ClearLockEntity();
+		Detach();
+
+		vector mat[4];
+		GetTransform(mat);
+		vector pos = mat[3];
+		vector angles = Math3D.MatrixToAngles(mat);
+		angles[1] = 0;
+		angles[2] = 0;
+		Math3D.AnglesToMatrix(angles, mat);
+		mat[3] = pos;
+		SetTransform(mat);
+
+		ResetComponents();
+
+		SCR_AdjustSpeedManualCameraComponent speedComp = SCR_AdjustSpeedManualCameraComponent.Cast(FindCameraComponent(SCR_AdjustSpeedManualCameraComponent));
+		if (speedComp)
+			speedComp.ResetSpeed();
+	}
+
 	void ~PS_ManualCameraSpectator()
 	{
 		ClearLockEntity();

@@ -108,7 +108,9 @@ PS_GameModeCoop : "{0F307326459A1395}Prefabs/MP/Modes/GameMode_Base.et" {
  m_iHardFreezeTime 10000
  m_iDisableTime 30000
  m_bDisableVanillaGroupMenu 1
+ m_SpectatorFactionLock 1
  m_bSpectatorFirstPerson 1
+ m_SpectatorFirstPersonLock 1
  m_bFreezeTimeShootingForbiden 1
  m_bHolsterWeapon 0
  {

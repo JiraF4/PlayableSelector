@@ -29,6 +29,11 @@ class PS_AlivePlayerList : ScriptedWidgetComponent
 	protected ref map<SCR_AIGroup, PS_AlivePlayerGroup> m_aAlivePlayerGroups = new map<SCR_AIGroup, PS_AlivePlayerGroup>();
 	protected ref map<SCR_Faction, PS_AliveFactionButton> m_aFactionButtons = new map<SCR_Faction, PS_AliveFactionButton>();
 	protected ref array<SCR_Faction> m_aSelectedFactions = {};
+
+	bool IsFactionSelected(SCR_Faction faction)
+	{
+		return m_aSelectedFactions.Contains(faction);
+	}
 	
 	ref ScriptInvokerBool m_OnShowDead = new ScriptInvokerBool();
 	ScriptInvokerBool GetOnShowDead()

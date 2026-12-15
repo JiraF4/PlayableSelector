@@ -19,6 +19,8 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 	protected OverlayWidget m_wOverlayCircle;
 	
 	protected ResourceName m_rIconImageSet = "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset";
+	protected ResourceName m_sMapNameLayout = "{309631BD54C6077A}UI/Spectator/SpectatorMapPlayerName.layout";
+	protected TextWidget m_wMapPlayerName;
 	protected PS_PlayableManager m_PlayableManager;
 	
 	protected ref Color m_cDeadColor = Color.Gray;
@@ -42,11 +44,6 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		
 		m_LabelEventHandler = PS_EventHandlerComponent.Cast(m_wLabelButton.FindHandler(PS_EventHandlerComponent));
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
-		{
-			return;
-		}
-		
 		m_LabelEventHandler.GetOnDoubleClick().Insert(AttachCamera);
 		m_LabelEventHandler.GetOnClick().Insert(LookCamera);
 	}
@@ -152,7 +149,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			return false;
 
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
+		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock() && !gameModeCoop.GetSpectatorFirstPersonLock())
 		{
 			if (!m_cPlayableComponent || !m_PlayableManager)
 				return false;
@@ -342,5 +339,64 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		{
 			m_wRoot.SetOpacity(0.6);
 		}
+	}
+
+	void ~PS_SpectatorLabelIconCharacter()
+	{
+		if (m_wMapPlayerName)
+			m_wMapPlayerName.RemoveFromHierarchy();
+	}
+
+	void UpdateMapName(SCR_MapEntity mapEntity, Widget mapFrame, float zoomThreshold = 0.002)
+	{
+		if (!mapEntity || !mapEntity.IsOpen() || !mapFrame || !m_eChimeraCharacter)
+		{
+			if (m_wMapPlayerName)
+				m_wMapPlayerName.SetVisible(false);
+			return;
+		}
+
+		if (mapEntity.GetCurrentZoom() > zoomThreshold)
+		{
+			if (m_wMapPlayerName)
+				m_wMapPlayerName.SetVisible(false);
+			return;
+		}
+
+		if (m_cPlayableComponent && PS_SpectatorMenu.s_SpectatorMenu)
+		{
+			PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
+			if (aliveList)
+			{
+				SCR_Faction faction = SCR_Faction.Cast(m_eChimeraCharacter.GetFaction());
+				if (faction && !aliveList.IsFactionSelected(faction))
+				{
+					if (m_wMapPlayerName)
+						m_wMapPlayerName.SetVisible(false);
+					return;
+				}
+			}
+		}
+
+		string playerName = GetStatusPlayerName_C();
+		if (playerName.IsEmpty())
+		{
+			if (m_wMapPlayerName)
+				m_wMapPlayerName.SetVisible(false);
+			return;
+		}
+
+		if (!m_wMapPlayerName)
+			m_wMapPlayerName = TextWidget.Cast(GetGame().GetWorkspace().CreateWidgets(m_sMapNameLayout, mapFrame));
+
+		if (!m_wMapPlayerName)
+			return;
+
+		vector pos = m_eChimeraCharacter.GetOrigin();
+		float screenX, screenY;
+		mapEntity.WorldToScreen(pos[0], pos[2], screenX, screenY, true);
+		FrameSlot.SetPos(m_wMapPlayerName, screenX, screenY + 14);
+		m_wMapPlayerName.SetText(playerName);
+		m_wMapPlayerName.SetVisible(true);
 	}
 }
