@@ -32,6 +32,7 @@ class PS_SpectatorMenu: MenuBase
 	protected Widget m_wAlivePlayerList;
 	protected Widget m_wSidesRatio;
 	protected Widget m_wSidesRatioFrame;
+	protected PS_SidesRation m_hSidesRation;
 	protected Widget m_wKillListFrame;
 	protected Widget m_wVoNOverlay;
 	protected TextWidget m_wGameTimerText;
@@ -245,6 +246,8 @@ class PS_SpectatorMenu: MenuBase
 		m_wMapFrame = FrameWidget.Cast(GetRootWidget().FindAnyWidget("MapFrame"));
 		m_wSidesRatioFrame = GetRootWidget().FindAnyWidget("SidesRatioFrame");
 		m_wSidesRatio = GetRootWidget().FindAnyWidget("SidesRatio");
+		if (m_wSidesRatioFrame)
+			m_hSidesRation = PS_SidesRation.Cast(SCR_WidgetTools.FindHandlerInChildren(m_wSidesRatioFrame, PS_SidesRation));
 		m_wGameTimerText = TextWidget.Cast(GetRootWidget().FindAnyWidget("GameTimerText"));
 		m_wVoNOverlay = GetRootWidget().FindAnyWidget("SpectatorVoNOverlay");
 		m_hSpectatorSettingsDialog = PS_SpectatorSettingsDialog.Cast(SCR_WidgetTools.FindHandlerInChildren(GetRootWidget(), PS_SpectatorSettingsDialog));
@@ -1034,7 +1037,7 @@ class PS_SpectatorMenu: MenuBase
 		m_wKillListFrame.SetVisible(visible);
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
 		m_wIconsFrame.SetVisible(visible && settings.ShowCharacterIcons);
-		m_wSidesRatioFrame.SetVisible(visible && settings.SidesRatioMode == 0);
+		UpdateSidesRatioVisibility(visible);
 		if (m_wVoNOverlay) m_wVoNOverlay.SetVisible(visible && settings.ShowVoNOverlay);
 		if (!visible)
 			ClearStatusTooltip_C(null);
@@ -1097,6 +1100,22 @@ class PS_SpectatorMenu: MenuBase
 			m_hSpectatorSettingsDialog.ResetToDefaults();
 	}
 
+	// The top strip (SidesRatioFrame) hosts both the sides-ratio bar and the game timer,
+	// which have independent settings: hiding the ratio must not hide the timer (and vice
+	// versa). The frame itself stays up while either element is shown, so no empty strip
+	// is left behind when both are hidden.
+	protected void UpdateSidesRatioVisibility(bool uiVisible)
+	{
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		bool ratioVisible = settings.SidesRatioMode == 0;
+		if (m_wSidesRatioFrame)
+			m_wSidesRatioFrame.SetVisible(uiVisible && (ratioVisible || settings.ShowGameTimer));
+		if (m_hSidesRation)
+			m_hSidesRation.SetRatioVisible(uiVisible && ratioVisible);
+		else if (m_wSidesRatio)
+			m_wSidesRatio.SetVisible(uiVisible && ratioVisible);
+	}
+
 	void ApplySpectatorSettings()
 	{
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
@@ -1112,8 +1131,7 @@ class PS_SpectatorMenu: MenuBase
 			m_hAlivePlayerList.SetShowDead(settings.ShowDeadPlayers);
 		if (m_wIconsFrame)
 			m_wIconsFrame.SetVisible(settings.ShowCharacterIcons && IsUIVisible());
-		if (m_wSidesRatioFrame)
-			m_wSidesRatioFrame.SetVisible(settings.SidesRatioMode == 0 && IsUIVisible());
+		UpdateSidesRatioVisibility(IsUIVisible());
 		if (m_wVoNOverlay)
 			m_wVoNOverlay.SetVisible(settings.ShowVoNOverlay && IsUIVisible());
 		if (!settings.ShowStatusTooltip)
