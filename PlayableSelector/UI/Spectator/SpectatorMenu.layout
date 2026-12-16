@@ -989,11 +989,11 @@ FrameWidgetClass {
       PositionX 0
       OffsetLeft -500
       PositionY 0
-      OffsetTop -300
+      OffsetTop -330
       SizeX 1000
       OffsetRight -500
-      SizeY 600
-      OffsetBottom -300
+      SizeY 660
+      OffsetBottom -330
       Alignment 0 0
      }
      {
@@ -1011,7 +1011,7 @@ FrameWidgetClass {
         SizeY 0
         OffsetBottom 0
        }
-       Color 0.12 0.12 0.12 1
+       Color 0.22 0.24 0.2 1
        Intensity 0.55
       }
       ImageWidgetClass "{8BC1820392AE4BA2}" {
@@ -1027,7 +1027,7 @@ FrameWidgetClass {
         SizeY 0
         OffsetBottom 0
        }
-       Color 0.01 0.012 0.01 0.4
+       Color 0.015 0.018 0.015 0.38
       }
       TextWidgetClass "{CA86156C0EFA4ACD}" {
        Name "SpectatorSettingsTitle"
@@ -1061,8 +1061,8 @@ FrameWidgetClass {
         OffsetTop 86
         SizeX -78
         OffsetRight 39
-        SizeY 3
-        OffsetBottom -89
+        SizeY 5
+        OffsetBottom -91
        }
        Color 0.91 0.42 0.12 1
       }
@@ -1075,8 +1075,8 @@ FrameWidgetClass {
          OffsetTop 100
          SizeX 922
          OffsetRight -961
-         SizeY 428
-         OffsetBottom -528
+         SizeY 482
+         OffsetBottom -582
         }
         components {
          SCR_GamepadScrollComponent "{765FF6232384427D}" {
@@ -1797,18 +1797,32 @@ FrameWidgetClass {
          }
         }
        }
+      ImageWidgetClass "{3AB3DA466E9862F5}" {
+       Name "SpectatorSettingsListEndLine"
+       Slot FrameWidgetSlot "{B37573A787A52F23}" {
+        PositionX 39
+        OffsetLeft 39
+        PositionY 594
+        OffsetTop 594
+        SizeX 922
+        OffsetRight -961
+        SizeY 1
+        OffsetBottom -595
+       }
+       Color 1 1 1 0.4
+      }
       HorizontalLayoutWidgetClass "{4F4F7056D9B0BFF1}" {
        Name "SpectatorSettingsFooter"
        Slot FrameWidgetSlot "{828B6B5CBAF1E742}" {
         Anchor 0 0 0 0
         PositionX 39
         OffsetLeft 39
-        PositionY 536
-        OffsetTop 536
+        PositionY 606
+        OffsetTop 606
         SizeX 600
         OffsetRight -639
         SizeY 28
-        OffsetBottom -564
+        OffsetBottom -634
        }
        {
         ButtonWidgetClass "{5A7B5330871A9E19}" : "{08CF3B69CB1ACBC4}UI/layouts/WidgetLibrary/Buttons/WLib_NavigationButton.layout" {
