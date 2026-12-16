@@ -1705,7 +1705,7 @@ FrameWidgetClass {
           "Horizontal Alignment" Left
           Color 1 1 1 1
          }
-         ButtonWidgetClass "{873E51D76899FBD8}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+         ButtonWidgetClass "{873E51D76899FBD8}" : "{4A41296C0E9A889F}UI/layouts/WidgetLibrary/WLib_Slider.layout" {
           Name "PS_XRayRange"
           Slot FrameWidgetSlot "{44899647B7C9DA02}" {
            PositionX 0
@@ -1718,16 +1718,15 @@ FrameWidgetClass {
            OffsetBottom -840
           }
           components {
-           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+           SCR_SliderComponent "{548294960C7399D9}" {
             m_sLabel "#PS_SpectatorSettings_XRayRange"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
-            m_aElementNames {
-             "100" "200" "300" "400" "500" "600" "700" "800" "900" "1000"
-             "1100" "1200" "1300" "1400" "1500" "1600" "1700" "1800" "1900" "2000"
-            }
-            m_bUseLightArrows 1
-            m_bCycleMode 1
-            m_bShowHints 0
+            m_fMinValue 100
+            m_fMaxValue 2000
+            m_fStep 100
+            m_fValue 1000
+            m_sFormatText "%1"
+            m_bRoundValue 1
            }
           }
          }

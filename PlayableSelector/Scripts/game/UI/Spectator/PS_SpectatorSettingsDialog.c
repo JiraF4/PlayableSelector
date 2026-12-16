@@ -5,8 +5,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 {
 	protected static const int XRAY_RANGE_MIN = 100;
 	protected static const int XRAY_RANGE_STEP = 100;
-	protected static const int XRAY_RANGE_MAX_INDEX = 19;
-	protected static const int XRAY_RANGE_DEFAULT_INDEX = 9;
+	protected static const int XRAY_RANGE_MAX = 2000;
+	protected static const int XRAY_RANGE_DEFAULT = 1000;
 
 	protected Widget m_wRoot;
 	protected SCR_SpinBoxComponent m_hPlayerListPinned;
@@ -21,7 +21,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 	protected SCR_SpinBoxComponent m_hSidesRatio;
 	protected SCR_SpinBoxComponent m_hShowStatusTooltip;
 	protected SCR_SpinBoxComponent m_hShowXRay;
-	protected SCR_SpinBoxComponent m_hXRayRange;
+	protected SCR_SliderComponent m_hXRayRange;
 	protected SCR_SpinBoxComponent m_hShowCameraSpeed;
 	protected SCR_InputButtonComponent m_hCloseHintButton;
 	protected SCR_InputButtonComponent m_hResetHintButton;
@@ -29,6 +29,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 	protected Widget m_wFocusBeforeOpen;
 	protected bool m_bResetLit;
 	protected bool m_bResetStateApplied;
+	protected bool m_bUpdatingXRayRange;
 
 	override void HandlerAttached(Widget w)
 	{
@@ -48,7 +49,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		m_hSidesRatio = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_SidesRatio", w);
 		m_hShowStatusTooltip = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowStatusTooltip", w);
 		m_hShowXRay = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowXRay", w);
-		m_hXRayRange = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_XRayRange", w);
+		m_hXRayRange = SCR_SliderComponent.GetSliderComponent("PS_XRayRange", w);
 		m_hShowCameraSpeed = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowCameraSpeed", w);
 
 		if (m_hPlayerListPinned)
@@ -76,7 +77,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hXRayRange)
-			m_hXRayRange.m_OnChanged.Insert(OnSettingChanged);
+		{
+			m_hXRayRange.m_OnChanged.Insert(OnXRayRangeChanged);
+			m_hXRayRange.GetOnChangedFinal().Insert(OnXRayRangeChangedFinal);
+		}
 		if (m_hShowCameraSpeed)
 			m_hShowCameraSpeed.m_OnChanged.Insert(OnSettingChanged);
 
@@ -125,7 +129,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hXRayRange)
-			m_hXRayRange.m_OnChanged.Remove(OnSettingChanged);
+		{
+			m_hXRayRange.m_OnChanged.Remove(OnXRayRangeChanged);
+			m_hXRayRange.GetOnChangedFinal().Remove(OnXRayRangeChangedFinal);
+		}
 		if (m_hShowCameraSpeed)
 			m_hShowCameraSpeed.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hCloseHintButton)
@@ -167,6 +174,9 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		if (!m_wRoot)
 			return;
 
+		// Persist the slider value even if its change-final event never fired
+		// (e.g. value changed only via keyboard steps).
+		PS_SpectatorSettings.Get().Save();
 		m_wRoot.SetVisible(false);
 		if (m_SpectatorMenu)
 			m_SpectatorMenu.OnSpectatorSettingsDialogClosed();
@@ -231,10 +241,17 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		SetIndexSpinBox(m_hSidesRatio, settings.SidesRatioMode, 1);
 		SetBooleanSpinBox(m_hShowStatusTooltip, settings.ShowStatusTooltip);
 		SetBooleanSpinBox(m_hShowXRay, settings.ShowXRay);
-		int xrayRangeIndex = (settings.XRayRange - XRAY_RANGE_MIN) / XRAY_RANGE_STEP;
-		if (xrayRangeIndex < 0 || xrayRangeIndex > XRAY_RANGE_MAX_INDEX)
-			xrayRangeIndex = XRAY_RANGE_DEFAULT_INDEX;
-		SetIndexSpinBox(m_hXRayRange, xrayRangeIndex, XRAY_RANGE_MAX_INDEX);
+		int xrayRange = settings.XRayRange;
+		if (xrayRange < XRAY_RANGE_MIN || xrayRange > XRAY_RANGE_MAX)
+			xrayRange = XRAY_RANGE_DEFAULT;
+		if (m_hXRayRange)
+		{
+			// SetValue fires m_OnChanged; the guard keeps the programmatic
+			// sync from re-saving the value it is about to display.
+			m_bUpdatingXRayRange = true;
+			m_hXRayRange.SetValue(xrayRange, false);
+			m_bUpdatingXRayRange = false;
+		}
 		SetBooleanSpinBox(m_hShowCameraSpeed, settings.ShowCameraSpeed);
 		UpdateResetButtonState();
 	}
@@ -295,13 +312,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			return;
 
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
-		if (spinBox == m_hXRayRange)
-		{
-			if (selectedItem < 0 || selectedItem > XRAY_RANGE_MAX_INDEX)
-				return;
-			settings.XRayRange = XRAY_RANGE_MIN + selectedItem * XRAY_RANGE_STEP;
-		}
-		else if (spinBox == m_hSidesRatio)
+		if (spinBox == m_hSidesRatio)
 		{
 			if (selectedItem < 0 || selectedItem > 1)
 				return;
@@ -347,6 +358,37 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_SpectatorMenu.ApplySpectatorSettings();
 	}
 
+	protected void OnXRayRangeChanged(SCR_SliderComponent slider, float value)
+	{
+		if (!slider || m_bUpdatingXRayRange)
+			return;
+
+		int range = Math.Round(value);
+		if (range < XRAY_RANGE_MIN)
+			range = XRAY_RANGE_MIN;
+		if (range > XRAY_RANGE_MAX)
+			range = XRAY_RANGE_MAX;
+
+		// Quantize to the slider step grid (100 m) in case of float drift.
+		range = XRAY_RANGE_MIN + ((range - XRAY_RANGE_MIN) / XRAY_RANGE_STEP) * XRAY_RANGE_STEP;
+
+		// Live-apply only: a slider drag fires this continuously, so the
+		// profile write is deferred to OnXRayRangeChangedFinal / Close.
+		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+		settings.XRayRange = range;
+		UpdateResetButtonState();
+		if (m_SpectatorMenu)
+			m_SpectatorMenu.ApplySpectatorSettings();
+	}
+
+	protected void OnXRayRangeChangedFinal(SCR_SliderComponent slider, float value)
+	{
+		if (!slider || m_bUpdatingXRayRange)
+			return;
+
+		PS_SpectatorSettings.Get().Save();
+	}
+
 	protected void OnCloseHintClicked(SCR_ButtonBaseComponent button)
 	{
 		Close();
@@ -385,7 +427,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		HideSpinBoxLabel(m_hShowCameraSpeed, "#PS_SpectatorSettings_ShowCameraSpeed");
 	}
 
-	protected void HideSpinBoxLabel(SCR_SpinBoxComponent spinBox, string labelKey)
+	protected void HideSpinBoxLabel(SCR_ChangeableComponentBase spinBox, string labelKey)
 	{
 		if (!spinBox)
 			return;
@@ -405,7 +447,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			if (text)
 			{
 				string current = text.GetText();
-				if (current == "SpinBox" || current == translatedLabel || current == labelKey)
+				if (current == "SpinBox" || current == "Slider" || current == translatedLabel || current == labelKey)
 					text.SetVisible(false);
 			}
 
