@@ -943,6 +943,44 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+   CustomStringTableItem "{943C70AC0B163DE4}" {
+    Id "PS-FirstPerson_LockedHint"
+    Target_en_us "Cannot exit"
+    Target_fr_fr "Sortie impossible"
+    Target_it_it "Uscita non disponibile"
+    Target_de_de "Ausstieg nicht möglich"
+    Target_es_es "No se puede salir"
+    Target_cs_cz "Odejít nelze"
+    Target_pl_pl "Nie można wyjść"
+    Target_ru_ru "Выйти нельзя"
+    Target_ja_jp "終了できません"
+    Target_ko_kr "종료할 수 없음"
+    Target_pt_br "Não é possível sair"
+    Target_zh_cn "无法退出"
+    Target_uk_ua "Вийти не можна"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
+   CustomStringTableItem "{669CDD8F3EF3D0B3}" {
+    Id "PS-FirstPerson_LockedHintXRay"
+    Target_en_us "Cannot exit · X-Ray %1 m"
+    Target_fr_fr "Sortie impossible · X-Ray %1 m"
+    Target_it_it "Uscita non disponibile · X-Ray %1 m"
+    Target_de_de "Ausstieg nicht möglich · X-Ray %1 m"
+    Target_es_es "No se puede salir · X-Ray %1 m"
+    Target_cs_cz "Odejít nelze · X-Ray %1 m"
+    Target_pl_pl "Nie można wyjść · X-Ray %1 m"
+    Target_ru_ru "Выйти нельзя · X-Ray %1 m"
+    Target_ja_jp "終了できません · X-Ray %1 m"
+    Target_ko_kr "종료할 수 없음 · X-Ray %1 m"
+    Target_pt_br "Não é possível sair · X-Ray %1 m"
+    Target_zh_cn "无法退出 · X-Ray %1 m"
+    Target_uk_ua "Вийти не можна · X-Ray %1 m"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
   CustomStringTableItem "{6F0BAC1E00000034}" {
    Id "PS-FirstPerson_NoSlot"
    Target_en_us "That player has no slot to watch."

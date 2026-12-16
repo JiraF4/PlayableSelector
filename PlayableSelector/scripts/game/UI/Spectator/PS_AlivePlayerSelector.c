@@ -202,23 +202,35 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 	void OpenContext(SCR_ChimeraCharacter character)
 	{
 		PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.Cast(GetGame().GetMenuManager().GetTopMenu());
-		if (spectatorMenu && spectatorMenu.IsFirstPersonSpectatorLocked_C())
-			return;
 
 		MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
 		if (!menu)
 			return;
-		
+
 		PS_PlayableComponent playableComponent = character.PS_GetPlayable();
-		
+		if (!playableComponent)
+			return;
+
 		int playerId = PS_PlayableManager.GetInstance().GetPlayerByPlayable(playableComponent.GetRplId());
+
+		// Locked first-person spectators may only switch the watched teammate, hiding the other side.
+		bool locked = spectatorMenu && spectatorMenu.IsFirstPersonSpectatorLocked_C();
+		if (locked && (playerId < 1 || spectatorMenu.IsLockedSpectatorEnemyFaction(playableComponent.GetFactionKey()) || spectatorMenu.IsFirstPersonViewTargetCurrent(playerId)))
+			return;
+
 		string playerName = PS_PlayableManager.GetInstance().GetPlayerName(playerId);
 		if (playerName == "")
 		{
 			playerName = playableComponent.GetName();
 		}
 		PS_ContextMenu contextMenu = PS_ContextMenu.CreateContextMenuOnMousePosition(menu.GetRootWidget(), playerName);
-		
+
+		if (locked)
+		{
+			contextMenu.ActionFirstPersonView(character).Insert(OnActionFirstPersonView);
+			return;
+		}
+
 		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
 		if (!attachComponent.GetTarget())
 			contextMenu.ActionAttachTo(character).Insert(OnActionAttachTo);
@@ -280,14 +292,19 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 		attachComponent.Detach();
 		
 		// the head lock only looked like their view; the stream is it
+		// Enforced like SetCameraCharacter, so the server applies the faction lock to this switch too.
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
-		spectatorMenu.RequestFirstPersonView(character);
+		spectatorMenu.RequestFirstPersonView(character, true);
 	}
 	
 	// -------------------- Buttons events --------------------
 	void AlivePlayerButtonClicked(SCR_ButtonBaseComponent playerButton)
 	{
-		if (m_mSpectatorMenu && m_mSpectatorMenu.IsFirstPersonSpectatorLocked_C())
+		if (!m_mSpectatorMenu || !m_PlayableContainer)
+			return;
+
+		// Locked first-person spectators may switch to a living teammate, but not across the faction lock.
+		if (m_mSpectatorMenu.IsLockedSpectatorEnemyFaction(m_PlayableContainer.GetFactionKey()))
 			return;
 
 		m_mSpectatorMenu.SetCameraCharacter(m_PlayableContainer.GetRplId());

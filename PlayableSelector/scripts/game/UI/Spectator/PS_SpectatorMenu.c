@@ -144,6 +144,30 @@ class PS_SpectatorMenu: MenuBase
 	{
 		return IsFirstPersonSpectatorLocked();
 	}
+
+	// Locked first-person spectators stay on their own side: true when the target faction is across
+	// the spectator faction lock. False outside the lock, when the faction lock is off, and when the
+	// watcher has no faction to lock to (the server's CanWatch allows the same cases).
+	bool IsLockedSpectatorEnemyFaction(FactionKey targetFaction)
+	{
+		if (!IsFirstPersonSpectatorLocked() || !m_GameMode || !m_GameMode.GetSpectatorFactionLock() || !m_PlayableManager)
+			return false;
+
+		int playerId = SCR_PlayerController.GetLocalPlayerId();
+		FactionKey watcherFaction = m_PlayableManager.GetSlotFactionForPlayer(playerId);
+		if (watcherFaction.IsEmpty())
+			watcherFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(playerId);
+		if (watcherFaction.IsEmpty())
+			return false;
+
+		return targetFaction != watcherFaction;
+	}
+
+	bool IsFirstPersonViewTargetCurrent(int targetPlayerId)
+	{
+		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
+		return view && view.IsActive() && view.GetTargetPlayerId() == targetPlayerId;
+	}
 	
 	void ReceivePing(int reporterId, vector position, RplId targetID)
 	{
@@ -386,15 +410,30 @@ class PS_SpectatorMenu: MenuBase
 		}
 		
 		PS_PlayableComponent playableComponent = character.PS_GetPlayable();
-		
+		if (!playableComponent)
+			return;
+
 		int playerId = PS_PlayableManager.GetInstance().GetPlayerByPlayable(playableComponent.GetRplId());
+
+		// Locked first-person spectators may only switch the watched teammate: the lock disables the
+		// free camera, so Attach/LookAt are dead actions, and the faction lock hides the other side.
+		bool locked = IsFirstPersonSpectatorLocked();
+		if (locked && (playerId < 1 || IsLockedSpectatorEnemyFaction(playableComponent.GetFactionKey()) || IsFirstPersonViewTargetCurrent(playerId)))
+			return;
+
 		string playerName = PS_PlayableManager.GetInstance().GetPlayerName(playerId);
 		if (playerName == "")
 		{
 			playerName = playableComponent.GetName();
 		}
 		PS_ContextMenu contextMenu = PS_ContextMenu.CreateContextMenuOnMousePosition(menu.GetRootWidget(), playerName);
-		
+
+		if (locked)
+		{
+			contextMenu.ActionFirstPersonView(character).Insert(OnActionFirstPersonView);
+			return;
+		}
+
 		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
 		if (!attachComponent.GetTarget())
 			contextMenu.ActionAttachTo(character).Insert(OnActionAttachTo);
@@ -445,18 +484,24 @@ class PS_SpectatorMenu: MenuBase
 	}
 	void OnActionFirstPersonView(PS_ContextAction contextAction, PS_ContextActionDataCharacter contextActionDataCharacter)
 	{
+		SCR_ChimeraCharacter targetCharacter = contextActionDataCharacter.GetCharacter();
+		PS_PlayableComponent targetPlayable = targetCharacter.PS_GetPlayable();
+		if (targetPlayable && IsLockedSpectatorEnemyFaction(targetPlayable.GetFactionKey()))
+			return;
+
 		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
 		if (!attachComponent)
 			return;
-		
+
 		SetLookTarget(null);
 		attachComponent.Detach();
-		
+
 		SCR_ChimeraCharacter character = contextActionDataCharacter.GetCharacter();
 
 		// the stream is the only first person there is. Whether the mission allows it is the server's
 		// answer, and it is the answer the watcher hears, not a head lock that only looks the same.
-		RequestFirstPersonView(character, false);
+		// Enforced like SetCameraCharacter, so the server applies the faction lock to this switch too.
+		RequestFirstPersonView(character, true);
 	}
 
 	bool RequestFirstPersonView(SCR_ChimeraCharacter character, bool enforceFactionLock = false)

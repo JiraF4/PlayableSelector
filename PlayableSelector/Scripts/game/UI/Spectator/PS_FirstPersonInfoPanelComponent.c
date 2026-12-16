@@ -75,9 +75,18 @@ class PS_FirstPersonInfoPanelComponent : SCR_ScriptedWidgetComponent
     {
         SetText(m_TargetNameW, view.GetTargetName());
 
+        PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.s_SpectatorMenu;
+        bool locked = spectatorMenu && spectatorMenu.IsFirstPersonSpectatorLocked_C();
+        bool xrayEnabled = m_XRay && m_XRay.IsEnabled();
+
         if (!view.HasSignal())
             SetText(m_TargetStatusW, "#PS-FirstPerson_WaitingForSignal");
-        else if (m_XRay && m_XRay.IsEnabled())
+        else if (locked && xrayEnabled)
+            SetText(m_TargetStatusW, WidgetManager.Translate("#PS-FirstPerson_LockedHintXRay", m_XRay.GetRange().ToString(1, 0)));
+        else if (locked)
+            // the exit hint would lie here: the lock keeps the watcher in someone's first person
+            SetText(m_TargetStatusW, "#PS-FirstPerson_LockedHint");
+        else if (xrayEnabled)
             SetText(m_TargetStatusW, string.Format("X-Ray  %1 m", m_XRay.GetRange().ToString(1, 0)));
         else
             // the only way back out that is always on screen; leaving also answers to V

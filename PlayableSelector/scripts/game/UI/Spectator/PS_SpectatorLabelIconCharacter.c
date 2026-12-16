@@ -101,7 +101,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			spectatorMenu.SetLookTarget(null);
 			attachComponent.Detach();
 			
-			spectatorMenu.RequestFirstPersonView(m_eChimeraCharacter);
+			spectatorMenu.RequestFirstPersonView(m_eChimeraCharacter, true);
 		}
 		
 		if (button == 0)

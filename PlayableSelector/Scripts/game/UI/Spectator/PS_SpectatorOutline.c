@@ -190,7 +190,16 @@ class PS_SpectatorOutline
             return;
 
         m_bFactionLocked = true;
-        m_sLockedFaction = playableManager.GetSlotFactionForPlayer(SCR_PlayerController.GetLocalPlayerId());
+        int playerId = SCR_PlayerController.GetLocalPlayerId();
+        m_sLockedFaction = playableManager.GetSlotFactionForPlayer(playerId);
+        if (m_sLockedFaction.IsEmpty())
+            m_sLockedFaction = playableManager.GetPlayerFactionKeyRemembered(playerId);
+        if (m_sLockedFaction.IsEmpty())
+        {
+            // no faction to lock to: outline everyone, like the server's CanWatch allows
+            m_bFactionLocked = false;
+            return;
+        }
     }
 
     protected bool IsOfLockedFaction(IEntity entity)
