@@ -734,7 +734,7 @@ StringTable {
   CustomStringTableItem "{AEB43CAD4C2345F2}" {
    Id "PS-EditorAttribute_GameModeCoop_DefenseRotation"
    Target_en_us "Defense rotation"
-   Target_ru_ru "Ротация обороны"
+   Target_ru_ru "Р РѕС‚Р°С†РёСЏ РѕР±РѕСЂРѕРЅС‹"
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
@@ -742,7 +742,7 @@ StringTable {
   CustomStringTableItem "{6A7F432AFA2A4422}" {
    Id "PS-EditorAttribute_GameModeCoop_DefenseRotation_Description"
    Target_en_us "The faction that was outnumbered in the previous round stays locked for its own players this round, so nobody defends twice in a row."
-   Target_ru_ru "Фракция, уступавшая в прошлом раунде, в этом раунде остаётся заблокированной для своих игроков — никто не обороняется дважды подряд."
+   Target_ru_ru "Р¤СЂР°РєС†РёСЏ, СѓСЃС‚СѓРїР°РІС€Р°СЏ РІ РїСЂРѕС€Р»РѕРј СЂР°СѓРЅРґРµ, РІ СЌС‚РѕРј СЂР°СѓРЅРґРµ РѕСЃС‚Р°С‘С‚СЃСЏ Р·Р°Р±Р»РѕРєРёСЂРѕРІР°РЅРЅРѕР№ РґР»СЏ СЃРІРѕРёС… РёРіСЂРѕРєРѕРІ вЂ” РЅРёРєС‚Рѕ РЅРµ РѕР±РѕСЂРѕРЅСЏРµС‚СЃСЏ РґРІР°Р¶РґС‹ РїРѕРґСЂСЏРґ."
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
@@ -750,7 +750,7 @@ StringTable {
   CustomStringTableItem "{01BD568C81B24CE6}" {
    Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown"
    Target_en_us "Defense rotation cooldown"
-   Target_ru_ru "Кулдаун ротации обороны"
+   Target_ru_ru "РљСѓР»РґР°СѓРЅ СЂРѕС‚Р°С†РёРё РѕР±РѕСЂРѕРЅС‹"
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
@@ -758,7 +758,7 @@ StringTable {
   CustomStringTableItem "{3268474EAEC742E4}" {
    Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown_Description"
    Target_en_us "How long after the slot stage opens the locked faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer."
-   Target_ru_ru "Сколько времени после открытия этапа слотов заблокированная фракция остаётся недоступной, затем снова открывается до конца раунда. 0 отключает таймер."
+   Target_ru_ru "РЎРєРѕР»СЊРєРѕ РІСЂРµРјРµРЅРё РїРѕСЃР»Рµ РѕС‚РєСЂС‹С‚РёСЏ СЌС‚Р°РїР° СЃР»РѕС‚РѕРІ Р·Р°Р±Р»РѕРєРёСЂРѕРІР°РЅРЅР°СЏ С„СЂР°РєС†РёСЏ РѕСЃС‚Р°С‘С‚СЃСЏ РЅРµРґРѕСЃС‚СѓРїРЅРѕР№, Р·Р°С‚РµРј СЃРЅРѕРІР° РѕС‚РєСЂС‹РІР°РµС‚СЃСЏ РґРѕ РєРѕРЅС†Р° СЂР°СѓРЅРґР°. 0 РѕС‚РєР»СЋС‡Р°РµС‚ С‚Р°Р№РјРµСЂ."
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
