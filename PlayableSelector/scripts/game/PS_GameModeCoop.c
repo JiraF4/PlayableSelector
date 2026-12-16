@@ -1392,6 +1392,32 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return m_iDefenseRotationCooldownMs;
 	}
 
+	void SetDefenseRotation(bool defenseRotation)
+	{
+		if (!Replication.IsServer())
+			return;
+		if (m_bDefenseRotation == defenseRotation)
+			return;
+
+		m_bDefenseRotation = defenseRotation;
+		Replication.BumpMe();
+		PS_DefenseRotationApplyToggles_S();
+	}
+
+	void SetDefenseRotationCooldownMs(int cooldownMs)
+	{
+		if (!Replication.IsServer())
+			return;
+		if (cooldownMs < 0)
+			cooldownMs = 0;
+		if (m_iDefenseRotationCooldownMs == cooldownMs)
+			return;
+
+		m_iDefenseRotationCooldownMs = cooldownMs;
+		Replication.BumpMe();
+		PS_DefenseRotationApplyToggles_S();
+	}
+
 	// No component means nothing was ever armed, so nothing can be locked.
 	bool IsDefenseRotationUnlocked()
 	{
@@ -1433,6 +1459,13 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
 		if (manager)
 			manager.ArmCooldown_S();
+	}
+
+	void PS_DefenseRotationApplyToggles_S()
+	{
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.ApplyToggles_S(this);
 	}
 
 	void PS_DefenseRotationCancelTimer()

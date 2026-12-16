@@ -731,6 +731,38 @@ StringTable {
    Author "OpenCode"
    LastChanged "OpenCode"
   }
+  CustomStringTableItem "{AEB43CAD4C2345F2}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation"
+   Target_en_us "Defense rotation"
+   Target_ru_ru "Ротация обороны"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{6A7F432AFA2A4422}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation_Description"
+   Target_en_us "The faction that was outnumbered in the previous round stays locked for its own players this round, so nobody defends twice in a row."
+   Target_ru_ru "Фракция, уступавшая в прошлом раунде, в этом раунде остаётся заблокированной для своих игроков — никто не обороняется дважды подряд."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{01BD568C81B24CE6}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown"
+   Target_en_us "Defense rotation cooldown"
+   Target_ru_ru "Кулдаун ротации обороны"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{3268474EAEC742E4}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown_Description"
+   Target_en_us "How long after the slot stage opens the locked faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer."
+   Target_ru_ru "Сколько времени после открытия этапа слотов заблокированная фракция остаётся недоступной, затем снова открывается до конца раунда. 0 отключает таймер."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
   CustomStringTableItem "{5EF9620B995D2494}" {
    Id "PS-EditorAttribute_MissionDescription_FactionEmpty"
    Target_en_us "Show to empty faction"

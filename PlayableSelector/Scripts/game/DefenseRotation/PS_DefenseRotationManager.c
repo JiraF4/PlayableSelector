@@ -97,6 +97,75 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	// Live toggle from the Game Master panel: adopt the game mode values without waiting for the next round.
+	void ApplyToggles_S(PS_GameModeCoop gameMode)
+	{
+		if (!Replication.IsServer() || !gameMode)
+			return;
+
+		bool wasEnabled = m_bEnabled;
+		m_GameModeCoop = gameMode;
+		m_bEnabled = gameMode.IsDefenseRotationEnabled();
+		m_iCooldownMs = gameMode.GetDefenseRotationCooldownMs();
+
+		if (!m_bEnabled)
+		{
+			if (wasEnabled)
+			{
+				CancelTimer();
+				PushUnlockToPlayers();
+				PrintFormat("[PS_DefenseRotation] DISABLED live faction=%1", m_sFactionKey);
+			}
+			return;
+		}
+
+		if (!wasEnabled)
+		{
+			Load();
+			if (gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
+				ArmCooldown_S();
+			else
+				PushToPlayers();
+			PrintFormat("[PS_DefenseRotation] ENABLED live faction=%1 locked=%2", m_sFactionKey, m_mGuids.Count());
+			return;
+		}
+
+		// Still enabled: a changed cooldown restarts the window while the lock is armed.
+		if (!m_bUnlocked && gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
+		{
+			CancelTimer();
+			ArmCooldown_S();
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void PushUnlockToPlayers()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (!playerManager)
+			return;
+
+		array<int> playerIds = new array<int>();
+		playerManager.GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			PlayerController playerController = playerManager.GetPlayerController(playerId);
+			if (!playerController)
+				continue;
+
+			PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(
+				playerController.FindComponent(PS_PlayableControllerComponent));
+			if (!playableController)
+				continue;
+
+			playableController.SetDefenseRotationState_S(playerId, false, m_sFactionKey);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	// Round end (BRIEFING -> GAME): the faction with strictly fewest slotted players becomes the locked one.
 	void Snapshot_S()
 	{
