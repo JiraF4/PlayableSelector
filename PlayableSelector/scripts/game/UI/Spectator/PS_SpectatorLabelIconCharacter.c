@@ -19,8 +19,6 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 	protected OverlayWidget m_wOverlayCircle;
 	
 	protected ResourceName m_rIconImageSet = "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset";
-	protected ResourceName m_sMapNameLayout = "{309631BD54C6077A}UI/Spectator/SpectatorMapPlayerName.layout";
-	protected TextWidget m_wMapPlayerName;
 	protected PS_PlayableManager m_PlayableManager;
 	
 	protected ref Color m_cDeadColor = Color.Gray;
@@ -341,29 +339,49 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		}
 	}
 
-	void ~PS_SpectatorLabelIconCharacter()
+	protected PS_SpectatorMapMarkerComponent ResolveMapMarker()
 	{
-		if (m_wMapPlayerName)
-			m_wMapPlayerName.RemoveFromHierarchy();
+		if (!m_eChimeraCharacter)
+			return null;
+
+		PS_SpectatorLabel label = PS_SpectatorLabel.Cast(m_eChimeraCharacter.FindComponent(PS_SpectatorLabel));
+		if (!label)
+			return null;
+
+		return label.GetMapMarkerComponent();
 	}
 
-	void UpdateMapName(SCR_MapEntity mapEntity, Widget mapFrame, float zoomThreshold = 0.002)
+	// zoomThreshold is in screen pixels per meter (SCR_MapEntity.GetCurrentZoom()
+	// spans roughly screenHeight/mapSize .. 20); names appear only when zoomed
+	// in past it, matching the RR player-label threshold.
+	// The name lives inside the marker widget (like ReforgerReplayV2 labels),
+	// so this only resolves the text and pushes it to the marker; positioning,
+	// rotation-free rendering and zoom font scaling belong to the marker.
+	void UpdateMapName(SCR_MapEntity mapEntity, Widget mapFrame, float zoomThreshold = 0.25, bool forceShow = false)
 	{
-		if (!mapEntity || !mapEntity.IsOpen() || !mapFrame || !m_eChimeraCharacter)
+		PS_SpectatorMapMarkerComponent marker = ResolveMapMarker();
+		if (!marker)
+			return;
+
+		if (!PS_SpectatorSettings.Get().ShowMapPlayerNames)
 		{
-			if (m_wMapPlayerName)
-				m_wMapPlayerName.SetVisible(false);
+			marker.SetLabel("");
 			return;
 		}
 
-		if (mapEntity.GetCurrentZoom() > zoomThreshold)
+		if (!mapEntity || (!forceShow && !mapEntity.IsOpen()) || !m_eChimeraCharacter)
 		{
-			if (m_wMapPlayerName)
-				m_wMapPlayerName.SetVisible(false);
+			marker.SetLabel("");
 			return;
 		}
 
-		if (m_cPlayableComponent && PS_SpectatorMenu.s_SpectatorMenu)
+		if (mapEntity.GetCurrentZoom() < zoomThreshold)
+		{
+			marker.SetLabel("");
+			return;
+		}
+
+		if (!forceShow && m_cPlayableComponent && PS_SpectatorMenu.s_SpectatorMenu)
 		{
 			PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
 			if (aliveList)
@@ -371,8 +389,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 				SCR_Faction faction = SCR_Faction.Cast(m_eChimeraCharacter.GetFaction());
 				if (faction && !aliveList.IsFactionSelected(faction))
 				{
-					if (m_wMapPlayerName)
-						m_wMapPlayerName.SetVisible(false);
+					marker.SetLabel("");
 					return;
 				}
 			}
@@ -381,30 +398,10 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		string playerName = GetStatusPlayerName_C();
 		if (playerName.IsEmpty())
 		{
-			if (m_wMapPlayerName)
-				m_wMapPlayerName.SetVisible(false);
+			marker.SetLabel("");
 			return;
 		}
 
-		if (!m_wMapPlayerName)
-			m_wMapPlayerName = TextWidget.Cast(GetGame().GetWorkspace().CreateWidgets(m_sMapNameLayout, mapFrame));
-
-		if (!m_wMapPlayerName)
-			return;
-
-		vector pos = m_eChimeraCharacter.GetOrigin();
-		float screenX, screenY;
-		mapEntity.WorldToScreen(pos[0], pos[2], screenX, screenY, true);
-		WorkspaceWidget ws = GetGame().GetWorkspace();
-		float nameX = screenX;
-		float nameY = screenY + 14;
-		if (ws)
-		{
-			nameX = ws.DPIUnscale(screenX);
-			nameY = ws.DPIUnscale(screenY) + 14;
-		}
-		FrameSlot.SetPos(m_wMapPlayerName, nameX, nameY);
-		m_wMapPlayerName.SetText(playerName);
-		m_wMapPlayerName.SetVisible(true);
+		marker.SetLabel(playerName);
 	}
 }

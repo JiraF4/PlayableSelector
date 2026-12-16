@@ -67,6 +67,9 @@ class PS_SpectatorMenu: MenuBase
 
 	protected PS_SpectatorLabelIcon m_SelectedLabel;
 	protected vector m_vSelectedPosition;
+	// Entity under the cursor on a map marker, so right-click map jump can
+	// stay out of the way of the marker context menu.
+	protected IEntity m_MapMarkerHoveredEntity;
 
 	// this menu is the overlay of both spectator cameras, so it drives the nameplate and X-Ray for either
 	protected ref PS_SpectatorOutline m_SpectatorXRay = new PS_SpectatorOutline();
@@ -129,6 +132,17 @@ class PS_SpectatorMenu: MenuBase
 		m_SelectedLabel = target;
 		if (m_SelectedLabel)
 			m_SelectedLabel.SetSelected(true);
+	}
+
+	void SetMapMarkerHovered(IEntity entity)
+	{
+		m_MapMarkerHoveredEntity = entity;
+	}
+
+	void ClearMapMarkerHovered(IEntity entity)
+	{
+		if (m_MapMarkerHoveredEntity == entity)
+			m_MapMarkerHoveredEntity = null;
 	}
 	
 	/*
@@ -502,6 +516,68 @@ class PS_SpectatorMenu: MenuBase
 		// answer, and it is the answer the watcher hears, not a head lock that only looks the same.
 		// Enforced like SetCameraCharacter, so the server applies the faction lock to this switch too.
 		RequestFirstPersonView(character, true);
+	}
+
+	// Context menu for a playable vehicle opened from its map marker.
+	void OpenVehicleContext(Vehicle vehicle)
+	{
+		if (!vehicle || IsSpectatorSettingsOpen())
+			return;
+
+		// Locked first-person spectators have no free camera to attach or look with.
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
+		MenuBase menu = GetGame().GetMenuManager().GetTopMenu();
+		if (!menu || menu != this)
+			return;
+
+		string vehicleName = "";
+		SCR_EditableVehicleComponent editableVehicle = SCR_EditableVehicleComponent.Cast(vehicle.FindComponent(SCR_EditableVehicleComponent));
+		if (editableVehicle)
+		{
+			SCR_UIInfo uiInfo = editableVehicle.GetInfo();
+			if (uiInfo)
+				vehicleName = uiInfo.GetName();
+		}
+
+		PS_ContextMenu contextMenu = PS_ContextMenu.CreateContextMenuOnMousePosition(menu.GetRootWidget(), vehicleName);
+		if (!contextMenu)
+			return;
+
+		contextMenu.ActionAttachToVehicle(vehicle).Insert(OnVehicleAttachTo);
+		contextMenu.ActionLookAtVehicle(vehicle).Insert(OnVehicleLookAt);
+	}
+
+	void OnVehicleAttachTo(PS_ContextAction contextAction, PS_ContextActionDataVehicle contextActionDataVehicle)
+	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
+		PS_AttachManualCameraObserverComponent attachComponent = PS_AttachManualCameraObserverComponent.s_Instance;
+		if (!attachComponent)
+			return;
+
+		Vehicle vehicle = contextActionDataVehicle.GetVehicle();
+		if (!vehicle)
+			return;
+
+		if (attachComponent.GetTarget() == vehicle)
+			attachComponent.Detach();
+		else
+			attachComponent.AttachTo(vehicle);
+	}
+
+	void OnVehicleLookAt(PS_ContextAction contextAction, PS_ContextActionDataVehicle contextActionDataVehicle)
+	{
+		if (IsFirstPersonSpectatorLocked())
+			return;
+
+		Vehicle vehicle = contextActionDataVehicle.GetVehicle();
+		if (!vehicle)
+			return;
+
+		MoveCamera(vehicle.GetOrigin());
 	}
 
 	bool RequestFirstPersonView(SCR_ChimeraCharacter character, bool enforceFactionLock = false)
@@ -912,6 +988,8 @@ class PS_SpectatorMenu: MenuBase
 			if (charIcon)
 				charIcon.UpdateMapName(mapEntity, mapFrame);
 		}
+
+		spectatorLabelsManager.UpdateVehicleMarkers(mapEntity, false);
 	}
 	
 	void ChatToggle()
@@ -1200,6 +1278,10 @@ class PS_SpectatorMenu: MenuBase
 
 		MenuManager menuManager = GetGame().GetMenuManager();
 		if (menuManager && menuManager.GetTopMenu() != this)
+			return;
+
+		// Right-click over a map marker belongs to that marker's context menu.
+		if (m_MapMarkerHoveredEntity)
 			return;
 
 		JumpCameraOnMap(m_MapEntity);

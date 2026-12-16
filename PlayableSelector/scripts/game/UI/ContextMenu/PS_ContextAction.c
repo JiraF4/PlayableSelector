@@ -91,6 +91,18 @@ class PS_ContextActionDataCharacter : PS_ContextActionData {
 		return m_Character;
 	}
 }
+class PS_ContextActionDataVehicle : PS_ContextActionData {
+	protected Vehicle m_Vehicle;
+	void PS_ContextActionDataVehicle(Vehicle vehicle)
+	{
+		m_Vehicle = vehicle;
+	}
+	
+	Vehicle GetVehicle()
+	{
+		return m_Vehicle;
+	}
+}
 class PS_ContextActionDataPosition : PS_ContextActionData {
 	protected vector m_vPosition;
 	void PS_ContextActionDataPosition(vector position)

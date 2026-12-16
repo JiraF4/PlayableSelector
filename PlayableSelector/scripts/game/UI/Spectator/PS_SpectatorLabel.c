@@ -55,6 +55,11 @@ class PS_SpectatorLabel : ScriptComponent
 	{
 		return m_hLabelIcon;
 	}
+
+	PS_SpectatorMapMarkerComponent GetMapMarkerComponent()
+	{
+		return m_hMapMarkerComponent;
+	}
 	
 	void UpdateLabel()
 	{
@@ -82,22 +87,62 @@ class PS_SpectatorLabel : ScriptComponent
 	protected FrameWidget m_wMapFrame;
 	protected PS_ManualMarkerComponent m_hManualMarkerComponent;
 	protected PS_SpectatorMapMarkerComponent m_hMapMarkerComponent;
+	// Set by the Game Master driver in PS_SpectatorLabelsManager so the
+	// spectator faction lock and alive-list filter do not hide markers.
+	protected bool m_bForceShowAllFactions;
 
 	ResourceName GetMarkerPrefab()
 	{
 		return m_sMarkerPrefab;
 	}
 
+	void SetForceShowAllFactions(bool forceShow)
+	{
+		m_bForceShowAllFactions = forceShow;
+	}
+
+	//! Static full-screen frame the map markers live in; recreated whenever
+	//! the map menu is rebuilt (spectator reopen, editor map), unlike the
+	//! panning GetMapWidget() content widget.
+	protected Widget GetMapFrameWidget()
+	{
+		if (!m_MapEntity)
+			m_MapEntity = SCR_MapEntity.GetMapInstance();
+		if (!m_MapEntity)
+			return null;
+
+		Widget mapRoot = m_MapEntity.GetMapMenuRoot();
+		if (!mapRoot)
+			return null;
+
+		Widget frame = mapRoot.FindAnyWidget(SCR_MapConstants.MAP_FRAME_NAME);
+		if (frame)
+			return frame;
+
+		return mapRoot;
+	}
+
 	bool UpdateMarker()
 	{
 		if (!m_cMapMarkerConfig) return false;
-		if (!m_MapEntity || !m_MapEntity.IsOpen()) return false;
+		if (!m_MapEntity) return false;
+		// The GM driver sets force-show before calling; the editor map does
+		// not necessarily count as the fullscreen menu being open.
+		if (!m_bForceShowAllFactions && !m_MapEntity.IsOpen()) return false;
+
+		if (m_wRootMarker)
+		{
+			Widget currentFrame = GetMapFrameWidget();
+			if (currentFrame && m_wRootMarker.GetParent() != currentFrame)
+				RemoveMarker();
+		}
+
 		if (!m_wRootMarker) CreateMarker();
 		if (!m_wRootMarker) return false;
 
 		bool hiddenByFactionLock = false;
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
+		if (!m_bForceShowAllFactions && gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
 		{
 			SCR_ChimeraCharacter chimeraCharacter = SCR_ChimeraCharacter.Cast(GetOwner());
 			PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
@@ -109,9 +154,12 @@ class PS_SpectatorLabel : ScriptComponent
 			}
 		}
 
+		bool hiddenBySettings = !PS_SpectatorSettings.Get().ShowMapIcons;
+
 		if (m_hMapMarkerComponent)
 		{
 			m_hMapMarkerComponent.SetHiddenByFactionLock(hiddenByFactionLock);
+			m_hMapMarkerComponent.SetHiddenBySettings(hiddenBySettings);
 			m_hMapMarkerComponent.SetEntitySize(m_cMapMarkerConfig.m_fWorldSize);
 
 			vector origin = GetOwner().GetOrigin();
@@ -123,7 +171,7 @@ class PS_SpectatorLabel : ScriptComponent
 
 		if (!m_hManualMarkerComponent) return false;
 
-		if (hiddenByFactionLock)
+		if (hiddenByFactionLock || hiddenBySettings)
 			m_hManualMarkerComponent.SetOpacity(0);
 		else
 			m_hManualMarkerComponent.SetOpacity(1);
@@ -138,8 +186,7 @@ class PS_SpectatorLabel : ScriptComponent
 	void CreateMarker()
 	{
 		// Get map frame
-		Widget mapFrame = m_MapEntity.GetMapMenuRoot().FindAnyWidget(SCR_MapConstants.MAP_FRAME_NAME);
-		if (!mapFrame) mapFrame = m_MapEntity.GetMapMenuRoot();
+		Widget mapFrame = GetMapFrameWidget();
 		if (!mapFrame) return; // Somethig gone wrong
 		
 		// Create and init marker
@@ -149,6 +196,7 @@ class PS_SpectatorLabel : ScriptComponent
 		m_hMapMarkerComponent = PS_SpectatorMapMarkerComponent.Cast(m_wRootMarker.FindHandler(PS_SpectatorMapMarkerComponent));
 		if (m_hMapMarkerComponent)
 		{
+			m_hMapMarkerComponent.SetEntity(GetOwner());
 			m_hMapMarkerComponent.SetEntitySize(m_cMapMarkerConfig.m_fWorldSize);
 
 			SCR_ChimeraCharacter mapMarkerCharacter = SCR_ChimeraCharacter.Cast(GetOwner());

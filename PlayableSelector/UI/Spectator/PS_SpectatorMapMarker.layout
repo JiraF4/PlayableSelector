@@ -11,7 +11,7 @@ FrameWidgetClass {
  }
  "Z Order" 60
  Clipping False
- "Ignore Cursor" 1
+ "Ignore Cursor" 0
  components {
   PS_SpectatorMapMarkerComponent "{7B5E4C2A91D3F60A}" {
   }
@@ -184,6 +184,22 @@ FrameWidgetClass {
      Texture "{789DC92AF28E0AB1}UI/Imagesets/Characters/CharacterWrapperUI.imageset"
      Image "Medic"
      Size 128 128
+    }
+    TextWidgetClass "{7B5E4C2A91D3F61D}" {
+     Name "EntityNameText"
+     "Ignore Cursor" 1
+     "Z Order" 9
+     Slot FrameWidgetSlot "{7B5E4C2A91D3F61E}" {
+     }
+     Text ""
+     "Font Size" 14
+     "Min Font Size" 10
+     "Horizontal Alignment" Center
+     "Vertical Alignment" Bottom
+     FontProperties FontProperties "{7B5E4C2A91D3F61F}" {
+      Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+      OutlineSize 1
+     }
     }
    }
   }

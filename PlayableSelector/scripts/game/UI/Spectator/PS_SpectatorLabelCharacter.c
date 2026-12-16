@@ -12,6 +12,7 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 	protected SCR_ChimeraCharacter m_eChimeraCharacter;
 	protected SCR_CharacterControllerComponent m_ControllerComponent;
 	protected PS_PlayableContainer m_cPlayableComponent;
+	protected SCR_EditableCharacterComponent m_EditableCharacterComponent;
 	
 	protected ResourceName m_rIconImageSet = "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset";
 	
@@ -22,6 +23,8 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 		m_eChimeraCharacter = SCR_ChimeraCharacter.Cast(owner);
 		m_cPlayableComponent = PS_PlayableContainer.Cast(m_eChimeraCharacter.FindComponent(PS_PlayableContainer));
 		m_ControllerComponent = SCR_CharacterControllerComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_CharacterControllerComponent));
+		if (m_eChimeraCharacter)
+			m_EditableCharacterComponent = SCR_EditableCharacterComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_EditableCharacterComponent));
 	}
 
 	override ResourceName GetMarkerPrefab()
@@ -34,7 +37,7 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 		if (!super.UpdateMarker()) return false;
 
 		bool factionSelected = true;
-		if (PS_SpectatorMenu.s_SpectatorMenu)
+		if (!m_bForceShowAllFactions && PS_SpectatorMenu.s_SpectatorMenu)
 		{
 			PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
 			if (aliveList && m_eChimeraCharacter)
@@ -96,5 +99,49 @@ class PS_SpectatorLabelCharacter : PS_SpectatorLabel
 		}
 		
 		return true;
+	}
+
+	//! Player/role name for the map marker label, resolved without the
+	//! spectator label icon: in Game Master sessions that icon may never be
+	//! created (only the spectator menu creates it), so the GM driver reads
+	//! the name straight from the label instead.
+	string GetMapPlayerName()
+	{
+		if (!m_eChimeraCharacter)
+			return string.Empty;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (m_cPlayableComponent && playableManager)
+		{
+			int playerId = playableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0)
+				playerId = playableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0)
+			{
+				PlayerManager pm = GetGame().GetPlayerManager();
+				if (pm)
+					playerId = pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter);
+			}
+
+			string name;
+			if (playerId > 0)
+				name = playableManager.GetPlayerName(playerId);
+			if (name.IsEmpty())
+				name = m_cPlayableComponent.GetName();
+			if (!name.IsEmpty())
+				return name;
+		}
+
+		if (!m_EditableCharacterComponent)
+			m_EditableCharacterComponent = SCR_EditableCharacterComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_EditableCharacterComponent));
+
+		if (m_EditableCharacterComponent)
+		{
+			SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
+			if (uiInfo)
+				return uiInfo.GetName();
+		}
+
+		return string.Empty;
 	}
 };

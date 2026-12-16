@@ -345,6 +345,27 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 			new PS_ContextActionDataCharacter(character)
 		).GetOnOnContextAction();
 	}
+	PS_ScriptInvokerOnContextAction ActionAttachToVehicle(Vehicle vehicle)
+	{
+		string name = "#PS-ContextAction_AttachTo";
+		return AddAction(IMAGESET, "battleye_enabled", name, "",
+			new PS_ContextActionDataVehicle(vehicle)
+		).GetOnOnContextAction();
+	}
+	PS_ScriptInvokerOnContextAction ActionLookAtVehicle(Vehicle vehicle)
+	{
+		string name = "#PS-ContextAction_LookAt";
+		return AddAction(IMAGESET, "battleye_enabled", name, "",
+			new PS_ContextActionDataVehicle(vehicle)
+		).GetOnOnContextAction();
+	}
+	PS_ScriptInvokerOnContextAction ActionLookAtPosition(vector position)
+	{
+		string name = "#PS-ContextAction_LookAt";
+		return AddAction(IMAGESET, "battleye_enabled", name, "",
+			new PS_ContextActionDataPosition(position)
+		).GetOnOnContextAction();
+	}
 	void ActionCreatePrefab(vector position)
 	{
 		if (!PS_PlayersHelper.IsAdminOrServer())
