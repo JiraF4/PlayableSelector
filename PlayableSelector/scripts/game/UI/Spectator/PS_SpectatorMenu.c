@@ -90,10 +90,12 @@ class PS_SpectatorMenu: MenuBase
 	protected TextWidget m_wStatusHealthValue;
 	protected Widget m_wStatusHealthFill;
 	protected Widget m_wStatusHealthEmpty;
+	protected int m_iLastHealthPercent = -1;
 	protected Widget m_wStatusBloodRow;
 	protected TextWidget m_wStatusBloodValue;
 	protected Widget m_wStatusBloodFill;
 	protected Widget m_wStatusBloodEmpty;
+	protected int m_iLastBloodPercent = -1;
 	protected Widget m_wStatusConditionsRow;
 	protected Widget m_wStatusConditionsIcons;
 	protected TextWidget m_wStatusConditionsText;
@@ -1845,6 +1847,8 @@ class PS_SpectatorMenu: MenuBase
 			m_bStatusDetailsFilled = false;
 			m_sLastAIStateText = string.Empty;
 			m_sLastCallsignText = string.Empty;
+			m_iLastHealthPercent = -1;
+			m_iLastBloodPercent = -1;
 			ClearStatusConditionIcons_C();
 			m_StatusTooltipOwner = owner;
 		}
@@ -1866,6 +1870,8 @@ class PS_SpectatorMenu: MenuBase
 		m_bStatusDetailsFilled = false;
 		m_sLastAIStateText = string.Empty;
 		m_sLastCallsignText = string.Empty;
+		m_iLastHealthPercent = -1;
+		m_iLastBloodPercent = -1;
 		ClearStatusConditionIcons_C();
 
 		if (m_wStatusTooltip)
@@ -1938,22 +1944,23 @@ class PS_SpectatorMenu: MenuBase
 
 		// Callsign header line (same source as the GM tooltip header:
 		// SCR_CallsignBaseComponent.GetCallsignNames), hidden when unassigned.
-		string callsignText;
+		string callsignCacheKey;
+		string callsignFormat;
+		string company, platoon, squad, characterCallsign;
 		SCR_CallsignBaseComponent callsignComponent = SCR_CallsignBaseComponent.Cast(character.FindComponent(SCR_CallsignBaseComponent));
 		if (callsignComponent)
 		{
-			string company, platoon, squad, characterCallsign, callsignFormat;
 			if (callsignComponent.GetCallsignNames(company, platoon, squad, characterCallsign, callsignFormat) && !callsignFormat.IsEmpty())
-				callsignText = string.Format(callsignFormat, company, platoon, squad, characterCallsign);
+				callsignCacheKey = string.Format("%1|%2|%3|%4|%5", callsignFormat, company, platoon, squad, characterCallsign);
 		}
 
 		if (m_wStatusCallsign)
 		{
-			m_wStatusCallsign.SetVisible(!callsignText.IsEmpty());
-			if (!callsignText.IsEmpty() && callsignText != m_sLastCallsignText)
+			m_wStatusCallsign.SetVisible(!callsignCacheKey.IsEmpty());
+			if (!callsignCacheKey.IsEmpty() && callsignCacheKey != m_sLastCallsignText)
 			{
-				m_wStatusCallsign.SetText(callsignText);
-				m_sLastCallsignText = callsignText;
+				m_wStatusCallsign.SetTextFormat(callsignFormat, company, platoon, squad, characterCallsign);
+				m_sLastCallsignText = callsignCacheKey;
 			}
 		}
 
@@ -1968,9 +1975,14 @@ class PS_SpectatorMenu: MenuBase
 		if (showHealth)
 		{
 			float health = Math.Clamp(damageManager.GetHealthScaled(), 0.0, 1.0);
-			SetStatusBarValue_C(m_wStatusHealthFill, m_wStatusHealthEmpty, health);
-			if (m_wStatusHealthValue)
-				m_wStatusHealthValue.SetText(string.Format("%1%%", Math.Round(health * 100)));
+			int healthPercent = Math.Round(health * 100);
+			if (healthPercent != m_iLastHealthPercent)
+			{
+				SetStatusBarValue_C(m_wStatusHealthFill, m_wStatusHealthEmpty, healthPercent / 100.0);
+				if (m_wStatusHealthValue)
+					m_wStatusHealthValue.SetText(string.Format("%1%%", healthPercent));
+				m_iLastHealthPercent = healthPercent;
+			}
 		}
 
 		HitZone bloodHitZone;
@@ -1983,7 +1995,14 @@ class PS_SpectatorMenu: MenuBase
 		{
 			float bloodLevel = Math.InverseLerp(bloodHitZone.GetDamageStateThreshold(ECharacterBloodState.DESTROYED), 1.0, bloodHitZone.GetHealthScaled());
 			bloodLevel = Math.Clamp(bloodLevel, 0.0, 1.0);
-			SetStatusBarValue_C(m_wStatusBloodFill, m_wStatusBloodEmpty, bloodLevel);
+			int bloodPercent = Math.Round(bloodLevel * 100);
+			if (bloodPercent != m_iLastBloodPercent)
+			{
+				SetStatusBarValue_C(m_wStatusBloodFill, m_wStatusBloodEmpty, bloodPercent / 100.0);
+				if (m_wStatusBloodValue)
+					m_wStatusBloodValue.SetText(string.Format("%1%%", bloodPercent));
+				m_iLastBloodPercent = bloodPercent;
+			}
 			if (m_wStatusBloodFill)
 			{
 				bool isBleeding = charDamageManager && charDamageManager.IsBleeding();
@@ -1992,8 +2011,6 @@ class PS_SpectatorMenu: MenuBase
 				else
 					m_wStatusBloodFill.SetColor(Color.FromRGBA(226, 167, 65, 255));
 			}
-			if (m_wStatusBloodValue)
-				m_wStatusBloodValue.SetText(string.Format("%1%%", Math.Round(bloodLevel * 100)));
 		}
 
 		UpdateStatusConditions_C(damageManager, charDamageManager, controller, isDead);
@@ -2655,7 +2672,18 @@ class PS_SpectatorMenu: MenuBase
 		foreach (RplId vehicleId, PS_PlayableVehicleContainer container : vehicles)
 		{
 			if (m_mVehicleIcons.Contains(vehicleId))
-				continue;
+			{
+				PS_SpectatorLabelIconVehicle existingIcon = m_mVehicleIcons.Get(vehicleId);
+				Widget existingRoot;
+				if (existingIcon)
+					existingRoot = existingIcon.GetVehicleLabelRoot_C();
+				if (existingRoot && existingRoot.GetParent() == m_wIconsFrame)
+					continue;
+
+				if (existingIcon)
+					existingIcon.RemoveVehicleLabel_C();
+				m_mVehicleIcons.Remove(vehicleId);
+			}
 
 			Vehicle vehicle = ResolveVehicleEntity_C(vehicleId);
 			if (!vehicle)

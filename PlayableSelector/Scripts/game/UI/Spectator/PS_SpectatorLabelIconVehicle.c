@@ -50,6 +50,12 @@ class PS_SpectatorLabelIconVehicle : PS_SpectatorLabelIcon
 	}
 
 	//------------------------------------------------------------------------------------------------
+	Widget GetVehicleLabelRoot_C()
+	{
+		return m_wRoot;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void SetHiddenByLock_C(bool hidden)
 	{
 		m_bHiddenByLock = hidden;
