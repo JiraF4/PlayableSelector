@@ -84,6 +84,8 @@ class PS_SpectatorMenu: MenuBase
 	// Single shared hover status card (client-only, populated for the hovered character icon).
 	protected Widget m_wStatusTooltip;
 	protected RichTextWidget m_wStatusPlayerName;
+	protected RichTextWidget m_wStatusCallsign;
+	protected string m_sLastCallsignText;
 	protected Widget m_wStatusHealthRow;
 	protected TextWidget m_wStatusHealthValue;
 	protected Widget m_wStatusHealthFill;
@@ -100,6 +102,47 @@ class PS_SpectatorMenu: MenuBase
 	protected ref array<EDamageType> m_aLastActiveDamageTypes = {};
 	protected int m_iLastConditionMode = -1;
 	protected bool m_bLastTooltipUnconscious = false;
+	protected Widget m_wStatusFactionRow;
+	protected TextWidget m_wStatusFactionValue;
+	protected Widget m_wStatusWeaponsRow;
+	protected TextWidget m_wStatusWeaponsValue;
+	protected Widget m_wStatusAIStateRow;
+	protected TextWidget m_wStatusAIStateValue;
+	protected Widget m_wStatusIdentityNameRow;
+	protected TextWidget m_wStatusIdentityNameValue;
+	protected Widget m_wStatusBloodTypeRow;
+	protected TextWidget m_wStatusBloodTypeValue;
+	protected Widget m_wStatusBornRow;
+	protected TextWidget m_wStatusBornValue;
+	protected Widget m_wStatusBioBlock;
+	protected TextWidget m_wStatusBioValue;
+	protected Widget m_wStatusIdentityDividerWrap;
+	protected bool m_bStatusDetailsFilled = false;
+	protected string m_sLastAIStateText;
+
+	// Vehicle hover card + 3D vehicle label icons (client-only).
+	protected Widget m_wVehicleTooltip;
+	protected RichTextWidget m_wVehicleName;
+	protected Widget m_wVehicleArmorRow;
+	protected TextWidget m_wVehicleArmorValue;
+	protected Widget m_wVehicleArmorFill;
+	protected Widget m_wVehicleArmorEmpty;
+	protected Widget m_wVehicleFuelRow;
+	protected TextWidget m_wVehicleFuelValue;
+	protected Widget m_wVehicleFuelFill;
+	protected Widget m_wVehicleFuelEmpty;
+	protected Widget m_wVehicleSuppliesRow;
+	protected TextWidget m_wVehicleSuppliesValue;
+	protected Widget m_wVehicleDriverRow;
+	protected TextWidget m_wVehicleDriverValue;
+	protected Widget m_wVehicleGunnersRow;
+	protected TextWidget m_wVehicleGunnersValue;
+	protected Widget m_wVehiclePassengersRow;
+	protected TextWidget m_wVehiclePassengersValue;
+	protected PS_SpectatorLabelIconVehicle m_VehicleTooltipOwner;
+	protected ref map<RplId, PS_SpectatorLabelIconVehicle> m_mVehicleIcons = new map<RplId, PS_SpectatorLabelIconVehicle>();
+	protected float m_fVehicleIconSyncTime;
+	protected static const ResourceName VEHICLE_ICON_LAYOUT = "{9FD9111D53704027}UI/Spectator/SpectatorLabelIconVehicle.layout";
 	
 	static void ResetTarget()
 	{
@@ -270,6 +313,7 @@ class PS_SpectatorMenu: MenuBase
 		if (m_wStatusTooltip)
 		{
 			m_wStatusPlayerName = RichTextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusPlayerName"));
+			m_wStatusCallsign = RichTextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusCallsign"));
 			m_wStatusHealthRow = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthRow");
 			m_wStatusHealthValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusHealthValue"));
 			m_wStatusHealthFill = m_wStatusTooltip.FindAnyWidget("PS_StatusHealthFill");
@@ -281,8 +325,47 @@ class PS_SpectatorMenu: MenuBase
 			m_wStatusConditionsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsRow");
 			m_wStatusConditionsIcons = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsIcons");
 			m_wStatusConditionsText = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsText"));
+			m_wStatusFactionRow = m_wStatusTooltip.FindAnyWidget("PS_StatusFactionRow");
+			m_wStatusFactionValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusFactionValue"));
+			m_wStatusWeaponsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusWeaponsRow");
+			m_wStatusWeaponsValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusWeaponsValue"));
+			m_wStatusAIStateRow = m_wStatusTooltip.FindAnyWidget("PS_StatusAIStateRow");
+			m_wStatusAIStateValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusAIStateValue"));
+			m_wStatusIdentityNameRow = m_wStatusTooltip.FindAnyWidget("PS_StatusIdentityNameRow");
+			m_wStatusIdentityNameValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusIdentityNameValue"));
+			m_wStatusBloodTypeRow = m_wStatusTooltip.FindAnyWidget("PS_StatusBloodTypeRow");
+			m_wStatusBloodTypeValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusBloodTypeValue"));
+			m_wStatusBornRow = m_wStatusTooltip.FindAnyWidget("PS_StatusBornRow");
+			m_wStatusBornValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusBornValue"));
+			m_wStatusBioBlock = m_wStatusTooltip.FindAnyWidget("PS_StatusBioBlock");
+			m_wStatusBioValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusBioValue"));
+			m_wStatusIdentityDividerWrap = m_wStatusTooltip.FindAnyWidget("PS_StatusIdentityDividerWrap");
 			FrameSlot.SetSizeToContent(m_wStatusTooltip, true);
 			m_wStatusTooltip.SetVisible(false);
+		}
+
+		m_wVehicleTooltip = GetRootWidget().FindAnyWidget("PS_VehicleTooltip");
+		if (m_wVehicleTooltip)
+		{
+			m_wVehicleName = RichTextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleName"));
+			m_wVehicleArmorRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleArmorRow");
+			m_wVehicleArmorValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleArmorValue"));
+			m_wVehicleArmorFill = m_wVehicleTooltip.FindAnyWidget("PS_VehicleArmorFill");
+			m_wVehicleArmorEmpty = m_wVehicleTooltip.FindAnyWidget("PS_VehicleArmorEmpty");
+			m_wVehicleFuelRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelRow");
+			m_wVehicleFuelValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelValue"));
+			m_wVehicleFuelFill = m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelFill");
+			m_wVehicleFuelEmpty = m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelEmpty");
+			m_wVehicleSuppliesRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleSuppliesRow");
+			m_wVehicleSuppliesValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleSuppliesValue"));
+			m_wVehicleDriverRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleDriverRow");
+			m_wVehicleDriverValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleDriverValue"));
+			m_wVehicleGunnersRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleGunnersRow");
+			m_wVehicleGunnersValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleGunnersValue"));
+			m_wVehiclePassengersRow = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePassengersRow");
+			m_wVehiclePassengersValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePassengersValue"));
+			FrameSlot.SetSizeToContent(m_wVehicleTooltip, true);
+			m_wVehicleTooltip.SetVisible(false);
 		}
 		if (!m_DamageStateConfig)
 			m_DamageStateConfig = SCR_DamageStateConfig.Cast(SCR_BaseContainerTools.CreateInstanceFromPrefab(DAMAGE_STATE_CONFIG_PATH));
@@ -771,6 +854,8 @@ class PS_SpectatorMenu: MenuBase
 		// Clear static self-reference so that ResetTarget() and other external
 		// callers do not dereference a destroyed menu instance after close.
 		ClearStatusTooltip_C(null);
+		ClearVehicleTooltip_C(null);
+		m_mVehicleIcons.Clear();
 		s_SpectatorMenu = null;
 		SyncCameraWidgetVisibility(true);
 		
@@ -994,6 +1079,9 @@ class PS_SpectatorMenu: MenuBase
 				charIcon.UpdateMapName(mapEntity, mapFrame);
 		}
 
+		SyncVehicleIcons_C();
+		UpdateVehicleIcons_C();
+
 		spectatorLabelsManager.UpdateVehicleMarkers(mapEntity, false);
 	}
 	
@@ -1136,8 +1224,11 @@ class PS_SpectatorMenu: MenuBase
 		UpdateSidesRatioVisibility(IsUIVisible());
 		if (m_wVoNOverlay)
 			m_wVoNOverlay.SetVisible(settings.ShowVoNOverlay && IsUIVisible());
-		if (!settings.ShowStatusTooltip)
+		if (settings.StatusTooltipMode == 0)
+		{
 			ClearStatusTooltip_C(null);
+			ClearVehicleTooltip_C(null);
+		}
 		SyncCameraWidgetVisibility(IsUIVisible());
 		m_SpectatorXRay.SetEnabled(settings.ShowXRay);
 		m_SpectatorXRay.SetRange(settings.XRayRange);
@@ -1734,7 +1825,7 @@ class PS_SpectatorMenu: MenuBase
 		if (!owner || !m_wStatusTooltip)
 			return;
 
-		if (!IsUIVisible() || !PS_SpectatorSettings.Get().ShowStatusTooltip || IsSpectatorSettingsOpen() || (m_MapEntity && m_MapEntity.IsOpen()))
+		if (!IsUIVisible() || PS_SpectatorSettings.Get().StatusTooltipMode == 0 || IsSpectatorSettingsOpen() || (m_MapEntity && m_MapEntity.IsOpen()))
 		{
 			ClearStatusTooltip_C(null);
 			return;
@@ -1751,6 +1842,9 @@ class PS_SpectatorMenu: MenuBase
 			m_aLastActiveDamageTypes.Clear();
 			m_iLastConditionMode = -1;
 			m_bLastTooltipUnconscious = false;
+			m_bStatusDetailsFilled = false;
+			m_sLastAIStateText = string.Empty;
+			m_sLastCallsignText = string.Empty;
 			ClearStatusConditionIcons_C();
 			m_StatusTooltipOwner = owner;
 		}
@@ -1769,6 +1863,9 @@ class PS_SpectatorMenu: MenuBase
 		m_aLastActiveDamageTypes.Clear();
 		m_iLastConditionMode = -1;
 		m_bLastTooltipUnconscious = false;
+		m_bStatusDetailsFilled = false;
+		m_sLastAIStateText = string.Empty;
+		m_sLastCallsignText = string.Empty;
 		ClearStatusConditionIcons_C();
 
 		if (m_wStatusTooltip)
@@ -1839,6 +1936,27 @@ class PS_SpectatorMenu: MenuBase
 		if (m_wStatusPlayerName)
 			m_wStatusPlayerName.SetText(m_StatusTooltipOwner.GetStatusPlayerName_C());
 
+		// Callsign header line (same source as the GM tooltip header:
+		// SCR_CallsignBaseComponent.GetCallsignNames), hidden when unassigned.
+		string callsignText;
+		SCR_CallsignBaseComponent callsignComponent = SCR_CallsignBaseComponent.Cast(character.FindComponent(SCR_CallsignBaseComponent));
+		if (callsignComponent)
+		{
+			string company, platoon, squad, characterCallsign, callsignFormat;
+			if (callsignComponent.GetCallsignNames(company, platoon, squad, characterCallsign, callsignFormat) && !callsignFormat.IsEmpty())
+				callsignText = string.Format(callsignFormat, company, platoon, squad, characterCallsign);
+		}
+
+		if (m_wStatusCallsign)
+		{
+			m_wStatusCallsign.SetVisible(!callsignText.IsEmpty());
+			if (!callsignText.IsEmpty() && callsignText != m_sLastCallsignText)
+			{
+				m_wStatusCallsign.SetText(callsignText);
+				m_sLastCallsignText = callsignText;
+			}
+		}
+
 		DamageManagerComponent damageManager = DamageManagerComponent.Cast(character.FindComponent(DamageManagerComponent));
 		SCR_CharacterDamageManagerComponent charDamageManager = SCR_CharacterDamageManagerComponent.Cast(damageManager);
 		SCR_CharacterControllerComponent controller = m_StatusTooltipOwner.GetControllerComponent_C();
@@ -1879,6 +1997,7 @@ class PS_SpectatorMenu: MenuBase
 		}
 
 		UpdateStatusConditions_C(damageManager, charDamageManager, controller, isDead);
+		UpdateStatusDetails_C(character, m_StatusTooltipOwner);
 
 		m_wStatusTooltip.SetVisible(true);
 		PositionStatusTooltip_C(iconScreenPos);
@@ -2032,6 +2151,632 @@ class PS_SpectatorMenu: MenuBase
 			m_wStatusConditionsText.SetText(joined);
 		}
 		m_wStatusConditionsRow.SetVisible(true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! GM-style details for the character status card: static fields (faction,
+	//! weapons, identity block) are filled once per hover owner, AI state is
+	//! refreshed every frame. Data comes from the same components the editor
+	//! tooltip detail classes read, so no GM-only state is needed.
+	protected void UpdateStatusDetails_C(SCR_ChimeraCharacter character, PS_SpectatorLabelIconCharacter owner)
+	{
+		if (!character)
+			return;
+
+		// Compact mode keeps only the header (name/callsign) and vitals;
+		// all detail rows stay hidden and are refilled once back in extended.
+		if (PS_SpectatorSettings.Get().StatusTooltipMode < 2)
+		{
+			HideStatusDetailRows_C();
+			m_bStatusDetailsFilled = false;
+			return;
+		}
+
+		if (!m_bStatusDetailsFilled)
+		{
+			FillStatusStaticDetails_C(character, owner);
+			m_bStatusDetailsFilled = true;
+		}
+
+		UpdateStatusAIState_C(character);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HideStatusDetailRows_C()
+	{
+		if (m_wStatusFactionRow)
+			m_wStatusFactionRow.SetVisible(false);
+		if (m_wStatusWeaponsRow)
+			m_wStatusWeaponsRow.SetVisible(false);
+		if (m_wStatusAIStateRow)
+			m_wStatusAIStateRow.SetVisible(false);
+		if (m_wStatusIdentityNameRow)
+			m_wStatusIdentityNameRow.SetVisible(false);
+		if (m_wStatusBloodTypeRow)
+			m_wStatusBloodTypeRow.SetVisible(false);
+		if (m_wStatusBornRow)
+			m_wStatusBornRow.SetVisible(false);
+		if (m_wStatusBioBlock)
+			m_wStatusBioBlock.SetVisible(false);
+		if (m_wStatusIdentityDividerWrap)
+			m_wStatusIdentityDividerWrap.SetVisible(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FillStatusStaticDetails_C(SCR_ChimeraCharacter character, PS_SpectatorLabelIconCharacter owner)
+	{
+		if (m_wStatusFactionRow)
+			m_wStatusFactionRow.SetVisible(false);
+		if (m_wStatusWeaponsRow)
+			m_wStatusWeaponsRow.SetVisible(false);
+		if (m_wStatusIdentityNameRow)
+			m_wStatusIdentityNameRow.SetVisible(false);
+		if (m_wStatusBloodTypeRow)
+			m_wStatusBloodTypeRow.SetVisible(false);
+		if (m_wStatusBornRow)
+			m_wStatusBornRow.SetVisible(false);
+		if (m_wStatusBioBlock)
+			m_wStatusBioBlock.SetVisible(false);
+		if (m_wStatusIdentityDividerWrap)
+			m_wStatusIdentityDividerWrap.SetVisible(false);
+
+		bool showIdentitySection = false;
+
+		// Faction
+		SCR_Faction faction = SCR_Faction.Cast(character.GetFaction());
+		if (faction && m_wStatusFactionRow && m_wStatusFactionValue)
+		{
+			m_wStatusFactionValue.SetText(faction.GetFactionName());
+			m_wStatusFactionRow.SetVisible(true);
+		}
+
+		// Weapons (grenade slot skipped, same as SCR_WeaponsTooltipDetail)
+		BaseWeaponManagerComponent weaponManager = BaseWeaponManagerComponent.Cast(character.FindComponent(BaseWeaponManagerComponent));
+		if (weaponManager && m_wStatusWeaponsRow && m_wStatusWeaponsValue)
+		{
+			array<WeaponSlotComponent> weapons = {};
+			weaponManager.GetWeaponsSlots(weapons);
+
+			string weaponsText;
+			foreach (WeaponSlotComponent weapon : weapons)
+			{
+				if (!weapon || weapon.GetWeaponSlotType() == "grenade")
+					continue;
+
+				WeaponUIInfo info = WeaponUIInfo.Cast(weapon.GetUIInfo());
+				if (!info || info.GetName().IsEmpty())
+					continue;
+
+				if (!weaponsText.IsEmpty())
+					weaponsText += "\n";
+				weaponsText += info.GetName();
+			}
+
+			if (weaponsText.IsEmpty())
+				weaponsText = "#AR-Editor_TooltipDetail_Weapons_None";
+
+			m_wStatusWeaponsValue.SetText(weaponsText);
+			m_wStatusWeaponsRow.SetVisible(true);
+		}
+
+		SCR_IdentityManagerComponent identityManager = SCR_IdentityManagerComponent.GetInstance();
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(character);
+		int playerId = 0;
+		if (editable)
+			playerId = editable.GetPlayerID();
+
+		// Identity name (full name hidden for players when the game hides it)
+		if (m_wStatusIdentityNameRow && m_wStatusIdentityNameValue && !(playerId > 0 && identityManager && identityManager.ShowPlayerNameOnIdentityItem()))
+		{
+			SCR_CharacterIdentityComponent charIdentity = SCR_CharacterIdentityComponent.Cast(character.FindComponent(CharacterIdentityComponent));
+			if (charIdentity)
+			{
+				string format, fistName, alias, surName;
+				charIdentity.GetFormattedFullName(format, fistName, alias, surName);
+				if (!format.IsEmpty())
+				{
+					m_wStatusIdentityNameValue.SetTextFormat(format, fistName, alias, surName);
+					m_wStatusIdentityNameRow.SetVisible(true);
+					showIdentitySection = true;
+				}
+			}
+		}
+
+		// Blood type
+		if (identityManager && m_wStatusBloodTypeRow && m_wStatusBloodTypeValue)
+		{
+			SCR_ExtendedCharacterIdentityComponent extCharIdentity = SCR_ExtendedCharacterIdentityComponent.Cast(character.FindComponent(SCR_ExtendedCharacterIdentityComponent));
+			if (extCharIdentity)
+			{
+				SCR_ExtendedIdentity extIdentity = SCR_ExtendedIdentity.Cast(extCharIdentity.GetExtendedIdentity());
+				if (extIdentity)
+				{
+					SCR_UIInfo bloodInfo = identityManager.GetBloodTypeUIInfo(extIdentity.GetBloodType());
+					if (bloodInfo)
+					{
+						bloodInfo.SetNameTo(m_wStatusBloodTypeValue);
+						m_wStatusBloodTypeRow.SetVisible(true);
+						showIdentitySection = true;
+					}
+				}
+			}
+		}
+
+		SCR_ExtendedIdentityComponent extIdentityComponent = SCR_ExtendedIdentityComponent.Cast(character.FindComponent(SCR_ExtendedIdentityComponent));
+
+		// Born (creation day + place of origin)
+		if (identityManager && extIdentityComponent && m_wStatusBornRow && m_wStatusBornValue)
+		{
+			string bornText;
+			string format, day, month, year, age;
+			if (identityManager.GetCreationdayString(extIdentityComponent, format, day, month, year, age) && !format.IsEmpty())
+				bornText = string.Format(format, day, month, year, age);
+
+			SCR_ExtendedIdentity extIdentity = extIdentityComponent.GetExtendedIdentity();
+			if (extIdentity)
+			{
+				SCR_UIInfo placeInfo = extIdentity.GetPlaceOfOriginUIInfo();
+				if (placeInfo && !placeInfo.GetName().IsEmpty())
+				{
+					if (!bornText.IsEmpty())
+						bornText += "\n";
+					bornText += placeInfo.GetName();
+				}
+			}
+
+			if (!bornText.IsEmpty())
+			{
+				m_wStatusBornValue.SetText(bornText);
+				m_wStatusBornRow.SetVisible(true);
+				showIdentitySection = true;
+			}
+		}
+
+		// Bio
+		if (extIdentityComponent && m_wStatusBioBlock && m_wStatusBioValue)
+		{
+			SCR_IdentityBio bio = extIdentityComponent.GetIdentityBio();
+			if (bio && !bio.GetBioText().IsEmpty())
+			{
+				m_wStatusBioValue.SetText(bio.GetBioText());
+				m_wStatusBioBlock.SetVisible(true);
+				showIdentitySection = true;
+			}
+		}
+
+		if (m_wStatusIdentityDividerWrap)
+			m_wStatusIdentityDividerWrap.SetVisible(showIdentitySection);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateStatusAIState_C(SCR_ChimeraCharacter character)
+	{
+		if (!m_wStatusAIStateRow || !m_wStatusAIStateValue)
+			return;
+
+		string stateText;
+
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(character);
+		if (editable && editable.GetPlayerID() <= 0)
+		{
+			SCR_EditableGroupComponent group = SCR_EditableGroupComponent.Cast(editable);
+			if (!group)
+				group = SCR_EditableGroupComponent.Cast(editable.GetParentEntity());
+
+			if (group && group.GetOwner())
+			{
+				SCR_AIGroupInfoComponent groupInfo = SCR_AIGroupInfoComponent.Cast(group.GetOwner().FindComponent(SCR_AIGroupInfoComponent));
+				if (groupInfo)
+				{
+					EGroupControlMode mode = groupInfo.GetGroupControlMode();
+					if (mode == EGroupControlMode.IDLE || mode == EGroupControlMode.NONE)
+						stateText = "#AR-Editor_TooltipDetail_AiState_Idle";
+					else if (mode == EGroupControlMode.AUTONOMOUS)
+						stateText = "#AR-Editor_TooltipDetail_AiState_Autonomous";
+					else if (mode == EGroupControlMode.FOLLOWING_WAYPOINT)
+						stateText = "#AR-Editor_TooltipDetail_AiState_Order";
+				}
+			}
+		}
+
+		m_wStatusAIStateRow.SetVisible(!stateText.IsEmpty());
+		if (!stateText.IsEmpty() && stateText != m_sLastAIStateText)
+		{
+			m_wStatusAIStateValue.SetText(stateText);
+			m_sLastAIStateText = stateText;
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void ShowVehicleTooltip_C(PS_SpectatorLabelIconVehicle owner)
+	{
+		if (!owner || !m_wVehicleTooltip)
+			return;
+
+		if (!IsUIVisible() || PS_SpectatorSettings.Get().StatusTooltipMode == 0 || IsSpectatorSettingsOpen() || (m_MapEntity && m_MapEntity.IsOpen()))
+		{
+			ClearVehicleTooltip_C(null);
+			return;
+		}
+
+		if (!owner.IsStatusTooltipEligible_C())
+		{
+			ClearVehicleTooltip_C(owner);
+			return;
+		}
+
+		m_VehicleTooltipOwner = owner;
+		UpdateVehicleTooltip_C();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Clears the vehicle card only when owner is null or matches the active hover owner.
+	void ClearVehicleTooltip_C(PS_SpectatorLabelIconVehicle owner)
+	{
+		if (owner && m_VehicleTooltipOwner != owner)
+			return;
+
+		m_VehicleTooltipOwner = null;
+
+		if (m_wVehicleTooltip)
+			m_wVehicleTooltip.SetVisible(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateVehicleTooltip_C()
+	{
+		if (!m_VehicleTooltipOwner || !m_wVehicleTooltip)
+			return;
+
+		if (!IsUIVisible() || PS_SpectatorSettings.Get().StatusTooltipMode == 0 || IsSpectatorSettingsOpen() || (m_MapEntity && m_MapEntity.IsOpen()) || !m_VehicleTooltipOwner.IsStatusTooltipEligible_C())
+		{
+			ClearVehicleTooltip_C(null);
+			return;
+		}
+
+		Vehicle vehicle = m_VehicleTooltipOwner.GetVehicle_C();
+		if (!vehicle)
+		{
+			ClearVehicleTooltip_C(null);
+			return;
+		}
+
+		vector iconScreenPos;
+		if (!m_VehicleTooltipOwner.GetScreenPosition_C(iconScreenPos))
+		{
+			ClearVehicleTooltip_C(null);
+			return;
+		}
+
+		if (m_wVehicleName)
+			m_wVehicleName.SetText(m_VehicleTooltipOwner.GetVehicleName_C());
+
+		DamageManagerComponent damageManager = DamageManagerComponent.Cast(vehicle.FindComponent(DamageManagerComponent));
+		bool isDestroyed = damageManager && damageManager.GetState() == EDamageState.DESTROYED;
+
+		// Armor
+		bool showArmor = damageManager && damageManager.IsDamageHandlingEnabled() && !isDestroyed;
+		if (m_wVehicleArmorRow)
+			m_wVehicleArmorRow.SetVisible(showArmor);
+		if (showArmor)
+		{
+			float health = Math.Clamp(damageManager.GetHealthScaled(), 0.0, 1.0);
+			SetStatusBarValue_C(m_wVehicleArmorFill, m_wVehicleArmorEmpty, health);
+			if (m_wVehicleArmorValue)
+				m_wVehicleArmorValue.SetText(string.Format("%1%%", Math.Round(health * 100)));
+		}
+
+		// Fuel (fuel storage nodes ignored, same as the GM vehicle tooltip)
+		bool showFuel = false;
+		float fuelPercentage = 0.0;
+		if (!isDestroyed)
+		{
+			array<SCR_FuelManagerComponent> fuelManagers = {};
+			SCR_FuelManagerComponent.GetAllFuelManagers(vehicle, fuelManagers);
+			if (!fuelManagers.IsEmpty())
+			{
+				float totalFuel, totalMaxFuel;
+				SCR_FuelManagerComponent.GetTotalValuesOfFuelNodesOfFuelManagers(fuelManagers, totalFuel, totalMaxFuel, fuelPercentage, 0, SCR_EFuelNodeTypeFlag.IS_FUEL_STORAGE);
+				showFuel = totalMaxFuel > 0.0;
+			}
+		}
+		if (m_wVehicleFuelRow)
+			m_wVehicleFuelRow.SetVisible(showFuel);
+		if (showFuel)
+		{
+			fuelPercentage = Math.Clamp(fuelPercentage, 0.0, 1.0);
+			SetStatusBarValue_C(m_wVehicleFuelFill, m_wVehicleFuelEmpty, fuelPercentage);
+			if (m_wVehicleFuelValue)
+				m_wVehicleFuelValue.SetText(string.Format("%1%%", Math.Round(fuelPercentage * 100)));
+		}
+
+		// Compact mode shows vitals only (name + armor/fuel bars); supplies
+		// and compartments are extended-only.
+		bool extended = PS_SpectatorSettings.Get().StatusTooltipMode >= 2;
+
+		// Supplies (stored supplies by default, same as SCR_ResourceStorageTooltipDetail)
+		bool showSupplies = false;
+		string suppliesText;
+		if (extended && !isDestroyed)
+		{
+			SCR_ResourceComponent resourceComponent = SCR_ResourceComponent.FindResourceComponent(vehicle);
+			if (resourceComponent)
+			{
+				float stored, maxStored;
+				if (SCR_ResourceSystemHelper.GetStoredAndMaxResources(resourceComponent, stored, maxStored))
+				{
+					suppliesText = string.Format("%1 / %2", SCR_ResourceSystemHelper.SuppliesToString(stored), SCR_ResourceSystemHelper.SuppliesToString(maxStored));
+					showSupplies = true;
+				}
+			}
+		}
+		if (m_wVehicleSuppliesRow)
+			m_wVehicleSuppliesRow.SetVisible(showSupplies);
+		if (showSupplies && m_wVehicleSuppliesValue)
+			m_wVehicleSuppliesValue.SetText(suppliesText);
+
+		// Compartments: driver / gunners by name, passengers as occupied/total
+		SCR_BaseCompartmentManagerComponent compartmentManager = SCR_BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(SCR_BaseCompartmentManagerComponent));
+
+		string driverText;
+		bool showDriver = extended && !isDestroyed && compartmentManager && GetVehicleCompartmentText_C(compartmentManager, ECompartmentType.PILOT, driverText);
+		if (m_wVehicleDriverRow)
+			m_wVehicleDriverRow.SetVisible(showDriver);
+		if (showDriver && m_wVehicleDriverValue)
+			m_wVehicleDriverValue.SetText(driverText);
+
+		string gunnersText;
+		bool showGunners = extended && !isDestroyed && compartmentManager && GetVehicleCompartmentText_C(compartmentManager, ECompartmentType.TURRET, gunnersText);
+		if (m_wVehicleGunnersRow)
+			m_wVehicleGunnersRow.SetVisible(showGunners);
+		if (showGunners && m_wVehicleGunnersValue)
+			m_wVehicleGunnersValue.SetText(gunnersText);
+
+		bool showPassengers = false;
+		if (extended && !isDestroyed && compartmentManager && m_wVehiclePassengersValue)
+		{
+			array<BaseCompartmentSlot> compartments = {};
+			compartmentManager.GetCompartmentsOfType(compartments, ECompartmentType.CARGO);
+			int total = compartments.Count();
+			if (total > 0)
+			{
+				int occupied = 0;
+				foreach (BaseCompartmentSlot compartment : compartments)
+				{
+					if (compartment && compartment.GetOccupant())
+						occupied++;
+				}
+
+				m_wVehiclePassengersValue.SetTextFormat("#AR-Editor_TooltipDetail_CompartmentFill", occupied, total);
+				showPassengers = true;
+			}
+		}
+		if (m_wVehiclePassengersRow)
+			m_wVehiclePassengersRow.SetVisible(showPassengers);
+
+		m_wVehicleTooltip.SetVisible(true);
+		PositionVehicleTooltip_C(iconScreenPos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Joins occupant names (one per slot) for a compartment type. Returns
+	//! false when the vehicle has no compartments of the type.
+	protected bool GetVehicleCompartmentText_C(SCR_BaseCompartmentManagerComponent compartmentManager, ECompartmentType type, out string text)
+	{
+		text = string.Empty;
+		if (!compartmentManager)
+			return false;
+
+		array<BaseCompartmentSlot> compartments = {};
+		compartmentManager.GetCompartmentsOfType(compartments, type);
+		if (compartments.IsEmpty())
+			return false;
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+
+		foreach (BaseCompartmentSlot compartment : compartments)
+		{
+			if (!text.IsEmpty())
+				text += "\n";
+
+			IEntity occupant = compartment.GetOccupant();
+			if (!occupant)
+			{
+				text += "#AR-Editor_TooltipDetail_Compartment_Empty";
+				continue;
+			}
+
+			SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(occupant);
+			if (!editable)
+			{
+				text += "#AR-Editor_TooltipDetail_Compartment_Empty";
+				continue;
+			}
+
+			int playerId = editable.GetPlayerID();
+			if (playerId <= 0 || !playerManager)
+			{
+				text += editable.GetDisplayName();
+				continue;
+			}
+
+			string playerName;
+			SCR_PlayerNamesFilterCache namesCache = SCR_PlayerNamesFilterCache.GetInstance();
+			if (namesCache)
+				playerName = namesCache.GetPlayerDisplayName(playerId);
+
+			if (!playerName.IsEmpty())
+				text += string.Format("#AR-Editor_TooltipDetail_Compartment_Player", playerName);
+			else
+				text += editable.GetDisplayName();
+		}
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SyncVehicleIcons_C()
+	{
+		if (!m_wIconsFrame)
+			return;
+
+		float now = GetGame().GetWorld().GetWorldTime();
+		if (now - m_fVehicleIconSyncTime < 500.0)
+			return;
+		m_fVehicleIconSyncTime = now;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return;
+
+		map<RplId, ref PS_PlayableVehicleContainer> vehicles = playableManager.GetPlayableVehicles();
+		if (!vehicles)
+			return;
+
+		array<RplId> staleIds = {};
+		foreach (RplId vehicleId, PS_SpectatorLabelIconVehicle icon : m_mVehicleIcons)
+		{
+			if (!vehicles.Contains(vehicleId))
+				staleIds.Insert(vehicleId);
+		}
+
+		foreach (RplId staleId : staleIds)
+		{
+			PS_SpectatorLabelIconVehicle staleIcon = m_mVehicleIcons.Get(staleId);
+			if (staleIcon)
+				staleIcon.RemoveVehicleLabel_C();
+			m_mVehicleIcons.Remove(staleId);
+		}
+
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (!workspace)
+			return;
+
+		foreach (RplId vehicleId, PS_PlayableVehicleContainer container : vehicles)
+		{
+			if (m_mVehicleIcons.Contains(vehicleId))
+				continue;
+
+			Vehicle vehicle = ResolveVehicleEntity_C(vehicleId);
+			if (!vehicle)
+				continue; // not streamed yet, next sync retries
+
+			Widget root = workspace.CreateWidgets(VEHICLE_ICON_LAYOUT, m_wIconsFrame);
+			if (!root)
+				continue;
+
+			PS_SpectatorLabelIconVehicle icon = PS_SpectatorLabelIconVehicle.Cast(root.FindHandler(PS_SpectatorLabelIconVehicle));
+			if (!icon)
+			{
+				root.RemoveFromHierarchy();
+				continue;
+			}
+
+			icon.SetVehicle_C(vehicle, ResolveVehicleFaction_C(vehicle, container));
+			m_mVehicleIcons.Insert(vehicleId, icon);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateVehicleIcons_C()
+	{
+		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		bool factionLock = gameModeCoop && gameModeCoop.GetSpectatorFactionLock();
+
+		FactionKey ownFactionKey;
+		if (factionLock)
+		{
+			PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+			PlayerController playerController = GetGame().GetPlayerController();
+			if (playableManager && playerController)
+				ownFactionKey = playableManager.GetPlayerFactionKeyRemembered(playerController.GetPlayerId());
+		}
+
+		foreach (RplId vehicleId, PS_SpectatorLabelIconVehicle icon : m_mVehicleIcons)
+		{
+			if (!icon)
+				continue;
+
+			bool hiddenByLock = false;
+			if (factionLock)
+			{
+				SCR_Faction faction = icon.GetFaction_C();
+				if (faction && faction.GetFactionKey() != ownFactionKey)
+					hiddenByLock = true;
+			}
+
+			icon.SetHiddenByLock_C(hiddenByLock);
+			if (!hiddenByLock)
+				icon.Update();
+		}
+
+		UpdateVehicleTooltip_C();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected Vehicle ResolveVehicleEntity_C(RplId vehicleId)
+	{
+		if (vehicleId == RplId.Invalid())
+			return null;
+
+		RplComponent rplComponent = RplComponent.Cast(Replication.FindItem(vehicleId));
+		if (!rplComponent)
+			return null;
+
+		return Vehicle.Cast(rplComponent.GetEntity());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected SCR_Faction ResolveVehicleFaction_C(Vehicle vehicle, PS_PlayableVehicleContainer container)
+	{
+		if (container)
+		{
+			SCR_Faction containerFaction = container.GetFaction();
+			if (containerFaction)
+				return containerFaction;
+		}
+
+		if (!vehicle)
+			return null;
+
+		SCR_VehicleFactionAffiliationComponent affiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
+		if (!affiliation)
+			return null;
+
+		return SCR_Faction.Cast(affiliation.GetDefaultAffiliatedFaction());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PositionVehicleTooltip_C(vector iconScreenPos)
+	{
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		if (!ws || !m_wVehicleTooltip)
+			return;
+
+		float rawW, rawH;
+		m_wVehicleTooltip.GetScreenSize(rawW, rawH);
+		float cardW = ws.DPIUnscale(rawW);
+		float cardH = ws.DPIUnscale(rawH);
+		if (cardW <= 0)
+			cardW = 230.0;
+		if (cardH <= 0)
+			cardH = 180.0;
+
+		float screenW = ws.DPIUnscale(ws.GetWidth());
+		float screenH = ws.DPIUnscale(ws.GetHeight());
+		float margin = 8.0;
+
+		float posX = iconScreenPos[0] + STATUS_TOOLTIP_OFFSET_X;
+		if (posX + cardW > screenW - margin)
+			posX = iconScreenPos[0] - cardW - STATUS_TOOLTIP_OFFSET_X;
+		posX = Math.Clamp(posX, margin, Math.Max(margin, screenW - cardW - margin));
+
+		float posY = iconScreenPos[1] + STATUS_TOOLTIP_OFFSET_Y;
+		if (posY + cardH > screenH - margin)
+			posY = iconScreenPos[1] - cardH - STATUS_TOOLTIP_OFFSET_Y;
+		posY = Math.Clamp(posY, margin, Math.Max(margin, screenH - cardH - margin));
+
+		FrameSlot.SetPos(m_wVehicleTooltip, posX, posY);
 	}
 
 	//------------------------------------------------------------------------------------------------
