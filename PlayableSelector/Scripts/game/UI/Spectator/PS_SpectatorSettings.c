@@ -34,8 +34,9 @@ class PS_SpectatorSettings : ModuleGameSettings
 	[Attribute("0")]
 	int SidesRatioMode;
 
-	[Attribute("true", UIWidgets.CheckBox)]
-	bool ShowStatusTooltip = true;
+	// 0 = hidden, 1 = compact (name/callsign + vitals only), 2 = extended (all GM-style details)
+	[Attribute("2")]
+	int StatusTooltipMode = 2;
 
 	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCameraSpeed = true;
@@ -58,7 +59,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 			&& ShowVoNOverlay
 			&& ShowGameTimer
 			&& SidesRatioMode == 0
-			&& ShowStatusTooltip
+			&& StatusTooltipMode == 2
 			&& ShowCameraSpeed
 			&& !ShowXRay
 			&& XRayRange == 1000;
@@ -103,7 +104,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowVoNOverlay = true;
 		ShowGameTimer = true;
 		SidesRatioMode = 0;
-		ShowStatusTooltip = true;
+		StatusTooltipMode = 2;
 		ShowCameraSpeed = true;
 		ShowXRay = false;
 		XRayRange = 1000;

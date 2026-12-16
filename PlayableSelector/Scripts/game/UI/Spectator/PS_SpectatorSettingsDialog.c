@@ -239,7 +239,7 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		SetBooleanSpinBox(m_hShowVoNOverlay, settings.ShowVoNOverlay);
 		SetBooleanSpinBox(m_hShowGameTimer, settings.ShowGameTimer);
 		SetIndexSpinBox(m_hSidesRatio, settings.SidesRatioMode, 1);
-		SetBooleanSpinBox(m_hShowStatusTooltip, settings.ShowStatusTooltip);
+		SetIndexSpinBox(m_hShowStatusTooltip, settings.StatusTooltipMode, 2);
 		SetBooleanSpinBox(m_hShowXRay, settings.ShowXRay);
 		int xrayRange = settings.XRayRange;
 		if (xrayRange < XRAY_RANGE_MIN || xrayRange > XRAY_RANGE_MAX)
@@ -318,6 +318,12 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				return;
 			settings.SidesRatioMode = selectedItem;
 		}
+		else if (spinBox == m_hShowStatusTooltip)
+		{
+			if (selectedItem < 0 || selectedItem > 2)
+				return;
+			settings.StatusTooltipMode = selectedItem;
+		}
 		else
 		{
 			if (selectedItem < 0 || selectedItem > 1)
@@ -342,8 +348,6 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				settings.ShowVoNOverlay = enabled;
 			else if (spinBox == m_hShowGameTimer)
 				settings.ShowGameTimer = enabled;
-			else if (spinBox == m_hShowStatusTooltip)
-				settings.ShowStatusTooltip = enabled;
 			else if (spinBox == m_hShowXRay)
 				settings.ShowXRay = enabled;
 			else if (spinBox == m_hShowCameraSpeed)

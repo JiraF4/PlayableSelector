@@ -1634,7 +1634,7 @@ FrameWidgetClass {
             m_sLabel "#PS_SpectatorSettings_ShowStatusTooltip"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Compact" "#PS_SpectatorSettings_Extended"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
