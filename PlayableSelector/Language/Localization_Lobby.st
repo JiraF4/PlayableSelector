@@ -483,6 +483,38 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{AEB43CAD4C2345F2}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation"
+   Target_en_us "Defense rotation"
+   Target_ru_ru "Ротация обороны"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{6A7F432AFA2A4422}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation_Description"
+   Target_en_us "The faction that was outnumbered in the previous round stays locked for its own players this round, so nobody defends twice in a row."
+   Target_ru_ru "Фракция, уступавшая в прошлом раунде, в этом раунде остаётся заблокированной для своих игроков — никто не обороняется дважды подряд."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{01BD568C81B24CE6}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown"
+   Target_en_us "Defense rotation cooldown"
+   Target_ru_ru "Кулдаун ротации обороны"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{3268474EAEC742E4}" {
+   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown_Description"
+   Target_en_us "How long after the slot stage opens the locked faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer."
+   Target_ru_ru "Сколько времени после открытия этапа слотов заблокированная фракция остаётся недоступной, затем снова открывается до конца раунда. 0 отключает таймер."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
   CustomStringTableItem "{5F0AED380F307AC1}" {
    Id "PS-EditorAttribute_GameModeCoop_DisableLeaderSquadMarkers"
    Target_en_us "Disable squad leader markers"
@@ -534,6 +566,22 @@ StringTable {
    Modified 1642793547
    Author "zazul"
    LastChanged "SeskPC"
+  }
+  CustomStringTableItem "{8D42EFD5147D43FB}" {
+   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing"
+   Target_en_us "Allow anyone to join the faction command channel"
+   Target_ru_ru "Разрешить всем вход в командный канал фракции"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{CB3BE0114BC84D1C}" {
+   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing_Description"
+   Target_en_us "Any member of a faction may join its command channel at any time, not only squad leaders and not only during briefing."
+   Target_ru_ru "Любой член фракции может войти в её командный канал в любое время, а не только лидеры отрядов и не только на брифинге."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
   }
   CustomStringTableItem "{5EF9620B03413635}" {
    Id "PS-EditorAttribute_GameModeCoop_ReconnectTime"
@@ -711,54 +759,6 @@ StringTable {
    Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlotOnBriefing_Description"
    Target_en_us "Additionally allow squad leaders to release a squadmate's slot during the Briefing stage."
    Target_ru_ru "Дополнительно разрешает лидеру отряда освобождать слот сокомандника на этапе брифинга."
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{8D42EFD5147D43FB}" {
-   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing"
-   Target_en_us "Allow anyone to join the faction command channel"
-   Target_ru_ru "Разрешить всем вход в командный канал фракции"
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{CB3BE0114BC84D1C}" {
-   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing_Description"
-   Target_en_us "Any member of a faction may join its command channel at any time, not only squad leaders and not only during briefing."
-   Target_ru_ru "Любой член фракции может войти в её командный канал в любое время, а не только лидеры отрядов и не только на брифинге."
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{AEB43CAD4C2345F2}" {
-   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation"
-   Target_en_us "Defense rotation"
-   Target_ru_ru "Ротация обороны"
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{6A7F432AFA2A4422}" {
-   Id "PS-EditorAttribute_GameModeCoop_DefenseRotation_Description"
-   Target_en_us "The faction that was outnumbered in the previous round stays locked for its own players this round, so nobody defends twice in a row."
-   Target_ru_ru "Фракция, уступавшая в прошлом раунде, в этом раунде остаётся заблокированной для своих игроков — никто не обороняется дважды подряд."
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{01BD568C81B24CE6}" {
-   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown"
-   Target_en_us "Defense rotation cooldown"
-   Target_ru_ru "Кулдаун ротации обороны"
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{3268474EAEC742E4}" {
-   Id "PS-EditorAttribute_GameModeCoop_DefenseRotationCooldown_Description"
-   Target_en_us "How long after the slot stage opens the locked faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer."
-   Target_ru_ru "Сколько времени после открытия этапа слотов заблокированная фракция остаётся недоступной, затем снова открывается до конца раунда. 0 отключает таймер."
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
@@ -943,44 +943,44 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-   CustomStringTableItem "{943C70AC0B163DE4}" {
-    Id "PS-FirstPerson_LockedHint"
-    Target_en_us "Cannot exit"
-    Target_fr_fr "Sortie impossible"
-    Target_it_it "Uscita non disponibile"
-    Target_de_de "Ausstieg nicht möglich"
-    Target_es_es "No se puede salir"
-    Target_cs_cz "Odejít nelze"
-    Target_pl_pl "Nie można wyjść"
-    Target_ru_ru "Выйти нельзя"
-    Target_ja_jp "終了できません"
-    Target_ko_kr "종료할 수 없음"
-    Target_pt_br "Não é possível sair"
-    Target_zh_cn "无法退出"
-    Target_uk_ua "Вийти не можна"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
-   CustomStringTableItem "{669CDD8F3EF3D0B3}" {
-    Id "PS-FirstPerson_LockedHintXRay"
-    Target_en_us "Cannot exit · X-Ray %1 m"
-    Target_fr_fr "Sortie impossible · X-Ray %1 m"
-    Target_it_it "Uscita non disponibile · X-Ray %1 m"
-    Target_de_de "Ausstieg nicht möglich · X-Ray %1 m"
-    Target_es_es "No se puede salir · X-Ray %1 m"
-    Target_cs_cz "Odejít nelze · X-Ray %1 m"
-    Target_pl_pl "Nie można wyjść · X-Ray %1 m"
-    Target_ru_ru "Выйти нельзя · X-Ray %1 m"
-    Target_ja_jp "終了できません · X-Ray %1 m"
-    Target_ko_kr "종료할 수 없음 · X-Ray %1 m"
-    Target_pt_br "Não é possível sair · X-Ray %1 m"
-    Target_zh_cn "无法退出 · X-Ray %1 m"
-    Target_uk_ua "Вийти не можна · X-Ray %1 m"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
+  CustomStringTableItem "{943C70AC0B163DE4}" {
+   Id "PS-FirstPerson_LockedHint"
+   Target_en_us "Cannot exit"
+   Target_fr_fr "Sortie impossible"
+   Target_it_it "Uscita non disponibile"
+   Target_de_de "Ausstieg nicht möglich"
+   Target_es_es "No se puede salir"
+   Target_cs_cz "Odejít nelze"
+   Target_pl_pl "Nie można wyjść"
+   Target_ru_ru "Выйти нельзя"
+   Target_ja_jp "終了できません"
+   Target_ko_kr "종료할 수 없음"
+   Target_pt_br "Não é possível sair"
+   Target_zh_cn "无法退出"
+   Target_uk_ua "Вийти не можна"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{669CDD8F3EF3D0B3}" {
+   Id "PS-FirstPerson_LockedHintXRay"
+   Target_en_us "Cannot exit · X-Ray %1 m"
+   Target_fr_fr "Sortie impossible · X-Ray %1 m"
+   Target_it_it "Uscita non disponibile · X-Ray %1 m"
+   Target_de_de "Ausstieg nicht möglich · X-Ray %1 m"
+   Target_es_es "No se puede salir · X-Ray %1 m"
+   Target_cs_cz "Odejít nelze · X-Ray %1 m"
+   Target_pl_pl "Nie można wyjść · X-Ray %1 m"
+   Target_ru_ru "Выйти нельзя · X-Ray %1 m"
+   Target_ja_jp "終了できません · X-Ray %1 m"
+   Target_ko_kr "종료할 수 없음 · X-Ray %1 m"
+   Target_pt_br "Não é possível sair · X-Ray %1 m"
+   Target_zh_cn "无法退出 · X-Ray %1 m"
+   Target_uk_ua "Вийти не можна · X-Ray %1 m"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{6F0BAC1E00000034}" {
    Id "PS-FirstPerson_NoSlot"
    Target_en_us "That player has no slot to watch."
@@ -2264,44 +2264,6 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
-   CustomStringTableItem "{2E6FF5811E9DA1DD}" {
-    Id "PS_SpectatorSettings_ShowMapIcons"
-    Target_en_us "Show map icons"
-    Target_fr_fr "Afficher les icônes de la carte"
-    Target_it_it "Mostra icone della mappa"
-    Target_de_de "Kartensymbole anzeigen"
-    Target_es_es "Mostrar iconos del mapa"
-    Target_cs_cz "Zobrazit ikony na mapě"
-    Target_pl_pl "Pokaż ikony na mapie"
-    Target_ru_ru "Иконки на карте"
-    Target_ja_jp "マップアイコンを表示"
-    Target_ko_kr "지도 아이콘 표시"
-    Target_pt_br "Mostrar ícones do mapa"
-    Target_zh_cn "显示地图图标"
-    Target_uk_ua "Іконки на карті"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
-   CustomStringTableItem "{4B44EF6D133E76C3}" {
-    Id "PS_SpectatorSettings_ShowMapPlayerNames"
-    Target_en_us "Show player names on map"
-    Target_fr_fr "Afficher les noms des joueurs sur la carte"
-    Target_it_it "Mostra i nomi dei giocatori sulla mappa"
-    Target_de_de "Spielernamen auf der Karte anzeigen"
-    Target_es_es "Mostrar nombres de jugadores en el mapa"
-    Target_cs_cz "Zobrazit jména hráčů na mapě"
-    Target_pl_pl "Pokaż nazwy graczy na mapie"
-    Target_ru_ru "Никнеймы на карте"
-    Target_ja_jp "マップ上にプレイヤー名を表示"
-    Target_ko_kr "지도에 플레이어 이름 표시"
-    Target_pt_br "Mostrar nomes de jogadores no mapa"
-    Target_zh_cn "在地图上显示玩家名称"
-    Target_uk_ua "Нікнейми на карті"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
   CustomStringTableItem "{8531FC53753841DF}" {
    Id "PS_SpectatorSettings_ShowCharacterIcons"
    Target_en_us "Show character icons"
@@ -2355,6 +2317,44 @@ StringTable {
    Target_pt_br "Cronômetro da partida"
    Target_zh_cn "游戏计时器"
    Target_uk_ua "Таймер гри"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{2E6FF5811E9DA1DD}" {
+   Id "PS_SpectatorSettings_ShowMapIcons"
+   Target_en_us "Show map icons"
+   Target_fr_fr "Afficher les icônes de la carte"
+   Target_it_it "Mostra icone della mappa"
+   Target_de_de "Kartensymbole anzeigen"
+   Target_es_es "Mostrar iconos del mapa"
+   Target_cs_cz "Zobrazit ikony na mapě"
+   Target_pl_pl "Pokaż ikony na mapie"
+   Target_ru_ru "Иконки на карте"
+   Target_ja_jp "マップアイコンを表示"
+   Target_ko_kr "지도 아이콘 표시"
+   Target_pt_br "Mostrar ícones do mapa"
+   Target_zh_cn "显示地图图标"
+   Target_uk_ua "Іконки на карті"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{4B44EF6D133E76C3}" {
+   Id "PS_SpectatorSettings_ShowMapPlayerNames"
+   Target_en_us "Show player names on map"
+   Target_fr_fr "Afficher les noms des joueurs sur la carte"
+   Target_it_it "Mostra i nomi dei giocatori sulla mappa"
+   Target_de_de "Spielernamen auf der Karte anzeigen"
+   Target_es_es "Mostrar nombres de jugadores en el mapa"
+   Target_cs_cz "Zobrazit jména hráčů na mapě"
+   Target_pl_pl "Pokaż nazwy graczy na mapie"
+   Target_ru_ru "Никнеймы на карте"
+   Target_ja_jp "マップ上にプレイヤー名を表示"
+   Target_ko_kr "지도에 플레이어 이름 표시"
+   Target_pt_br "Mostrar nomes de jogadores no mapa"
+   Target_zh_cn "在地图上显示玩家名称"
+   Target_uk_ua "Нікнейми на карті"
    Modified 1796060000
    Author "Codex"
    LastChanged "Codex"
@@ -2416,25 +2416,6 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
-   CustomStringTableItem "{6B9C025F07787C42}" {
-    Id "PS_SpectatorSettings_XRayRange"
-    Target_en_us "X-Ray range, m"
-    Target_fr_fr "Portée X-Ray, m"
-    Target_it_it "Raggio X-Ray, m"
-    Target_de_de "X-Ray-Reichweite, m"
-    Target_es_es "Alcance X-Ray, m"
-    Target_cs_cz "Dosah X-Ray, m"
-    Target_pl_pl "Zasięg X-Ray, m"
-    Target_ru_ru "Дальність X-Ray, м"
-    Target_ja_jp "X線範囲、m"
-    Target_ko_kr "X-Ray 범위, m"
-    Target_pt_br "Alcance X-Ray, m"
-    Target_zh_cn "X-Ray 范围，m"
-    Target_uk_ua "Дальність X-Ray, м"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
   CustomStringTableItem "{35DC578F75F6461E}" {
    Id "PS_SpectatorSettings_SidesRatio"
    Target_en_us "Sides ratio"
@@ -2488,6 +2469,25 @@ StringTable {
    Target_pt_br "Configurações do espectador"
    Target_zh_cn "观察者设置"
    Target_uk_ua "Налаштування глядача"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{6B9C025F07787C42}" {
+   Id "PS_SpectatorSettings_XRayRange"
+   Target_en_us "X-Ray range, m"
+   Target_fr_fr "Portée X-Ray, m"
+   Target_it_it "Raggio X-Ray, m"
+   Target_de_de "X-Ray-Reichweite, m"
+   Target_es_es "Alcance X-Ray, m"
+   Target_cs_cz "Dosah X-Ray, m"
+   Target_pl_pl "Zasięg X-Ray, m"
+   Target_ru_ru "Дальність X-Ray, м"
+   Target_ja_jp "X線範囲、m"
+   Target_ko_kr "X-Ray 범위, m"
+   Target_pt_br "Alcance X-Ray, m"
+   Target_zh_cn "X-Ray 范围，m"
+   Target_uk_ua "Дальність X-Ray, м"
    Modified 1796060000
    Author "Codex"
    LastChanged "Codex"
