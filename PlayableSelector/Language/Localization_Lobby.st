@@ -613,6 +613,22 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{235FCBB7309D435A}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock"
+   Target_en_us "Lock spectators to their faction"
+   Target_ru_ru "Ограничить спектаторов своей фракцией"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{7E308CADA9FB418F}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock_Description"
+   Target_en_us "Regular spectators can spectate only players of their remembered faction. Administrators and Game Masters can spectate any faction."
+   Target_ru_ru "Обычные спектаторы могут наблюдать только за игроками своей запомненной фракции. Администраторы и Game Master не ограничены."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
   CustomStringTableItem "{6F0BAC1E00000037}" {
    Id "PS-EditorAttribute_GameModeCoop_SpectatorFirstPerson"
    Target_en_us "Allow first-person spectating"
@@ -667,22 +683,6 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
-  CustomStringTableItem "{235FCBB7309D435A}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock"
-   Target_en_us "Lock spectators to their faction"
-   Target_ru_ru "Ограничить спектаторов своей фракцией"
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
-  CustomStringTableItem "{7E308CADA9FB418F}" {
-   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock_Description"
-   Target_en_us "Regular spectators can spectate only players of their remembered faction. Administrators and Game Masters can spectate any faction."
-   Target_ru_ru "Обычные спектаторы могут наблюдать только за игроками своей запомненной фракции. Администраторы и Game Master не ограничены."
-   Modified 1797200000
-   Author "OpenCode"
-   LastChanged "OpenCode"
-  }
   CustomStringTableItem "{B8ECB1D77F4E46EF}" {
    Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlot"
    Target_en_us "Squad leader can kick a squadmate from a slot"
@@ -711,6 +711,22 @@ StringTable {
    Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlotOnBriefing_Description"
    Target_en_us "Additionally allow squad leaders to release a squadmate's slot during the Briefing stage."
    Target_ru_ru "Дополнительно разрешает лидеру отряда освобождать слот сокомандника на этапе брифинга."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{8D42EFD5147D43FB}" {
+   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing"
+   Target_en_us "Allow anyone to join the faction command channel"
+   Target_ru_ru "Разрешить всем вход в командный канал фракции"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{CB3BE0114BC84D1C}" {
+   Id "PS-EditorAttribute_GameModeCoop_PublicCommandBriefing_Description"
+   Target_en_us "Any member of a faction may join its command channel at any time, not only squad leaders and not only during briefing."
+   Target_ru_ru "Любой член фракции может войти в её командный канал в любое время, а не только лидеры отрядов и не только на брифинге."
    Modified 1797200000
    Author "OpenCode"
    LastChanged "OpenCode"
@@ -2159,6 +2175,63 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+  CustomStringTableItem "{E16D83CD795D47ED}" {
+   Id "PS_SpectatorSettings_ShowCameraSpeed"
+   Target_en_us "Camera speed indicator"
+   Target_fr_fr "Indicateur de vitesse de caméra"
+   Target_it_it "Indicatore velocità camera"
+   Target_de_de "Kamera-Geschwindigkeitsanzeige"
+   Target_es_es "Indicador de velocidad de cámara"
+   Target_cs_cz "Indikátor rychlosti kamery"
+   Target_pl_pl "Wskaźnik prędkości kamery"
+   Target_ru_ru "Индикатор скорости камеры"
+   Target_ja_jp "カメラ速度インジケーター"
+   Target_ko_kr "카메라 속도 표시기"
+   Target_pt_br "Indicador de velocidade da câmera"
+   Target_zh_cn "相机速度指示器"
+   Target_uk_ua "Індикатор швидкості камери"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+   CustomStringTableItem "{2E6FF5811E9DA1DD}" {
+    Id "PS_SpectatorSettings_ShowMapIcons"
+    Target_en_us "Show map icons"
+    Target_fr_fr "Afficher les icônes de la carte"
+    Target_it_it "Mostra icone della mappa"
+    Target_de_de "Kartensymbole anzeigen"
+    Target_es_es "Mostrar iconos del mapa"
+    Target_cs_cz "Zobrazit ikony na mapě"
+    Target_pl_pl "Pokaż ikony na mapie"
+    Target_ru_ru "Иконки на карте"
+    Target_ja_jp "マップアイコンを表示"
+    Target_ko_kr "지도 아이콘 표시"
+    Target_pt_br "Mostrar ícones do mapa"
+    Target_zh_cn "显示地图图标"
+    Target_uk_ua "Іконки на карті"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
+   CustomStringTableItem "{4B44EF6D133E76C3}" {
+    Id "PS_SpectatorSettings_ShowMapPlayerNames"
+    Target_en_us "Show player names on map"
+    Target_fr_fr "Afficher les noms des joueurs sur la carte"
+    Target_it_it "Mostra i nomi dei giocatori sulla mappa"
+    Target_de_de "Spielernamen auf der Karte anzeigen"
+    Target_es_es "Mostrar nombres de jugadores en el mapa"
+    Target_cs_cz "Zobrazit jména hráčů na mapě"
+    Target_pl_pl "Pokaż nazwy graczy na mapie"
+    Target_ru_ru "Никнеймы на карте"
+    Target_ja_jp "マップ上にプレイヤー名を表示"
+    Target_ko_kr "지도에 플레이어 이름 표시"
+    Target_pt_br "Mostrar nomes de jogadores no mapa"
+    Target_zh_cn "在地图上显示玩家名称"
+    Target_uk_ua "Нікнейми на карті"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
   CustomStringTableItem "{8531FC53753841DF}" {
    Id "PS_SpectatorSettings_ShowCharacterIcons"
    Target_en_us "Show character icons"
@@ -2389,24 +2462,5 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-   CustomStringTableItem "{E16D83CD795D47ED}" {
-    Id "PS_SpectatorSettings_ShowCameraSpeed"
-    Target_en_us "Camera speed indicator"
-    Target_cs_cz "Indikátor rychlosti kamery"
-    Target_de_de "Kamera-Geschwindigkeitsanzeige"
-    Target_es_es "Indicador de velocidad de cámara"
-    Target_fr_fr "Indicateur de vitesse de caméra"
-    Target_it_it "Indicatore velocità camera"
-    Target_ja_jp "カメラ速度インジケーター"
-    Target_ko_kr "카메라 속도 표시기"
-    Target_pl_pl "Wskaźnik prędkości kamery"
-    Target_pt_br "Indicador de velocidade da câmera"
-    Target_ru_ru "Индикатор скорости камеры"
-    Target_uk_ua "Індикатор швидкості камери"
-    Target_zh_cn "相机速度指示器"
-    Modified 1796060000
-    Author "Codex"
-    LastChanged "Codex"
-   }
  }
 }

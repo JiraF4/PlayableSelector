@@ -2393,6 +2393,21 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_bSquadLeaderKickSlotOnBriefing = squadLeaderKickSlotOnBriefing;
 	}
 
+	bool GetPublicCommandBriefing()
+	{
+		return m_bPublicCommandBriefing;
+	}
+	void SetPublicCommandBriefing(bool publicCommandBriefing)
+	{
+		RPC_SetPublicCommandBriefing(publicCommandBriefing);
+		Rpc(RPC_SetPublicCommandBriefing, publicCommandBriefing);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetPublicCommandBriefing(bool publicCommandBriefing)
+	{
+		m_bPublicCommandBriefing = publicCommandBriefing;
+	}
+
 	bool GetMarkersOnlyOnBriefing()
 	{
 		return m_bMarkersOnlyOnBriefing;
@@ -2583,6 +2598,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		writer.WriteBool(m_SpectatorFactionLock);
 		writer.WriteBool(m_bSquadLeaderKickSlot);
 		writer.WriteBool(m_bSquadLeaderKickSlotOnBriefing);
+		writer.WriteBool(m_bPublicCommandBriefing);
 
 		return true;
 	}
@@ -2601,6 +2617,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadBool(m_SpectatorFactionLock);
 		reader.ReadBool(m_bSquadLeaderKickSlot);
 		reader.ReadBool(m_bSquadLeaderKickSlotOnBriefing);
+		reader.ReadBool(m_bPublicCommandBriefing);
 
 		return true;
 	}
