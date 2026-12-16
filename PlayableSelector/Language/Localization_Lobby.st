@@ -667,6 +667,54 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+  CustomStringTableItem "{235FCBB7309D435A}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock"
+   Target_en_us "Lock spectators to their faction"
+   Target_ru_ru "Ограничить спектаторов своей фракцией"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{7E308CADA9FB418F}" {
+   Id "PS-EditorAttribute_GameModeCoop_SpectatorFactionLock_Description"
+   Target_en_us "Regular spectators can spectate only players of their remembered faction. Administrators and Game Masters can spectate any faction."
+   Target_ru_ru "Обычные спектаторы могут наблюдать только за игроками своей запомненной фракции. Администраторы и Game Master не ограничены."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{B8ECB1D77F4E46EF}" {
+   Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlot"
+   Target_en_us "Squad leader can kick a squadmate from a slot"
+   Target_ru_ru "Лидер отряда может выкинуть сокомандника из слота"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{D3ADA5B17C3A4CF8}" {
+   Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlot_Description"
+   Target_en_us "Squad leaders may release a squadmate's lobby slot. Admins can always free slots."
+   Target_ru_ru "Лидер отряда может освободить слот сокомандника в лобби. Администратор всегда может освободить слот."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{0CF3CFD84DD64A54}" {
+   Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlotOnBriefing"
+   Target_en_us "Allow squad leader slot kick on briefing"
+   Target_ru_ru "Разрешить лидеру отряда кик слота на брифинге"
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
+  CustomStringTableItem "{4AB8412A89124764}" {
+   Id "PS-EditorAttribute_GameModeCoop_SquadLeaderKickSlotOnBriefing_Description"
+   Target_en_us "Additionally allow squad leaders to release a squadmate's slot during the Briefing stage."
+   Target_ru_ru "Дополнительно разрешает лидеру отряда освобождать слот сокомандника на этапе брифинга."
+   Modified 1797200000
+   Author "OpenCode"
+   LastChanged "OpenCode"
+  }
   CustomStringTableItem "{5EF9620B995D2494}" {
    Id "PS-EditorAttribute_MissionDescription_FactionEmpty"
    Target_en_us "Show to empty faction"

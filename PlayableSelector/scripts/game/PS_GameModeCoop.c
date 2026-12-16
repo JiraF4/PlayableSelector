@@ -2293,6 +2293,21 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return m_SpectatorFactionLock;
 	}
 
+	void SetSpectatorFactionLock(bool spectatorFactionLock, int playerId)
+	{
+		if (!Replication.IsServer() || !PS_FirstPersonAccess.IsPrivileged(playerId))
+			return;
+
+		RPC_SetSpectatorFactionLock(spectatorFactionLock);
+		Rpc(RPC_SetSpectatorFactionLock, spectatorFactionLock);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RPC_SetSpectatorFactionLock(bool spectatorFactionLock)
+	{
+		m_SpectatorFactionLock = spectatorFactionLock;
+	}
+
 	bool GetDisablePlayablesStreaming()
 	{
 		// HARD-DISABLED (flood fix). Force-streaming every playable (rpl.EnableStreaming(false) in
@@ -2346,6 +2361,36 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	bool GetDisableBuildingModeAfterFreezeTime()
 	{
 		return m_bDisableBuildingModeAfterFreezeTime;
+	}
+
+	bool GetSquadLeaderKickSlot()
+	{
+		return m_bSquadLeaderKickSlot;
+	}
+	void SetSquadLeaderKickSlot(bool squadLeaderKickSlot)
+	{
+		RPC_SetSquadLeaderKickSlot(squadLeaderKickSlot);
+		Rpc(RPC_SetSquadLeaderKickSlot, squadLeaderKickSlot);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetSquadLeaderKickSlot(bool squadLeaderKickSlot)
+	{
+		m_bSquadLeaderKickSlot = squadLeaderKickSlot;
+	}
+
+	bool GetSquadLeaderKickSlotOnBriefing()
+	{
+		return m_bSquadLeaderKickSlotOnBriefing;
+	}
+	void SetSquadLeaderKickSlotOnBriefing(bool squadLeaderKickSlotOnBriefing)
+	{
+		RPC_SetSquadLeaderKickSlotOnBriefing(squadLeaderKickSlotOnBriefing);
+		Rpc(RPC_SetSquadLeaderKickSlotOnBriefing, squadLeaderKickSlotOnBriefing);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetSquadLeaderKickSlotOnBriefing(bool squadLeaderKickSlotOnBriefing)
+	{
+		m_bSquadLeaderKickSlotOnBriefing = squadLeaderKickSlotOnBriefing;
 	}
 
 	bool GetMarkersOnlyOnBriefing()
@@ -2535,6 +2580,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		writer.WriteInt(m_iDefenseRotationCooldownMs);
 		writer.WriteBool(m_bSpectatorFirstPerson);
 		writer.WriteBool(m_SpectatorFirstPersonLock);
+		writer.WriteBool(m_SpectatorFactionLock);
+		writer.WriteBool(m_bSquadLeaderKickSlot);
+		writer.WriteBool(m_bSquadLeaderKickSlotOnBriefing);
 
 		return true;
 	}
@@ -2550,6 +2598,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadInt(m_iDefenseRotationCooldownMs);
 		reader.ReadBool(m_bSpectatorFirstPerson);
 		reader.ReadBool(m_SpectatorFirstPersonLock);
+		reader.ReadBool(m_SpectatorFactionLock);
+		reader.ReadBool(m_bSquadLeaderKickSlot);
+		reader.ReadBool(m_bSquadLeaderKickSlotOnBriefing);
 
 		return true;
 	}
