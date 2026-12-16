@@ -997,6 +997,7 @@ class PS_SpectatorMenu: MenuBase
 			ClearStatusTooltip_C(null);
 		SyncCameraWidgetVisibility(IsUIVisible());
 		m_SpectatorXRay.SetEnabled(settings.ShowXRay);
+		m_SpectatorXRay.SetRange(settings.XRayRange);
 
 		m_bApplyingSpectatorSettings = false;
 	}

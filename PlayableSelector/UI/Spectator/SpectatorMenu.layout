@@ -1093,8 +1093,8 @@ FrameWidgetClass {
            OffsetTop 0
            SizeX 922
            OffsetRight -922
-           SizeY 748
-           OffsetBottom -748
+           SizeY 904
+           OffsetBottom -904
           }
           {
          TextWidgetClass "{5B0549809A9841C5}" {
@@ -1441,9 +1441,9 @@ FrameWidgetClass {
           "Horizontal Alignment" Left
           Color 1 1 1 1
          }
-         ButtonWidgetClass "{45FDEFCE985C42D0}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-          Name "PS_ShowGameTimer"
-          Slot FrameWidgetSlot "{03C064684D56480A}" {
+         ButtonWidgetClass "{D40CCA85F0F54F30}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowMapIcons"
+          Slot FrameWidgetSlot "{7EEB8A1EC9332A30}" {
            PositionX 0
            OffsetLeft 0
            PositionY 482
@@ -1452,6 +1452,94 @@ FrameWidgetClass {
            OffsetRight -922
            SizeY 46
            OffsetBottom -528
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowMapIcons"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{A983694D1B428F3E}" {
+          Name "PS_SettingsLabel_ShowMapIcons"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{50E86C2C5F2CA963}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 495
+           OffsetTop 495
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -519
+          }
+          Text "#PS_SpectatorSettings_ShowMapIcons"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{5310F88053FC3FCD}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowMapPlayerNames"
+          Slot FrameWidgetSlot "{CEAB11B9D49FC08F}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 534
+           OffsetTop 534
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -580
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowMapPlayerNames"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{BF54A2989D5E52E2}" {
+          Name "PS_SettingsLabel_ShowMapPlayerNames"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{A3C6439EDC106B45}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 547
+           OffsetTop 547
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -571
+          }
+          Text "#PS_SpectatorSettings_ShowMapPlayerNames"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{45FDEFCE985C42D0}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowGameTimer"
+          Slot FrameWidgetSlot "{03C064684D56480A}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 586
+           OffsetTop 586
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -632
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -1472,12 +1560,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{D6FAFE9AE3A34BC6}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 495
-           OffsetTop 495
+           PositionY 599
+           OffsetTop 599
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -519
+           OffsetBottom -623
           }
           Text "#PS_SpectatorSettings_ShowGameTimer"
           "Font Size" 20
@@ -1490,12 +1578,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{C2214A3302DE4D9C}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 534
-           OffsetTop 534
+           PositionY 638
+           OffsetTop 638
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -580
+           OffsetBottom -684
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -1516,12 +1604,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{B001369095F34D9A}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 547
-           OffsetTop 547
+           PositionY 651
+           OffsetTop 651
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -571
+           OffsetBottom -675
           }
           Text "#PS_SpectatorSettings_SidesRatio"
           "Font Size" 20
@@ -1534,12 +1622,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{FF6AD9A8A63B49B0}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 586
-           OffsetTop 586
+           PositionY 690
+           OffsetTop 690
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -632
+           OffsetBottom -736
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -1560,12 +1648,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{1B683279EC3F4423}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 599
-           OffsetTop 599
+           PositionY 703
+           OffsetTop 703
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -623
+           OffsetBottom -727
           }
           Text "#PS_SpectatorSettings_ShowStatusTooltip"
           "Font Size" 20
@@ -1578,12 +1666,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{4BE47621376243B5}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 638
-           OffsetTop 638
+           PositionY 742
+           OffsetTop 742
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -684
+           OffsetBottom -788
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -1604,14 +1692,59 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{C45661CF24944BB2}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 651
-           OffsetTop 651
+           PositionY 755
+           OffsetTop 755
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -675
+           OffsetBottom -779
           }
           Text "#PS_SpectatorSettings_ShowXRay"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{873E51D76899FBD8}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_XRayRange"
+          Slot FrameWidgetSlot "{44899647B7C9DA02}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 794
+           OffsetTop 794
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -840
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_XRayRange"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "100" "200" "300" "400" "500" "600" "700" "800" "900" "1000"
+             "1100" "1200" "1300" "1400" "1500" "1600" "1700" "1800" "1900" "2000"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{6B35FA8FCF1B4AF9}" {
+          Name "PS_SettingsLabel_XRayRange"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{6889477982AF7713}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 807
+           OffsetTop 807
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -831
+          }
+          Text "#PS_SpectatorSettings_XRayRange"
           "Font Size" 20
           "Min Font Size" 20
           "Horizontal Alignment" Left
@@ -1622,12 +1755,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{E32449A6589943B2}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 690
-           OffsetTop 690
+           PositionY 846
+           OffsetTop 846
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -736
+           OffsetBottom -892
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -1648,12 +1781,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{FB12A598B50543CB}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 703
-           OffsetTop 703
+           PositionY 859
+           OffsetTop 859
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -727
+           OffsetBottom -883
           }
           Text "#PS_SpectatorSettings_ShowCameraSpeed"
           "Font Size" 20

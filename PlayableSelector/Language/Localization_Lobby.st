@@ -2378,6 +2378,25 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+   CustomStringTableItem "{6B9C025F07787C42}" {
+    Id "PS_SpectatorSettings_XRayRange"
+    Target_en_us "X-Ray range, m"
+    Target_fr_fr "Portée X-Ray, m"
+    Target_it_it "Raggio X-Ray, m"
+    Target_de_de "X-Ray-Reichweite, m"
+    Target_es_es "Alcance X-Ray, m"
+    Target_cs_cz "Dosah X-Ray, m"
+    Target_pl_pl "Zasięg X-Ray, m"
+    Target_ru_ru "Дальність X-Ray, м"
+    Target_ja_jp "X線範囲、m"
+    Target_ko_kr "X-Ray 범위, m"
+    Target_pt_br "Alcance X-Ray, m"
+    Target_zh_cn "X-Ray 范围，m"
+    Target_uk_ua "Дальність X-Ray, м"
+    Modified 1796060000
+    Author "Codex"
+    LastChanged "Codex"
+   }
   CustomStringTableItem "{35DC578F75F6461E}" {
    Id "PS_SpectatorSettings_SidesRatio"
    Target_en_us "Sides ratio"

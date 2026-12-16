@@ -1,6 +1,9 @@
 class PS_SpectatorOutline
 {
-    protected static const float RANGE = 1000.0;
+    protected static const float MIN_RANGE = 100.0;
+    protected static const float MAX_RANGE = 2000.0;
+    protected static const float RANGE_STEP = 100.0;
+    protected static const float DEFAULT_RANGE = 1000.0;
     protected static const float OCCLUDED_OPACITY = 1.0;
     protected static const float FILL_OPACITY = 0.35;
 
@@ -8,6 +11,7 @@ class PS_SpectatorOutline
     protected static const float REGROUP_PERIOD_MS = 50.0;
 
     protected bool m_bEnabled;
+    protected float m_fRange = DEFAULT_RANGE;
     protected ref array<IEntity> m_aEntities = {};
     protected IEntity m_IgnoredEntity;
     protected IEntity m_IgnoredVehicle;
@@ -34,6 +38,22 @@ class PS_SpectatorOutline
         m_bEnabled = enabled;
     }
 
+    void SetRange(float range)
+    {
+        if (range < MIN_RANGE)
+            range = MIN_RANGE;
+        if (range > MAX_RANGE)
+            range = MAX_RANGE;
+
+        float quantized = (int)(range / RANGE_STEP + 0.5) * RANGE_STEP;
+        if (quantized == m_fRange)
+            return;
+
+        m_fRange = quantized;
+        // the next query picks the new radius up immediately instead of on the 1 s clock
+        m_fLastQueryTime = -QUERY_PERIOD_MS;
+    }
+
     bool IsEnabled()
     {
         return m_bEnabled;
@@ -41,7 +61,7 @@ class PS_SpectatorOutline
 
     float GetRange()
     {
-        return RANGE;
+        return m_fRange;
     }
 
     // ignoredEntity is the character under the camera (first person target or lock), or null for a free camera - outlining it would fill the screen
@@ -99,7 +119,7 @@ class PS_SpectatorOutline
 
             m_aEntities.Clear();
             UpdateFactionLock();
-            world.QueryEntitiesBySphere(cameraPosition, RANGE, AddQueriedEntity, FilterQueriedEntity, EQueryEntitiesFlags.DYNAMIC);
+            world.QueryEntitiesBySphere(cameraPosition, m_fRange, AddQueriedEntity, FilterQueriedEntity, EQueryEntitiesFlags.DYNAMIC);
         }
         else if (now - m_fLastRegroupTime < REGROUP_PERIOD_MS)
         {

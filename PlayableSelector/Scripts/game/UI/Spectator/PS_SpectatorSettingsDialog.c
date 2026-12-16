@@ -3,17 +3,25 @@
  */
 class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 {
+	protected static const int XRAY_RANGE_MIN = 100;
+	protected static const int XRAY_RANGE_STEP = 100;
+	protected static const int XRAY_RANGE_MAX_INDEX = 19;
+	protected static const int XRAY_RANGE_DEFAULT_INDEX = 9;
+
 	protected Widget m_wRoot;
 	protected SCR_SpinBoxComponent m_hPlayerListPinned;
 	protected SCR_SpinBoxComponent m_hShowDeadPlayers;
 	protected SCR_SpinBoxComponent m_hVoiceChatPinned;
 	protected SCR_SpinBoxComponent m_hShowCharacterIcons;
+	protected SCR_SpinBoxComponent m_hShowMapIcons;
+	protected SCR_SpinBoxComponent m_hShowMapPlayerNames;
 	protected SCR_SpinBoxComponent m_hKillListPinned;
 	protected SCR_SpinBoxComponent m_hShowVoNOverlay;
 	protected SCR_SpinBoxComponent m_hShowGameTimer;
 	protected SCR_SpinBoxComponent m_hSidesRatio;
 	protected SCR_SpinBoxComponent m_hShowStatusTooltip;
 	protected SCR_SpinBoxComponent m_hShowXRay;
+	protected SCR_SpinBoxComponent m_hXRayRange;
 	protected SCR_SpinBoxComponent m_hShowCameraSpeed;
 	protected SCR_InputButtonComponent m_hCloseHintButton;
 	protected SCR_InputButtonComponent m_hResetHintButton;
@@ -32,12 +40,15 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		m_hShowDeadPlayers = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowDeadPlayers", w);
 		m_hVoiceChatPinned = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_VoiceChatPinned", w);
 		m_hShowCharacterIcons = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowCharacterIcons", w);
+		m_hShowMapIcons = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowMapIcons", w);
+		m_hShowMapPlayerNames = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowMapPlayerNames", w);
 		m_hKillListPinned = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_KillListPinned", w);
 		m_hShowVoNOverlay = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowVoNOverlay", w);
 		m_hShowGameTimer = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowGameTimer", w);
 		m_hSidesRatio = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_SidesRatio", w);
 		m_hShowStatusTooltip = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowStatusTooltip", w);
 		m_hShowXRay = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowXRay", w);
+		m_hXRayRange = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_XRayRange", w);
 		m_hShowCameraSpeed = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowCameraSpeed", w);
 
 		if (m_hPlayerListPinned)
@@ -48,6 +59,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hVoiceChatPinned.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowCharacterIcons)
 			m_hShowCharacterIcons.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowMapIcons)
+			m_hShowMapIcons.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowMapPlayerNames)
+			m_hShowMapPlayerNames.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hKillListPinned)
 			m_hKillListPinned.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowVoNOverlay)
@@ -60,6 +75,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hShowStatusTooltip.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hXRayRange)
+			m_hXRayRange.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowCameraSpeed)
 			m_hShowCameraSpeed.m_OnChanged.Insert(OnSettingChanged);
 
@@ -91,6 +108,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hVoiceChatPinned.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowCharacterIcons)
 			m_hShowCharacterIcons.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowMapIcons)
+			m_hShowMapIcons.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowMapPlayerNames)
+			m_hShowMapPlayerNames.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hKillListPinned)
 			m_hKillListPinned.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowVoNOverlay)
@@ -103,6 +124,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hShowStatusTooltip.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hXRayRange)
+			m_hXRayRange.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowCameraSpeed)
 			m_hShowCameraSpeed.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hCloseHintButton)
@@ -200,12 +223,18 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		SetBooleanSpinBox(m_hShowDeadPlayers, settings.ShowDeadPlayers);
 		SetBooleanSpinBox(m_hVoiceChatPinned, settings.VoiceChatPinned);
 		SetBooleanSpinBox(m_hShowCharacterIcons, settings.ShowCharacterIcons);
+		SetBooleanSpinBox(m_hShowMapIcons, settings.ShowMapIcons);
+		SetBooleanSpinBox(m_hShowMapPlayerNames, settings.ShowMapPlayerNames);
 		SetBooleanSpinBox(m_hKillListPinned, settings.KillListPinned);
 		SetBooleanSpinBox(m_hShowVoNOverlay, settings.ShowVoNOverlay);
 		SetBooleanSpinBox(m_hShowGameTimer, settings.ShowGameTimer);
 		SetIndexSpinBox(m_hSidesRatio, settings.SidesRatioMode, 1);
 		SetBooleanSpinBox(m_hShowStatusTooltip, settings.ShowStatusTooltip);
 		SetBooleanSpinBox(m_hShowXRay, settings.ShowXRay);
+		int xrayRangeIndex = (settings.XRayRange - XRAY_RANGE_MIN) / XRAY_RANGE_STEP;
+		if (xrayRangeIndex < 0 || xrayRangeIndex > XRAY_RANGE_MAX_INDEX)
+			xrayRangeIndex = XRAY_RANGE_DEFAULT_INDEX;
+		SetIndexSpinBox(m_hXRayRange, xrayRangeIndex, XRAY_RANGE_MAX_INDEX);
 		SetBooleanSpinBox(m_hShowCameraSpeed, settings.ShowCameraSpeed);
 		UpdateResetButtonState();
 	}
@@ -266,7 +295,13 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			return;
 
 		PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
-		if (spinBox == m_hSidesRatio)
+		if (spinBox == m_hXRayRange)
+		{
+			if (selectedItem < 0 || selectedItem > XRAY_RANGE_MAX_INDEX)
+				return;
+			settings.XRayRange = XRAY_RANGE_MIN + selectedItem * XRAY_RANGE_STEP;
+		}
+		else if (spinBox == m_hSidesRatio)
 		{
 			if (selectedItem < 0 || selectedItem > 1)
 				return;
@@ -286,6 +321,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				settings.VoiceChatPinned = enabled;
 			else if (spinBox == m_hShowCharacterIcons)
 				settings.ShowCharacterIcons = enabled;
+			else if (spinBox == m_hShowMapIcons)
+				settings.ShowMapIcons = enabled;
+			else if (spinBox == m_hShowMapPlayerNames)
+				settings.ShowMapPlayerNames = enabled;
 			else if (spinBox == m_hKillListPinned)
 				settings.KillListPinned = enabled;
 			else if (spinBox == m_hShowVoNOverlay)
@@ -334,12 +373,15 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		HideSpinBoxLabel(m_hShowDeadPlayers, "#PS_SpectatorSettings_ShowDeadPlayers");
 		HideSpinBoxLabel(m_hVoiceChatPinned, "#PS_SpectatorSettings_DisplayMode");
 		HideSpinBoxLabel(m_hShowCharacterIcons, "#PS_SpectatorSettings_ShowCharacterIcons");
+		HideSpinBoxLabel(m_hShowMapIcons, "#PS_SpectatorSettings_ShowMapIcons");
+		HideSpinBoxLabel(m_hShowMapPlayerNames, "#PS_SpectatorSettings_ShowMapPlayerNames");
 		HideSpinBoxLabel(m_hKillListPinned, "#PS_SpectatorSettings_DisplayMode");
 		HideSpinBoxLabel(m_hShowVoNOverlay, "#PS_SpectatorSettings_ShowVoNOverlay");
 		HideSpinBoxLabel(m_hShowGameTimer, "#PS_SpectatorSettings_ShowGameTimer");
 		HideSpinBoxLabel(m_hSidesRatio, "#PS_SpectatorSettings_SidesRatio");
 		HideSpinBoxLabel(m_hShowStatusTooltip, "#PS_SpectatorSettings_ShowStatusTooltip");
 		HideSpinBoxLabel(m_hShowXRay, "#PS_SpectatorSettings_ShowXRay");
+		HideSpinBoxLabel(m_hXRayRange, "#PS_SpectatorSettings_XRayRange");
 		HideSpinBoxLabel(m_hShowCameraSpeed, "#PS_SpectatorSettings_ShowCameraSpeed");
 	}
 

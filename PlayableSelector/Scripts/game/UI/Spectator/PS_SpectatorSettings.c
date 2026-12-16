@@ -15,6 +15,12 @@ class PS_SpectatorSettings : ModuleGameSettings
 	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCharacterIcons = true;
 
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowMapIcons = true;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowMapPlayerNames = true;
+
 	[Attribute("false", UIWidgets.CheckBox)]
 	bool KillListPinned;
 
@@ -37,19 +43,25 @@ class PS_SpectatorSettings : ModuleGameSettings
 	[Attribute("false", UIWidgets.CheckBox)]
 	bool ShowXRay;
 
+	[Attribute("1000")]
+	int XRayRange = 1000;
+	
 	bool IsDefault()
 	{
 		return !PlayerListPinned
 			&& ShowDeadPlayers
 			&& !VoiceChatPinned
 			&& ShowCharacterIcons
+			&& ShowMapIcons
+			&& ShowMapPlayerNames
 			&& !KillListPinned
 			&& ShowVoNOverlay
 			&& ShowGameTimer
 			&& SidesRatioMode == 0
 			&& ShowStatusTooltip
 			&& ShowCameraSpeed
-			&& !ShowXRay;
+			&& !ShowXRay
+			&& XRayRange == 1000;
 	}
 
 	protected static ref PS_SpectatorSettings s_Current;
@@ -85,6 +97,8 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowDeadPlayers = true;
 		VoiceChatPinned = false;
 		ShowCharacterIcons = true;
+		ShowMapIcons = true;
+		ShowMapPlayerNames = true;
 		KillListPinned = false;
 		ShowVoNOverlay = true;
 		ShowGameTimer = true;
@@ -92,6 +106,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowStatusTooltip = true;
 		ShowCameraSpeed = true;
 		ShowXRay = false;
+		XRayRange = 1000;
 		Save();
 	}
 
