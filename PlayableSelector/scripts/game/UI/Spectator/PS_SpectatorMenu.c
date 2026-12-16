@@ -77,6 +77,8 @@ class PS_SpectatorMenu: MenuBase
 	protected PS_FirstPersonInfoPanelComponent m_FirstPersonPanel;
 	protected float m_fLockedFirstPersonRetrySeconds;
 	protected bool m_bCameraInputLocked;
+	// the map currently open was opened by the watched player having theirs open, not by hand
+	protected bool m_bMapOpenedByMirror;
 	protected string m_sLastSpectatorLockDiagnostic;
 
 	// Single shared hover status card (client-only, populated for the hovered character icon).
@@ -1513,9 +1515,6 @@ class PS_SpectatorMenu: MenuBase
 		if (IsSpectatorSettingsOpen())
 			return;
 
-		if (!m_MapEntity.IsOpen() && IsFirstPersonSpectatorLocked())
-			return;
-
 		if (!m_MapEntity.IsOpen()) OpenMap();
 		else CloseMap();
 	}
@@ -1662,12 +1661,13 @@ class PS_SpectatorMenu: MenuBase
 	
 	void OpenMap()
 	{
-		if (IsFirstPersonSpectatorLocked())
-			return;
+		OpenMapInternal();
+	}
 
-		// the map draws from its own observer, so a running first person stream is stopped rather than paused
-		PS_FirstPersonSpectatorView.StopIfActive();
-
+	// A running first person stream keeps running under the map: closing the map returns to the same
+	// view, and the watched player may themselves be looking at their map, mirrored by the calls below.
+	protected void OpenMapInternal()
+	{
 		ClearStatusTooltip_C(null);
 		SCR_ManualCamera camera = SCR_ManualCamera.Cast(GetGame().GetCameraManager().CurrentCamera());
 		if (camera)
@@ -1696,10 +1696,36 @@ class PS_SpectatorMenu: MenuBase
 	
 	void CloseMap()
 	{
+		m_bMapOpenedByMirror = false;
 		m_wMapFrame.SetVisible(false);
 
 		m_MapEntity.CloseMap();
 		UpdateSpectatorCameraInput();
+	}
+
+	// The lock guards the manual map key, not the mirror: the watcher sees exactly what the target
+	// sees, their map included. Closing by hand clears the mirror claim in CloseMap.
+	void OnWatchedTargetMapOpened()
+	{
+		if (IsSpectatorSettingsOpen() || !m_MapEntity || m_MapEntity.IsOpen())
+			return;
+
+		MenuManager menuManager = GetGame().GetMenuManager();
+		if (!menuManager || menuManager.GetTopMenu() != this)
+			return;
+
+		m_bMapOpenedByMirror = true;
+		OpenMapInternal();
+	}
+
+	void OnWatchedTargetMapClosed()
+	{
+		if (!m_bMapOpenedByMirror)
+			return;
+
+		m_bMapOpenedByMirror = false;
+		if (m_MapEntity && m_MapEntity.IsOpen())
+			CloseMap();
 	}
 
 	//------------------------------------------------------------------------------------------------

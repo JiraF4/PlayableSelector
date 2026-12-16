@@ -13,6 +13,8 @@ enum PS_EFirstPersonStateFlags
     SCOPE_2D            = 64,
     // Binoculars are raised. Their optic is a gadget, not a weapon sight.
     BINOCULARS          = 128,
+    // The player is looking at their map: the watcher's map opens over the stream to match.
+    MAP_OPEN            = 256,
     // Vanilla's near depth of field is on for the player: weapon up, no gadget, not inspecting.
     NEAR_DOF            = 512
 }
@@ -1307,6 +1309,11 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         // as SCR_DepthOfFieldEffect::GetDOFType decides it for the player, from state only the owner has
         if (characterController && characterController.IsWeaponRaised() && !characterController.IsGadgetInHands() && !characterController.GetInspect())
             flags |= PS_EFirstPersonStateFlags.NEAR_DOF;
+
+        // the map is local UI state, so only the owner can report it; watchers mirror it over the stream
+        SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
+        if (mapEntity && mapEntity.IsOpen())
+            flags |= PS_EFirstPersonStateFlags.MAP_OPEN;
 
         return flags;
     }

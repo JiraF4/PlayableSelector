@@ -77,6 +77,7 @@ class PS_FirstPersonSpectatorView
     protected vector m_vWorldCameraPosition;
     protected float m_fFov;
     protected int m_iFlags;
+    protected bool m_bTargetMapOpen;
 
     static PS_FirstPersonSpectatorView GetInstance()
     {
@@ -529,6 +530,11 @@ class PS_FirstPersonSpectatorView
         if (editor && editor.IsOpened())
             return;
 
+        // an open map owns the screen the same way the editor does: do not steal the camera back
+        SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance();
+        if (mapEntity && mapEntity.IsOpen())
+            return;
+
         CameraManager cameraManager = GetGame().GetCameraManager();
         if (cameraManager && cameraManager.CurrentCamera() != m_Camera)
             cameraManager.SetCamera(m_Camera);
@@ -554,6 +560,11 @@ class PS_FirstPersonSpectatorView
             return;
 
         PS_FirstPersonLog.Write(PS_FirstPersonLog.Watcher(), "stop");
+
+        // no more frames are coming to close a mirrored map by their falling edge
+        PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.s_SpectatorMenu;
+        if (spectatorMenu)
+            spectatorMenu.OnWatchedTargetMapClosed();
 
         // while IsSpectateActive() still forces the PiP path - once false, HandleSightDeactivation takes
         // the 2D branch and leaves the PiP camera and post process bound
@@ -657,6 +668,7 @@ class PS_FirstPersonSpectatorView
         m_iLastCameraFrame = 0;
         m_bHasPose = false;
         m_iFlags = 0;
+        m_bTargetMapOpen = false;
         m_aSamples.Clear();
         m_Body.Release();
         m_iStatsStart = 0;
@@ -786,6 +798,26 @@ class PS_FirstPersonSpectatorView
         return m_Body.IsShown();
     }
 
+    // Runs off the presented flags, the one place both stream paths (body frames and camera samples)
+    // converge: while the body is sending, camera frames do not arrive at all. Edge-triggered, so a
+    // map the watcher opened or closed by hand is left alone until the target toggles theirs again.
+    protected void UpdateTargetMapMirror()
+    {
+        bool targetMapOpen = (m_iFlags & PS_EFirstPersonStateFlags.MAP_OPEN) != 0;
+        if (targetMapOpen == m_bTargetMapOpen)
+            return;
+
+        m_bTargetMapOpen = targetMapOpen;
+        PS_SpectatorMenu spectatorMenu = PS_SpectatorMenu.s_SpectatorMenu;
+        if (!spectatorMenu)
+            return;
+
+        if (targetMapOpen)
+            spectatorMenu.OnWatchedTargetMapOpened();
+        else
+            spectatorMenu.OnWatchedTargetMapClosed();
+    }
+
     //------------------------------------------------------------------------------------------------
     // Camera evaluation, driven by PS_ManualCameraSpectator::EOnFrame
     //------------------------------------------------------------------------------------------------
@@ -803,6 +835,7 @@ class PS_FirstPersonSpectatorView
             m_aSamples.Clear();
             m_bHasPose = false;
             m_iFlags = m_Body.GetPresentedFlags();
+            UpdateTargetMapMirror();
             m_vWorldCameraPosition = transform[3];
             m_fFov = fov;
             return true;
@@ -922,6 +955,7 @@ class PS_FirstPersonSpectatorView
         m_vPoseAngles = LerpAngles(prev.m_vAngles, next.m_vAngles, t);
         m_fFov = Math.Lerp(prev.m_fFov, next.m_fFov, t);
         m_iFlags = next.m_iFlags;
+        UpdateTargetMapMirror();
         m_bHasPose = true;
     }
 
