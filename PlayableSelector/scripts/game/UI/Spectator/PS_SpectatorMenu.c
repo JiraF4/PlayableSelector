@@ -2288,7 +2288,7 @@ class PS_SpectatorMenu: MenuBase
 			SCR_ExtendedCharacterIdentityComponent extCharIdentity = SCR_ExtendedCharacterIdentityComponent.Cast(character.FindComponent(SCR_ExtendedCharacterIdentityComponent));
 			if (extCharIdentity)
 			{
-				SCR_ExtendedIdentity extIdentity = SCR_ExtendedIdentity.Cast(extCharIdentity.GetExtendedIdentity());
+				SCR_ExtendedCharacterIdentity extIdentity = SCR_ExtendedCharacterIdentity.Cast(extCharIdentity.GetExtendedIdentity());
 				if (extIdentity)
 				{
 					SCR_UIInfo bloodInfo = identityManager.GetBloodTypeUIInfo(extIdentity.GetBloodType());
