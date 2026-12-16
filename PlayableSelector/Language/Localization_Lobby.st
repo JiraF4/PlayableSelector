@@ -2055,6 +2055,25 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+  CustomStringTableItem "{86752B32511B46B7}" {
+   Id "PS_SpectatorSettings_Extended"
+   Target_en_us "Extended"
+   Target_fr_fr "Étendu"
+   Target_it_it "Esteso"
+   Target_de_de "Erweitert"
+   Target_es_es "Extendido"
+   Target_cs_cz "Rozšířený"
+   Target_pl_pl "Rozszerzony"
+   Target_ru_ru "Расширено"
+   Target_ja_jp "拡張"
+   Target_ko_kr "확장"
+   Target_pt_br "Expandido"
+   Target_zh_cn "扩展"
+   Target_uk_ua "Розширено"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{7D2EB15FEA1E445C}" {
    Id "PS_SpectatorSettings_DisplayMode"
    Target_en_us "Display mode"
