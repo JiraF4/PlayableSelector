@@ -1,0 +1,92 @@
+FrameWidgetClass : "{8A4C0D6D625BB09D}UI/Spectator/SpectatorLabelIcon.layout" {
+ components {
+  PS_SpectatorLabelIcon "{5F34C8DE03BF1CFC}" {
+   Enabled 0
+  }
+  PS_SpectatorLabelIconVehicle "{BDA2D46115A541DC}" {
+   m_fMaxIconSize 36
+  }
+ }
+ {
+  ButtonWidgetClass "{C2D67AA91A8944D6}" {
+   Name "LabelButton"
+   Slot FrameWidgetSlot "{C6F126E7A7B14627}" {
+    PositionX 0
+    OffsetLeft 0
+    PositionY 0
+    OffsetTop 0
+    SizeX 64
+    OffsetRight -64
+    SizeY 64
+    OffsetBottom -64
+   }
+   "Ignore Cursor" 1
+   Color 1 1 1 0
+   components {
+    PS_EventHandlerComponent "{C1CB7E9D3FF24112}" {
+    }
+   }
+   {
+    OverlayWidgetClass "{EB1186FCB6F6402A}" {
+     Name "SpectatorLabelBackground"
+     Slot ButtonWidgetSlot "{DBDBAB49537D4F9A}" {
+     }
+     components {
+      PS_EventHandlerComponent "{9FD800093DCC47EF}" {
+      }
+     }
+     {
+      OverlayWidgetClass "{3A599FDB2ADD47CB}" {
+       Name "OverlayCircle"
+       Slot OverlayWidgetSlot "{E53C8C24CF874ED6}" {
+       }
+       {
+        ImageWidgetClass "{9CAA27C328F243CF}" {
+         Name "SpectatorLabelIconBackground"
+         Slot OverlayWidgetSlot "{84A501580B7245BA}" {
+         }
+         Color 0 0 0 1
+         Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+         Image "Vehicle_Bcg"
+         Size 64 64
+        }
+        ImageWidgetClass "{114BB8D43880454E}" {
+         Name "SpectatorLabelIconCircle"
+         Slot OverlayWidgetSlot "{5865E793D9284594}" {
+         }
+         Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+         Image "Vehicle"
+         Size 64 64
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  PanelWidgetClass "{2BB2AC4D82BA441C}" {
+   Prefab "{5EE8948F20BE168B}"
+   {
+    OverlayWidgetClass "{A734BC09F16A47CF}" {
+     Prefab "{5EE89488CCB4B28D}"
+     {
+      RichTextWidgetClass "{506D02487AAE489A}" {
+       Prefab "{5EE8948EAC337C76}"
+       "Font Size" 16
+       "Min Font Size" 16
+       FontProperties FontProperties "{87EA7997B71A4EAA}" {
+        Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+        OutlineSize 3
+       }
+      }
+     }
+    }
+   }
+  }
+  ImageWidgetClass "{BE581803DABF44F4}" {
+   Prefab "{5EE8948EC9B919B8}"
+   Image "Player"
+   Size 64 64
+  }
+ }
+}

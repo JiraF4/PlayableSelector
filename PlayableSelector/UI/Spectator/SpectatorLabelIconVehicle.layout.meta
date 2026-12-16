@@ -1,0 +1,15 @@
+MetaFileClass {
+ Name "{9FD9111D53704027}UI/Spectator/SpectatorLabelIconVehicle.layout"
+ Configurations {
+  LayoutResourceClass PC {
+  }
+  LayoutResourceClass XBOX_ONE : PC {
+  }
+  LayoutResourceClass XBOX_SERIES : PC {
+  }
+  LayoutResourceClass PS4 : PC {
+  }
+  LayoutResourceClass HEADLESS : PC {
+  }
+ }
+}
