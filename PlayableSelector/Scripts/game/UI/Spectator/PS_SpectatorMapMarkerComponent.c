@@ -44,7 +44,7 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	protected ImageWidget m_wUnconsciousOutline;
 	protected ImageWidget m_wUnconsciousMedicShadow;
 	protected ImageWidget m_wUnconsciousMedicIcon;
-	protected TextWidget m_wEntityNameText;
+	protected RichTextWidget m_wEntityNameText;
 
 	protected float m_fEntitySize = 1.5;
 	protected float m_fIconSizeMin = CHAR_ICON_SIZE_MIN;
@@ -60,6 +60,7 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	protected bool m_bCulled;
 	protected string m_sLabel = "";
 	protected bool m_bLabelInitialized;
+	protected float m_fLabelOpacity = 1.0;
 	protected int m_iLastFontSize = -1;
 
 	override void HandlerAttached(Widget w)
@@ -74,7 +75,7 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 		m_wUnconsciousOutline = ImageWidget.Cast(w.FindAnyWidget("UnconsciousOutline"));
 		m_wUnconsciousMedicShadow = ImageWidget.Cast(w.FindAnyWidget("UnconsciousMedicShadow"));
 		m_wUnconsciousMedicIcon = ImageWidget.Cast(w.FindAnyWidget("UnconsciousMedicIcon"));
-		m_wEntityNameText = TextWidget.Cast(w.FindAnyWidget("EntityNameText"));
+		m_wEntityNameText = RichTextWidget.Cast(w.FindAnyWidget("EntityNameText"));
 
 		if (!GetGame().InPlayMode())
 			return;
@@ -117,21 +118,25 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	//! Name label inside the marker root, so it stays horizontal above the
 	//! icon like in ReforgerReplayV2 instead of inheriting any ancestor
 	//! transform from a separately parented widget. Empty text hides it.
-	void SetLabel(string text)
+	void SetLabel(string text, float opacity = 1.0)
 	{
 		if (!m_wEntityNameText)
 			return;
 
-		if (m_bLabelInitialized && text == m_sLabel)
+		if (m_bLabelInitialized && text == m_sLabel && opacity == m_fLabelOpacity)
 			return;
 
 		m_bLabelInitialized = true;
 		m_sLabel = text;
+		m_fLabelOpacity = opacity;
 
 		bool show = text != "";
 		m_wEntityNameText.SetVisible(show);
 		if (show)
+		{
 			m_wEntityNameText.SetText(text);
+			m_wEntityNameText.SetOpacity(opacity);
+		}
 	}
 
 	protected void UpdateLabelLayout(float sizeXD, float sizeYD, float pxPerMeter)
