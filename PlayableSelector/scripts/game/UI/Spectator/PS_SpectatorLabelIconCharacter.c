@@ -402,6 +402,31 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			return;
 		}
 
-		marker.SetLabel(playerName);
+		float labelOpacity = 0.5;
+		if (HasAssignedPlayer())
+			labelOpacity = 1.0;
+
+		marker.SetLabel(playerName, labelOpacity);
+	}
+
+	protected bool HasAssignedPlayer()
+	{
+		if (m_cPlayableComponent && m_PlayableManager)
+		{
+			int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0)
+				playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
+			if (playerId > 0)
+				return true;
+		}
+
+		if (m_eChimeraCharacter)
+		{
+			PlayerManager pm = GetGame().GetPlayerManager();
+			if (pm && pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter) > 0)
+				return true;
+		}
+
+		return false;
 	}
 }
