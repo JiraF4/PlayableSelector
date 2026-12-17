@@ -16,9 +16,8 @@ class PS_SpectatorLabelsManager : ScriptComponent
 	// Same px-per-metre threshold the spectator name path uses.
 	protected static const float MAP_NAME_ZOOM_THRESHOLD = 0.25;
 
-	// Playable-vehicle map markers by vehicle RplId. The widgets live in the
-	// same static map frame as the character markers; the pool is re-synced
-	// with PS_PlayableManager on a timer, poses update every frame.
+	// Vehicle map markers keyed by RplId. The widget pool is reconciled against
+	// locally streamed Vehicle instances, while poses update every frame.
 	protected ref map<RplId, PS_SpectatorMapMarkerComponent> m_mVehicleMarkers = new map<RplId, PS_SpectatorMapMarkerComponent>();
 	protected float m_fVehicleSyncTime;
 
@@ -255,13 +254,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		if (!frame)
 			return;
 
-		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		if (!playableManager)
-			return;
-
-		map<RplId, ref PS_PlayableVehicleContainer> vehicles = playableManager.GetPlayableVehicles();
-		if (!vehicles)
-			return;
+		map<RplId, Vehicle> vehicles = CollectVehicles();
 
 		float now = GetGame().GetWorld().GetWorldTime();
 		bool syncNeeded = now - m_fVehicleSyncTime >= VEHICLE_SYNC_PERIOD_MS;
@@ -286,7 +279,25 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		}
 	}
 
-	protected void SyncVehiclePool(map<RplId, ref PS_PlayableVehicleContainer> vehicles, Widget frame)
+	protected map<RplId, Vehicle> CollectVehicles()
+	{
+		map<RplId, Vehicle> vehicles = new map<RplId, Vehicle>();
+		foreach (Vehicle vehicle : Vehicle.m_aVehicles_PS)
+		{
+			if (!vehicle)
+				continue;
+
+			RplId vehicleId = Replication.FindItemId(vehicle);
+			if (vehicleId == RplId.Invalid())
+				continue;
+
+			vehicles.Insert(vehicleId, vehicle);
+		}
+
+		return vehicles;
+	}
+
+	protected void SyncVehiclePool(map<RplId, Vehicle> vehicles, Widget frame)
 	{
 		array<RplId> staleIds = {};
 		foreach (RplId vehicleId, PS_SpectatorMapMarkerComponent marker : m_mVehicleMarkers)
@@ -309,14 +320,10 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			m_mVehicleMarkers.Remove(staleId);
 		}
 
-		foreach (RplId vehicleId, PS_PlayableVehicleContainer container : vehicles)
+		foreach (RplId vehicleId, Vehicle vehicle : vehicles)
 		{
 			if (m_mVehicleMarkers.Contains(vehicleId))
 				continue;
-
-			Vehicle vehicle = ResolveVehicleEntity(vehicleId);
-			if (!vehicle)
-				continue; // not streamed yet, next sync retries
 
 			Widget root = GetGame().GetWorkspace().CreateWidgets(VEHICLE_MARKER_LAYOUT, frame);
 			if (!root)
@@ -336,7 +343,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			marker.SetEntitySize(GetVehicleWorldSize(quad));
 			marker.SetIconSizeRange(21.0, 34.0);
 
-			SCR_Faction faction = ResolveVehicleFaction(vehicle, container);
+			SCR_Faction faction = ResolveVehicleFaction(vehicle);
 			if (faction)
 				marker.SetMarkerColor(faction.GetOutlineFactionColor());
 
@@ -344,7 +351,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		}
 	}
 
-	protected void UpdateVehiclePoses(map<RplId, ref PS_PlayableVehicleContainer> vehicles, bool forceShowAll)
+	protected void UpdateVehiclePoses(map<RplId, Vehicle> vehicles, bool forceShowAll)
 	{
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
@@ -354,7 +361,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			if (!marker)
 				continue;
 
-			Vehicle vehicle = ResolveVehicleEntity(vehicleId);
+			Vehicle vehicle = vehicles.Get(vehicleId);
 			if (!vehicle)
 			{
 				marker.SetHiddenByFactionLock(true);
@@ -366,11 +373,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 
 			if (!forceShowAll)
 			{
-				PS_PlayableVehicleContainer container = null;
-				if (vehicles.Contains(vehicleId))
-					container = vehicles.Get(vehicleId);
-
-				SCR_Faction faction = ResolveVehicleFaction(vehicle, container);
+				SCR_Faction faction = ResolveVehicleFaction(vehicle);
 
 				if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock() && faction && playableManager)
 				{
@@ -400,27 +403,8 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		}
 	}
 
-	protected Vehicle ResolveVehicleEntity(RplId vehicleId)
+	protected SCR_Faction ResolveVehicleFaction(Vehicle vehicle)
 	{
-		if (vehicleId == RplId.Invalid())
-			return null;
-
-		RplComponent rplComponent = RplComponent.Cast(Replication.FindItem(vehicleId));
-		if (!rplComponent)
-			return null;
-
-		return Vehicle.Cast(rplComponent.GetEntity());
-	}
-
-	protected SCR_Faction ResolveVehicleFaction(Vehicle vehicle, PS_PlayableVehicleContainer container)
-	{
-		if (container)
-		{
-			SCR_Faction containerFaction = container.GetFaction();
-			if (containerFaction)
-				return containerFaction;
-		}
-
 		SCR_VehicleFactionAffiliationComponent affiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
 		if (!affiliation)
 			return null;

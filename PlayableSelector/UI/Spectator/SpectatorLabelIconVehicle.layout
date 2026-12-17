@@ -85,7 +85,14 @@ FrameWidgetClass : "{8A4C0D6D625BB09D}UI/Spectator/SpectatorLabelIcon.layout" {
   }
   ImageWidgetClass "{BE581803DABF44F4}" {
    Prefab "{5EE8948EC9B919B8}"
-   Image "Player"
+   Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+   Image ""
+   Size 64 64
+  }
+  ImageWidgetClass "{A7C14E20B1D00050}" {
+   Prefab "{649EF2A1B610A1A3}"
+   Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+   Image "Vehicle"
    Size 64 64
   }
  }

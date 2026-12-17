@@ -82,12 +82,9 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 		return m_eEntity;
 	}
 	
-	void Update()
+	protected vector GetWorldTrackPosition_C()
 	{
-		if (!m_eEntity)
-			return;
-		
-		m_vWorldPosition = m_eEntity.GetOrigin();
+		vector worldPos = m_eEntity.GetOrigin();
 		if (w_iBoneIndex > 0)
 		{
 			Animation anim = m_eEntity.GetAnimation();
@@ -99,9 +96,18 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 				anim.GetBoneMatrix(w_iBoneIndex, boneMat);
 				vector resMat[4];
 				Math3D.MatrixMultiply4(mat, boneMat, resMat);
-				m_vWorldPosition = resMat[3];
+				worldPos = resMat[3];
 			}
 		}
+		return worldPos;
+	}
+
+	void Update()
+	{
+		if (!m_eEntity)
+			return;
+		
+		m_vWorldPosition = GetWorldTrackPosition_C();
 		vector screenPosition = GetGame().GetWorkspace().ProjWorldToScreen(m_vWorldPosition, GetGame().GetWorld());
 		
 		vector cameraPosition = GetGame().GetCameraManager().CurrentCamera().GetOrigin();
