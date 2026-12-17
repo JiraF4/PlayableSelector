@@ -647,7 +647,7 @@ FrameWidgetClass {
     }
    }
   }
-  OverlayWidgetClass "{68B1C2D400000001}" {
+  SizeLayoutWidgetClass "{68B1C2D400000001}" {
    Name "PS_StatusTooltip"
    "Z Order" 20
    "Ignore Cursor" 1
@@ -655,79 +655,166 @@ FrameWidgetClass {
    Slot FrameWidgetSlot "{68B1C2D400000002}" {
     OffsetLeft 0
     OffsetTop 0
-    SizeX 100
-    OffsetRight -100
+    SizeX 304
+    OffsetRight -304
     SizeY 30
     OffsetBottom -30
     SizeToContent 1
    }
+   AllowWidthOverride 1
+   WidthOverride 304
    {
-    BlurWidgetClass "{68B1C2D40000002D}" {
-     Name "PS_StatusTooltipBlur"
+    OverlayWidgetClass "{A7C14E20B1D00022}" {
+     Name "PS_StatusTooltipBox"
      "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{68B1C2D40000002E}" {
+     Slot AlignableSlot "{A7C14E20B1D00023}" {
       HorizontalAlign 3
       VerticalAlign 3
-     }
-     Color 1 1 1 1
-      Intensity 0.85
-    }
-    ImageWidgetClass "{68B1C2D400000005}" {
-     Name "PS_StatusTooltipBg"
-     "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{68B1C2D400000006}" {
-      HorizontalAlign 3
-      VerticalAlign 3
-     }
-     Color 0.015 0.018 0.022 0.5
-    }
-    VerticalLayoutWidgetClass "{68B1C2D400000007}" {
-     Name "PS_StatusTooltipContent"
-     "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{68B1C2D400000008}" {
-      HorizontalAlign 3
-      VerticalAlign 3
-      Padding 12 8 12 10
      }
      {
-      RichTextWidgetClass "{6424941830314173}" {
-       Name "PS_StatusCallsign"
+      BlurWidgetClass "{68B1C2D40000002D}" {
+       Name "PS_StatusTooltipBlur"
        "Ignore Cursor" 1
-       Slot LayoutSlot "{E7953BCD163448FF}" {
+       Slot OverlayWidgetSlot "{68B1C2D40000002E}" {
         HorizontalAlign 3
-        Padding 0 0 0 2
+        VerticalAlign 3
        }
-       Text ""
-       "Font Size" 13
-       "Min Font Size" 12
-       Color 0.75 0.75 0.75 1
-      }
-      RichTextWidgetClass "{68B1C2D400000009}" {
-       Name "PS_StatusPlayerName"
-       "Ignore Cursor" 1
-       Slot LayoutSlot "{68B1C2D40000000A}" {
-        HorizontalAlign 3
-        Padding 0 0 0 4
-       }
-       Text ""
-       "Font Size" 15
-       "Min Font Size" 14
        Color 1 1 1 1
+        Intensity 0.85
       }
-      SizeLayoutWidgetClass "{68B1C2D40000002F}" {
+      ImageWidgetClass "{68B1C2D400000005}" {
+       Name "PS_StatusTooltipBg"
+       "Ignore Cursor" 1
+       Slot OverlayWidgetSlot "{68B1C2D400000006}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.015 0.018 0.022 0.5
+      }
+      VerticalLayoutWidgetClass "{68B1C2D400000007}" {
+       Name "PS_StatusTooltipContent"
+       "Ignore Cursor" 1
+       Slot OverlayWidgetSlot "{68B1C2D400000008}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        Padding 14 12 14 12
+       }
+       {
+      HorizontalLayoutWidgetClass "{A7C14E20B1D00001}" {
+       Name "PS_StatusHeaderRow"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{A7C14E20B1D00002}" {
+        HorizontalAlign 3
+        Padding 0 0 0 8
+       }
+       {
+        SizeLayoutWidgetClass "{A7C14E20B1D00003}" {
+         Name "PS_StatusHeaderIconWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{A7C14E20B1D00004}" {
+          VerticalAlign 1
+          Padding 0 0 10 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          OverlayWidgetClass "{A7C14E20B1D00005}" {
+           Name "PS_StatusHeaderIconOverlay"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{A7C14E20B1D00006}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           {
+            ImageWidgetClass "{A7C14E20B1D00007}" {
+             Name "PS_StatusHeaderIconBg"
+             "Ignore Cursor" 1
+             Slot OverlayWidgetSlot "{A7C14E20B1D00008}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+             Image "Character_Bcg"
+            }
+            ImageWidgetClass "{A7C14E20B1D00009}" {
+             Name "PS_StatusHeaderIconCircle"
+             "Ignore Cursor" 1
+             Slot OverlayWidgetSlot "{A7C14E20B1D0000A}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+             Image "Character"
+            }
+            ImageWidgetClass "{A7C14E20B1D0000B}" {
+             Name "PS_StatusHeaderIcon"
+             "Ignore Cursor" 1
+             Slot OverlayWidgetSlot "{A7C14E20B1D0000C}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+            }
+           }
+          }
+         }
+        }
+        VerticalLayoutWidgetClass "{A7C14E20B1D0000D}" {
+         Name "PS_StatusHeaderTextCol"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{A7C14E20B1D0000E}" {
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+         }
+         {
+          RichTextWidgetClass "{68B1C2D400000009}" {
+           Name "PS_StatusPlayerName"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{68B1C2D40000000A}" {
+            HorizontalAlign 3
+            Padding 0 0 0 1
+           }
+           Text ""
+           "Font Size" 18
+           "Min Font Size" 16
+           FontProperties FontProperties "{A7C14E20B1D0000F}" {
+            Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+           }
+           Color 1 1 1 1
+           Wrap 1
+          }
+          RichTextWidgetClass "{6424941830314173}" {
+           Name "PS_StatusCallsign"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{E7953BCD163448FF}" {
+            HorizontalAlign 3
+           }
+           Text ""
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.82 0.82 0.82 1
+           Wrap 1
+          }
+         }
+        }
+       }
+      }
+      SizeLayoutWidgetClass "{A7C14E20B1D00090}" {
        Name "PS_StatusDividerWrap"
        "Ignore Cursor" 1
-       Slot LayoutSlot "{68B1C2D400000030}" {
+       Slot LayoutSlot "{A7C14E20B1D00091}" {
         HorizontalAlign 3
-        Padding 0 0 0 6
+        Padding 0 0 0 8
        }
        AllowHeightOverride 1
        HeightOverride 1
        {
-        ImageWidgetClass "{68B1C2D400000031}" {
+        ImageWidgetClass "{A7C14E20B1D00092}" {
          Name "PS_StatusDivider"
          "Ignore Cursor" 1
-         Slot AlignableSlot "{68B1C2D400000032}" {
+         Slot AlignableSlot "{A7C14E20B1D00093}" {
           HorizontalAlign 3
           VerticalAlign 3
          }
@@ -740,23 +827,32 @@ FrameWidgetClass {
        "Ignore Cursor" 1
        Slot LayoutSlot "{68B1C2D40000000C}" {
         HorizontalAlign 3
-        Padding 0 0 0 4
+        Padding 0 0 0 5
        }
        {
-        TextWidgetClass "{68B1C2D40000000D}" {
-         Name "PS_StatusHealthLabel"
+        SizeLayoutWidgetClass "{A7C14E20B1D00010}" {
+         Name "PS_StatusHealthLabelWrap"
          "Ignore Cursor" 1
-         Slot LayoutSlot "{68B1C2D40000000E}" {
-          HorizontalAlign 0
+         Slot LayoutSlot "{A7C14E20B1D00011}" {
           VerticalAlign 1
-          SizeMode Fill
-          FillWeight 1
           Padding 0 0 12 0
          }
-         Text "#PS_SpectatorStatus_Health"
-         "Font Size" 13
-         "Min Font Size" 12
-         Color 0.88 0.88 0.88 1
+         AllowWidthOverride 1
+         WidthOverride 108
+         {
+          TextWidgetClass "{68B1C2D40000000D}" {
+           Name "PS_StatusHealthLabel"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D40000000E}" {
+            HorizontalAlign 0
+            VerticalAlign 1
+           }
+           Text "#PS_SpectatorStatus_Health"
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.88 0.88 0.88 1
+          }
+         }
         }
         SizeLayoutWidgetClass "{68B1C2D400000011}" {
          Name "PS_StatusHealthBarWrap"
@@ -766,7 +862,7 @@ FrameWidgetClass {
           Padding 0 0 8 0
          }
          AllowWidthOverride 1
-         WidthOverride 100
+         WidthOverride 105
          AllowHeightOverride 1
          HeightOverride 4
          {
@@ -798,7 +894,7 @@ FrameWidgetClass {
               SizeMode Fill
               FillWeight 0
              }
-             Color 0.65 0.65 0.65 0.55
+             Color 0.65 0.65 0.65 0.45
             }
            }
           }
@@ -809,22 +905,23 @@ FrameWidgetClass {
          "Ignore Cursor" 1
          Slot LayoutSlot "{68B1C2D400000034}" {
           VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
          }
          AllowMinDesiredWidth 1
-         MinDesiredWidth 36
+         MinDesiredWidth 42
          {
           TextWidgetClass "{68B1C2D40000000F}" {
            Name "PS_StatusHealthValue"
            "Ignore Cursor" 1
            Slot AlignableSlot "{68B1C2D400000010}" {
-            HorizontalAlign 2
+            HorizontalAlign 0
             VerticalAlign 1
            }
            Text "100%"
            "Font Size" 13
            "Min Font Size" 12
            Color 0.886 0.655 0.255 1
-           "Horizontal Alignment" Right
           }
          }
         }
@@ -835,23 +932,32 @@ FrameWidgetClass {
        "Ignore Cursor" 1
        Slot LayoutSlot "{68B1C2D400000018}" {
         HorizontalAlign 3
-        Padding 0 0 0 2
+        Padding 0 0 0 5
        }
        {
-        TextWidgetClass "{68B1C2D400000019}" {
-         Name "PS_StatusBloodLabel"
+        SizeLayoutWidgetClass "{A7C14E20B1D00012}" {
+         Name "PS_StatusBloodLabelWrap"
          "Ignore Cursor" 1
-         Slot LayoutSlot "{68B1C2D40000001A}" {
-          HorizontalAlign 0
+         Slot LayoutSlot "{A7C14E20B1D00013}" {
           VerticalAlign 1
-          SizeMode Fill
-          FillWeight 1
           Padding 0 0 12 0
          }
-         Text "#PS_SpectatorStatus_Blood"
-         "Font Size" 13
-         "Min Font Size" 12
-         Color 0.88 0.88 0.88 1
+         AllowWidthOverride 1
+         WidthOverride 108
+         {
+          TextWidgetClass "{68B1C2D400000019}" {
+           Name "PS_StatusBloodLabel"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D40000001A}" {
+            HorizontalAlign 0
+            VerticalAlign 1
+           }
+           Text "#PS_SpectatorStatus_Blood"
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.88 0.88 0.88 1
+          }
+         }
         }
         SizeLayoutWidgetClass "{68B1C2D40000001D}" {
          Name "PS_StatusBloodBarWrap"
@@ -861,7 +967,7 @@ FrameWidgetClass {
           Padding 0 0 8 0
          }
          AllowWidthOverride 1
-         WidthOverride 100
+         WidthOverride 105
          AllowHeightOverride 1
          HeightOverride 4
          {
@@ -893,7 +999,7 @@ FrameWidgetClass {
               SizeMode Fill
               FillWeight 0
              }
-             Color 0.65 0.65 0.65 0.55
+             Color 0.65 0.65 0.65 0.45
             }
            }
           }
@@ -904,22 +1010,23 @@ FrameWidgetClass {
          "Ignore Cursor" 1
          Slot LayoutSlot "{68B1C2D400000036}" {
           VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
          }
          AllowMinDesiredWidth 1
-         MinDesiredWidth 36
+         MinDesiredWidth 42
          {
           TextWidgetClass "{68B1C2D40000001B}" {
            Name "PS_StatusBloodValue"
            "Ignore Cursor" 1
            Slot AlignableSlot "{68B1C2D40000001C}" {
-            HorizontalAlign 2
+            HorizontalAlign 0
             VerticalAlign 1
            }
            Text "100%"
            "Font Size" 13
            "Min Font Size" 12
            Color 0.886 0.655 0.255 1
-           "Horizontal Alignment" Right
           }
          }
         }
@@ -930,7 +1037,7 @@ FrameWidgetClass {
        "Ignore Cursor" 1
        Slot LayoutSlot "{68B1C2D400000024}" {
         HorizontalAlign 3
-        Padding 0 4 0 0
+        Padding 0 2 0 5
        }
        {
         HorizontalLayoutWidgetClass "{68B1C2D400000025}" {
@@ -962,23 +1069,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{E760DFB49E5B4D5B}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{5CF300BF10B946D8}" {
-          Name "PS_StatusFactionLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D00014}" {
+          Name "PS_StatusFactionLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{92C561432A41401C}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D00015}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_Faction_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{5CF300BF10B946D8}" {
+            Name "PS_StatusFactionLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{92C561432A41401C}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_Faction_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
          }
          TextWidgetClass "{887EBD0B67F6490B}" {
           Name "PS_StatusFactionValue"
@@ -986,12 +1102,12 @@ FrameWidgetClass {
           Slot LayoutSlot "{371F3DEC7E964D34}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.94 0.94 0.94 1
           Wrap 1
          }
         }
@@ -1001,23 +1117,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{603DED8810874FCA}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{9A27B5034C9E435F}" {
-          Name "PS_StatusWeaponsLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D00016}" {
+          Name "PS_StatusWeaponsLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{3B0499BA51BF4037}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D00017}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_Weapons_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{9A27B5034C9E435F}" {
+            Name "PS_StatusWeaponsLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{3B0499BA51BF4037}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_Weapons_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
          }
          TextWidgetClass "{49CEE84C38064406}" {
           Name "PS_StatusWeaponsValue"
@@ -1025,12 +1150,12 @@ FrameWidgetClass {
           Slot LayoutSlot "{CCAE32FC05C1453A}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.94 0.94 0.94 1
           Wrap 1
          }
         }
@@ -1040,23 +1165,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{92FC07BCFC434147}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{2FB7327F782248F5}" {
-          Name "PS_StatusAIStateLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D00018}" {
+          Name "PS_StatusAIStateLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{47EB37E7A1F440DB}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D00019}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_AiState_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{2FB7327F782248F5}" {
+            Name "PS_StatusAIStateLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{47EB37E7A1F440DB}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_AiState_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
          }
          TextWidgetClass "{7C189AE9C3884D88}" {
           Name "PS_StatusAIStateValue"
@@ -1064,12 +1198,12 @@ FrameWidgetClass {
           Slot LayoutSlot "{8E984E32340149CE}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.94 0.94 0.94 1
           Wrap 1
          }
         }
@@ -1079,7 +1213,7 @@ FrameWidgetClass {
        "Ignore Cursor" 1
        Slot LayoutSlot "{20984D2F5FEF4700}" {
         HorizontalAlign 3
-        Padding 0 0 0 6
+        Padding 0 4 0 7
        }
        AllowHeightOverride 1
        HeightOverride 1
@@ -1091,7 +1225,7 @@ FrameWidgetClass {
           HorizontalAlign 3
           VerticalAlign 3
          }
-         Color 0.886 0.655 0.255 0.65
+         Color 0.886 0.655 0.255 0.75
         }
        }
       }
@@ -1100,23 +1234,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{EE199264714C46D5}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{6303CDF5E6EA473B}" {
-          Name "PS_StatusIdentityNameLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D0001A}" {
+          Name "PS_StatusIdentityNameLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{8E150C7018614941}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D0001B}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_CharacterName_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{6303CDF5E6EA473B}" {
+            Name "PS_StatusIdentityNameLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{8E150C7018614941}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_CharacterName_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.58 0.58 0.58 1
+           }
+          }
          }
          TextWidgetClass "{E6537AE59D254824}" {
           Name "PS_StatusIdentityNameValue"
@@ -1124,12 +1267,12 @@ FrameWidgetClass {
           Slot LayoutSlot "{8668CBD5E4664893}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.78 0.78 0.78 1
           Wrap 1
          }
         }
@@ -1139,23 +1282,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{5D7F64AC02364DD1}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{02BE8EB562DE4319}" {
-          Name "PS_StatusBloodTypeLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D0001C}" {
+          Name "PS_StatusBloodTypeLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{2C5B656006774A2D}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D0001D}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_BloodType_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{02BE8EB562DE4319}" {
+            Name "PS_StatusBloodTypeLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{2C5B656006774A2D}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_BloodType_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.58 0.58 0.58 1
+           }
+          }
          }
          TextWidgetClass "{C8380F591E9D4903}" {
           Name "PS_StatusBloodTypeValue"
@@ -1163,12 +1315,12 @@ FrameWidgetClass {
           Slot LayoutSlot "{FEF1271AA0EB47A4}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.78 0.78 0.78 1
           Wrap 1
          }
         }
@@ -1178,23 +1330,32 @@ FrameWidgetClass {
         "Ignore Cursor" 1
         Slot LayoutSlot "{9FFFD5C2645C491B}" {
          HorizontalAlign 3
-         Padding 0 0 0 2
+         Padding 0 0 0 5
         }
         {
-         TextWidgetClass "{85441D1AC4F740FE}" {
-          Name "PS_StatusBornLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D0001E}" {
+          Name "PS_StatusBornLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{97C328785F074D3C}" {
-           HorizontalAlign 0
+          Slot LayoutSlot "{A7C14E20B1D0001F}" {
            VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
            Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_Born_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{85441D1AC4F740FE}" {
+            Name "PS_StatusBornLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{97C328785F074D3C}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_Born_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.58 0.58 0.58 1
+           }
+          }
          }
          TextWidgetClass "{0B593620D2034DA7}" {
           Name "PS_StatusBornValue"
@@ -1202,55 +1363,70 @@ FrameWidgetClass {
           Slot LayoutSlot "{39B6F14FD5A14A52}" {
            VerticalAlign 1
            SizeMode Fill
-           FillWeight 1.4
+           FillWeight 1
           }
           Text ""
           "Font Size" 13
           "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
+          Color 0.78 0.78 0.78 1
           Wrap 1
          }
         }
        }
-       VerticalLayoutWidgetClass "{0C194558ADB2420B}" {
+       HorizontalLayoutWidgetClass "{0C194558ADB2420B}" {
         Name "PS_StatusBioBlock"
         "Ignore Cursor" 1
         Slot LayoutSlot "{BC19BB6A561244FB}" {
          HorizontalAlign 3
-         Padding 0 4 0 0
         }
         {
-         TextWidgetClass "{50EC996B1306487B}" {
-          Name "PS_StatusBioLabel"
+         SizeLayoutWidgetClass "{A7C14E20B1D00020}" {
+          Name "PS_StatusBioLabelWrap"
           "Ignore Cursor" 1
-          Slot LayoutSlot "{D91494D9AFD7472E}" {
-           HorizontalAlign 3
-           Padding 0 0 0 2
+          Slot LayoutSlot "{A7C14E20B1D00021}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
           }
-          Text "#AR-Editor_TooltipDetail_Bio_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{50EC996B1306487B}" {
+            Name "PS_StatusBioLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{D91494D9AFD7472E}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#AR-Editor_TooltipDetail_Bio_Name"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.58 0.58 0.58 1
+           }
+          }
          }
-         TextWidgetClass "{0A112F58353844E8}" {
-          Name "PS_StatusBioValue"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{087F67075BC84C56}" {
-           HorizontalAlign 3
+          TextWidgetClass "{0A112F58353844E8}" {
+           Name "PS_StatusBioValue"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{087F67075BC84C56}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.78 0.78 0.78 1
+           Wrap 1
           }
-          Text ""
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
-          Wrap 1
          }
         }
        }
+      }
      }
     }
    }
   }
-  OverlayWidgetClass "{991E640E606D43E9}" {
+  SizeLayoutWidgetClass "{991E640E606D43E9}" {
    Name "PS_VehicleTooltip"
    "Z Order" 20
    "Ignore Cursor" 1
@@ -1258,420 +1434,535 @@ FrameWidgetClass {
    Slot FrameWidgetSlot "{6813D58B007B467C}" {
     OffsetLeft 0
     OffsetTop 0
-    SizeX 100
-    OffsetRight -100
+    SizeX 304
+    OffsetRight -304
     SizeY 30
     OffsetBottom -30
     SizeToContent 1
    }
+   AllowWidthOverride 1
+   WidthOverride 304
    {
-    BlurWidgetClass "{F390723442A74537}" {
-     Name "PS_VehicleTooltipBlur"
+    OverlayWidgetClass "{A7C14E20B1D00030}" {
+     Name "PS_VehicleTooltipBox"
      "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{45A2451E441F433A}" {
+     Slot AlignableSlot "{A7C14E20B1D00031}" {
       HorizontalAlign 3
       VerticalAlign 3
-     }
-     Color 1 1 1 1
-      Intensity 0.85
-    }
-    ImageWidgetClass "{7F719A5C8A5141CB}" {
-     Name "PS_VehicleTooltipBg"
-     "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{ED1D1A9D6C5B4FA3}" {
-      HorizontalAlign 3
-      VerticalAlign 3
-     }
-     Color 0.015 0.018 0.022 0.5
-    }
-    VerticalLayoutWidgetClass "{7009952D820947AA}" {
-     Name "PS_VehicleTooltipContent"
-     "Ignore Cursor" 1
-     Slot OverlayWidgetSlot "{736B9B11CEC84241}" {
-      HorizontalAlign 3
-      VerticalAlign 3
-      Padding 12 8 12 10
      }
      {
-      RichTextWidgetClass "{3CFC24238CC24BDD}" {
-       Name "PS_VehicleName"
+      BlurWidgetClass "{F390723442A74537}" {
+       Name "PS_VehicleTooltipBlur"
        "Ignore Cursor" 1
-       Slot LayoutSlot "{1B1D5C878F8C4FB5}" {
+       Slot OverlayWidgetSlot "{45A2451E441F433A}" {
         HorizontalAlign 3
-        Padding 0 0 0 4
+        VerticalAlign 3
        }
-       Text ""
-       "Font Size" 15
-       "Min Font Size" 14
        Color 1 1 1 1
+        Intensity 0.85
       }
-      SizeLayoutWidgetClass "{3A22C3B6595E457A}" {
-       Name "PS_VehicleDividerWrap"
+      ImageWidgetClass "{7F719A5C8A5141CB}" {
+       Name "PS_VehicleTooltipBg"
        "Ignore Cursor" 1
-       Slot LayoutSlot "{7E19F01B05DC4645}" {
+       Slot OverlayWidgetSlot "{ED1D1A9D6C5B4FA3}" {
         HorizontalAlign 3
-        Padding 0 0 0 6
+        VerticalAlign 3
        }
-       AllowHeightOverride 1
-       HeightOverride 1
+       Color 0.015 0.018 0.022 0.5
+      }
+      VerticalLayoutWidgetClass "{7009952D820947AA}" {
+       Name "PS_VehicleTooltipContent"
+       "Ignore Cursor" 1
+       Slot OverlayWidgetSlot "{736B9B11CEC84241}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        Padding 14 12 14 12
+       }
        {
-        ImageWidgetClass "{C065DA7DAA9840F1}" {
-         Name "PS_VehicleDivider"
+        HorizontalLayoutWidgetClass "{A7C14E20B1D00032}" {
+         Name "PS_VehicleHeaderRow"
          "Ignore Cursor" 1
-         Slot AlignableSlot "{EF3505F6B6864FE9}" {
+         Slot LayoutSlot "{A7C14E20B1D00033}" {
           HorizontalAlign 3
-          VerticalAlign 3
+          Padding 0 0 0 10
          }
-         Color 0.886 0.655 0.255 0.65
-        }
-       }
-      }
-      HorizontalLayoutWidgetClass "{7D2395080B0C49FB}" {
-       Name "PS_VehicleArmorRow"
-       "Ignore Cursor" 1
-       Slot LayoutSlot "{4DAF7C7575484E30}" {
-        HorizontalAlign 3
-        Padding 0 0 0 4
-       }
-       {
-        TextWidgetClass "{D2C7045EA64D45A7}" {
-         Name "PS_VehicleArmorLabel"
-         "Ignore Cursor" 1
-         Slot LayoutSlot "{3DA9D65B4E0D4E16}" {
-          HorizontalAlign 0
-          VerticalAlign 1
-          SizeMode Fill
-          FillWeight 1
-          Padding 0 0 12 0
-         }
-         Text "#AR-Editor_TooltipDetail_Armor_Name"
-         "Font Size" 13
-         "Min Font Size" 12
-         Color 0.88 0.88 0.88 1
-        }
-        SizeLayoutWidgetClass "{D52686DD334D45B2}" {
-         Name "PS_VehicleArmorBarWrap"
-         "Ignore Cursor" 1
-         Slot LayoutSlot "{7052A7F533CB47F3}" {
-          VerticalAlign 1
-          Padding 0 0 8 0
-         }
-         AllowWidthOverride 1
-         WidthOverride 100
-         AllowHeightOverride 1
-         HeightOverride 4
          {
-          HorizontalLayoutWidgetClass "{F0F6F6EB78814293}" {
-           Name "PS_VehicleArmorBarRow"
+          SizeLayoutWidgetClass "{A7C14E20B1D00034}" {
+           Name "PS_VehicleHeaderIconWrap"
            "Ignore Cursor" 1
-           Slot AlignableSlot "{8A94959527C54129}" {
-            HorizontalAlign 3
-            VerticalAlign 3
+           Slot LayoutSlot "{A7C14E20B1D00035}" {
+            VerticalAlign 1
+            Padding 0 0 10 0
            }
+           AllowWidthOverride 1
+           WidthOverride 28
+           AllowHeightOverride 1
+           HeightOverride 28
            {
-            ImageWidgetClass "{155036C0D9424FD2}" {
-             Name "PS_VehicleArmorFill"
+            OverlayWidgetClass "{A7C14E20B1D00036}" {
+             Name "PS_VehicleHeaderIconOverlay"
              "Ignore Cursor" 1
-             Slot LayoutSlot "{D9A65292EC064CD1}" {
+             Slot AlignableSlot "{A7C14E20B1D00037}" {
               HorizontalAlign 3
               VerticalAlign 3
-              SizeMode Fill
-              FillWeight 1
              }
+             {
+              ImageWidgetClass "{A7C14E20B1D00038}" {
+               Name "PS_VehicleHeaderIconBg"
+               "Ignore Cursor" 1
+               Slot OverlayWidgetSlot "{A7C14E20B1D00039}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+               Image "Vehicle_Bcg"
+              }
+              ImageWidgetClass "{A7C14E20B1D0003A}" {
+               Name "PS_VehicleHeaderIconCircle"
+               "Ignore Cursor" 1
+               Slot OverlayWidgetSlot "{A7C14E20B1D0003B}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{8479B3B5347DF5CF}UI/Imagesets/MilitarySymbol/ID_D.imageset"
+               Image "Vehicle"
+              }
+              ImageWidgetClass "{A7C14E20B1D0003C}" {
+               Name "PS_VehicleHeaderIcon"
+               "Ignore Cursor" 1
+               Slot OverlayWidgetSlot "{A7C14E20B1D0003D}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+              }
+             }
+            }
+           }
+          }
+          RichTextWidgetClass "{3CFC24238CC24BDD}" {
+           Name "PS_VehicleName"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{1B1D5C878F8C4FB5}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
+           "Font Size" 18
+           "Min Font Size" 16
+           FontProperties FontProperties "{A7C14E20B1D0003E}" {
+            Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+           }
+           Color 1 1 1 1
+           Wrap 1
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{7D2395080B0C49FB}" {
+         Name "PS_VehicleArmorRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{4DAF7C7575484E30}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         {
+          SizeLayoutWidgetClass "{A7C14E20B1D0003F}" {
+           Name "PS_VehicleArmorLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{A7C14E20B1D00040}" {
+            VerticalAlign 1
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{D2C7045EA64D45A7}" {
+             Name "PS_VehicleArmorLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{3DA9D65B4E0D4E16}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "#AR-Editor_TooltipDetail_Armor_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          SizeLayoutWidgetClass "{D52686DD334D45B2}" {
+           Name "PS_VehicleArmorBarWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{7052A7F533CB47F3}" {
+            VerticalAlign 1
+            Padding 0 0 8 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 105
+           AllowHeightOverride 1
+           HeightOverride 4
+           {
+            HorizontalLayoutWidgetClass "{F0F6F6EB78814293}" {
+             Name "PS_VehicleArmorBarRow"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{8A94959527C54129}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             {
+              ImageWidgetClass "{155036C0D9424FD2}" {
+               Name "PS_VehicleArmorFill"
+               "Ignore Cursor" 1
+               Slot LayoutSlot "{D9A65292EC064CD1}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+                SizeMode Fill
+                FillWeight 1
+               }
+               Color 0.886 0.655 0.255 1
+              }
+              ImageWidgetClass "{C584E4ACD89A44D5}" {
+               Name "PS_VehicleArmorEmpty"
+               "Ignore Cursor" 1
+               Slot LayoutSlot "{B5EC542CD8CF47E2}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+                SizeMode Fill
+                FillWeight 0
+               }
+               Color 0.65 0.65 0.65 0.45
+              }
+             }
+            }
+           }
+          }
+          SizeLayoutWidgetClass "{6660F0F08C1848FF}" {
+           Name "PS_VehicleArmorValueWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{70D55D9F517F41EA}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           AllowMinDesiredWidth 1
+           MinDesiredWidth 42
+           {
+            TextWidgetClass "{C99BC52B65F44113}" {
+             Name "PS_VehicleArmorValue"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{99A8D6EFD87440BD}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "100%"
+             "Font Size" 13
+             "Min Font Size" 12
              Color 0.886 0.655 0.255 1
             }
-            ImageWidgetClass "{C584E4ACD89A44D5}" {
-             Name "PS_VehicleArmorEmpty"
+           }
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{C92552C813804C75}" {
+         Name "PS_VehicleFuelRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{B5A5D5033CAB4D03}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         {
+          SizeLayoutWidgetClass "{A7C14E20B1D00041}" {
+           Name "PS_VehicleFuelLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{A7C14E20B1D00042}" {
+            VerticalAlign 1
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{98322E7E7EC74BC6}" {
+             Name "PS_VehicleFuelLabel"
              "Ignore Cursor" 1
-             Slot LayoutSlot "{B5EC542CD8CF47E2}" {
-              HorizontalAlign 3
-              VerticalAlign 3
-              SizeMode Fill
-              FillWeight 0
+             Slot AlignableSlot "{6A2626E49514464D}" {
+              HorizontalAlign 0
+              VerticalAlign 1
              }
-             Color 0.65 0.65 0.65 0.55
+             Text "#AR-Editor_TooltipDetail_Fuel_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
             }
            }
           }
-         }
-        }
-        SizeLayoutWidgetClass "{6660F0F08C1848FF}" {
-         Name "PS_VehicleArmorValueWrap"
-         "Ignore Cursor" 1
-         Slot LayoutSlot "{70D55D9F517F41EA}" {
-          VerticalAlign 1
-         }
-         AllowMinDesiredWidth 1
-         MinDesiredWidth 36
-         {
-          TextWidgetClass "{C99BC52B65F44113}" {
-           Name "PS_VehicleArmorValue"
+          SizeLayoutWidgetClass "{5D670560680D485E}" {
+           Name "PS_VehicleFuelBarWrap"
            "Ignore Cursor" 1
-           Slot AlignableSlot "{99A8D6EFD87440BD}" {
-            HorizontalAlign 2
+           Slot LayoutSlot "{9C778693643544AB}" {
             VerticalAlign 1
+            Padding 0 0 8 0
            }
-           Text "100%"
-           "Font Size" 13
-           "Min Font Size" 12
-           Color 0.886 0.655 0.255 1
-           "Horizontal Alignment" Right
-          }
-         }
-        }
-       }
-      }
-      HorizontalLayoutWidgetClass "{C92552C813804C75}" {
-       Name "PS_VehicleFuelRow"
-       "Ignore Cursor" 1
-       Slot LayoutSlot "{B5A5D5033CAB4D03}" {
-        HorizontalAlign 3
-        Padding 0 0 0 2
-       }
-       {
-        TextWidgetClass "{98322E7E7EC74BC6}" {
-         Name "PS_VehicleFuelLabel"
-         "Ignore Cursor" 1
-         Slot LayoutSlot "{6A2626E49514464D}" {
-          HorizontalAlign 0
-          VerticalAlign 1
-          SizeMode Fill
-          FillWeight 1
-          Padding 0 0 12 0
-         }
-         Text "#AR-Editor_TooltipDetail_Fuel_Name"
-         "Font Size" 13
-         "Min Font Size" 12
-         Color 0.88 0.88 0.88 1
-        }
-        SizeLayoutWidgetClass "{5D670560680D485E}" {
-         Name "PS_VehicleFuelBarWrap"
-         "Ignore Cursor" 1
-         Slot LayoutSlot "{9C778693643544AB}" {
-          VerticalAlign 1
-          Padding 0 0 8 0
-         }
-         AllowWidthOverride 1
-         WidthOverride 100
-         AllowHeightOverride 1
-         HeightOverride 4
-         {
-          HorizontalLayoutWidgetClass "{B5D7B0D86C4245CE}" {
-           Name "PS_VehicleFuelBarRow"
-           "Ignore Cursor" 1
-           Slot AlignableSlot "{F4DBDEBD5E1B4053}" {
-            HorizontalAlign 3
-            VerticalAlign 3
-           }
+           AllowWidthOverride 1
+           WidthOverride 105
+           AllowHeightOverride 1
+           HeightOverride 4
            {
-            ImageWidgetClass "{7C49AD72DDCB4AC8}" {
-             Name "PS_VehicleFuelFill"
+            HorizontalLayoutWidgetClass "{B5D7B0D86C4245CE}" {
+             Name "PS_VehicleFuelBarRow"
              "Ignore Cursor" 1
-             Slot LayoutSlot "{2A624906103F468B}" {
+             Slot AlignableSlot "{F4DBDEBD5E1B4053}" {
               HorizontalAlign 3
               VerticalAlign 3
-              SizeMode Fill
-              FillWeight 1
              }
+             {
+              ImageWidgetClass "{7C49AD72DDCB4AC8}" {
+               Name "PS_VehicleFuelFill"
+               "Ignore Cursor" 1
+               Slot LayoutSlot "{2A624906103F468B}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+                SizeMode Fill
+                FillWeight 1
+               }
+               Color 0.886 0.655 0.255 1
+              }
+              ImageWidgetClass "{11BF727D34894ECD}" {
+               Name "PS_VehicleFuelEmpty"
+               "Ignore Cursor" 1
+               Slot LayoutSlot "{56D0CDC6E7D349D2}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+                SizeMode Fill
+                FillWeight 0
+               }
+               Color 0.65 0.65 0.65 0.45
+              }
+             }
+            }
+           }
+          }
+          SizeLayoutWidgetClass "{E8541AAA8B57497B}" {
+           Name "PS_VehicleFuelValueWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{DD1DFD031BC24FFA}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           AllowMinDesiredWidth 1
+           MinDesiredWidth 42
+           {
+            TextWidgetClass "{ED0795E96C1243E7}" {
+             Name "PS_VehicleFuelValue"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{30931664BCFE455A}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "100%"
+             "Font Size" 13
+             "Min Font Size" 12
              Color 0.886 0.655 0.255 1
             }
-            ImageWidgetClass "{11BF727D34894ECD}" {
-             Name "PS_VehicleFuelEmpty"
-             "Ignore Cursor" 1
-             Slot LayoutSlot "{56D0CDC6E7D349D2}" {
-              HorizontalAlign 3
-              VerticalAlign 3
-              SizeMode Fill
-              FillWeight 0
-             }
-             Color 0.65 0.65 0.65 0.55
-            }
            }
           }
          }
         }
-        SizeLayoutWidgetClass "{E8541AAA8B57497B}" {
-         Name "PS_VehicleFuelValueWrap"
+        HorizontalLayoutWidgetClass "{F16FC6B2C5BC4E3C}" {
+         Name "PS_VehicleSuppliesRow"
          "Ignore Cursor" 1
-         Slot LayoutSlot "{DD1DFD031BC24FFA}" {
-          VerticalAlign 1
+         Slot LayoutSlot "{4C7B8D76D9574A45}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
          }
-         AllowMinDesiredWidth 1
-         MinDesiredWidth 36
          {
-          TextWidgetClass "{ED0795E96C1243E7}" {
-           Name "PS_VehicleFuelValue"
+          SizeLayoutWidgetClass "{A7C14E20B1D00043}" {
+           Name "PS_VehicleSuppliesLabelWrap"
            "Ignore Cursor" 1
-           Slot AlignableSlot "{30931664BCFE455A}" {
-            HorizontalAlign 2
+           Slot LayoutSlot "{A7C14E20B1D00044}" {
             VerticalAlign 1
+            Padding 0 0 12 0
            }
-           Text "100%"
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{F2EB735DE2594162}" {
+             Name "PS_VehicleSuppliesLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{F9C71161BC8541EE}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "#AR-Editor_TooltipDetail_Supplies_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          TextWidgetClass "{1F8EF0422F554859}" {
+           Name "PS_VehicleSuppliesValue"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{60D05287E75D4BBE}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
            "Font Size" 13
            "Min Font Size" 12
-           Color 0.886 0.655 0.255 1
-           "Horizontal Alignment" Right
+           Color 0.94 0.94 0.94 1
+           Wrap 1
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{12A1584244E2414A}" {
+         Name "PS_VehicleDriverRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{BB6164C28F544EA4}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         {
+          SizeLayoutWidgetClass "{A7C14E20B1D00045}" {
+           Name "PS_VehicleDriverLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{A7C14E20B1D00046}" {
+            VerticalAlign 0
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{BC79BB77C4A9402F}" {
+             Name "PS_VehicleDriverLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{D11FE1AD51C04668}" {
+              HorizontalAlign 0
+              VerticalAlign 0
+             }
+             Text "#AR-Editor_TooltipDetail_DriverCompartment_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          TextWidgetClass "{252EE0883BA843F6}" {
+           Name "PS_VehicleDriverValue"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{95E166DAEA2B4C50}" {
+            VerticalAlign 0
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
+           "Font Size" 13
+           "Min Font Size" 12
+           "Line Spacing" 0.35
+           Color 0.94 0.94 0.94 1
+           Wrap 1
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{77978A9CFC304FD0}" {
+         Name "PS_VehicleGunnersRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{E701ABB428664B7F}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         {
+          SizeLayoutWidgetClass "{A7C14E20B1D00047}" {
+           Name "PS_VehicleGunnersLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{A7C14E20B1D00048}" {
+            VerticalAlign 0
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{5B7B98C7D68342A7}" {
+             Name "PS_VehicleGunnersLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{6F5E6164F7304557}" {
+              HorizontalAlign 0
+              VerticalAlign 0
+             }
+             Text "#AR-Editor_TooltipDetail_GunnerCompartment_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          TextWidgetClass "{49F043DF7F3A41E5}" {
+           Name "PS_VehicleGunnersValue"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{1B5F635D8DB947C9}" {
+            VerticalAlign 0
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
+           "Font Size" 13
+           "Min Font Size" 12
+           "Line Spacing" 0.35
+           Color 0.94 0.94 0.94 1
+           Wrap 1
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{A6214F62E6BD431E}" {
+         Name "PS_VehiclePassengersRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{C191259678F54208}" {
+          HorizontalAlign 3
+         }
+         {
+          SizeLayoutWidgetClass "{A7C14E20B1D00049}" {
+           Name "PS_VehiclePassengersLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{A7C14E20B1D0004A}" {
+            VerticalAlign 1
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           {
+            TextWidgetClass "{FCE4251B33374D85}" {
+             Name "PS_VehiclePassengersLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{D811CA62F864483B}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "#AR-Editor_TooltipDetail_Compartment_Name"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          TextWidgetClass "{527BEC147A6D49E0}" {
+           Name "PS_VehiclePassengersValue"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{610EDE4002DB44B8}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           Text ""
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.94 0.94 0.94 1
+           Wrap 1
           }
          }
         }
        }
       }
-       HorizontalLayoutWidgetClass "{F16FC6B2C5BC4E3C}" {
-        Name "PS_VehicleSuppliesRow"
-        "Ignore Cursor" 1
-        Slot LayoutSlot "{4C7B8D76D9574A45}" {
-         HorizontalAlign 3
-         Padding 0 0 0 2
-        }
-        {
-         TextWidgetClass "{F2EB735DE2594162}" {
-          Name "PS_VehicleSuppliesLabel"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{F9C71161BC8541EE}" {
-           HorizontalAlign 0
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
-           Padding 0 0 12 0
-          }
-          Text "#AR-Editor_TooltipDetail_Supplies_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
-         }
-         TextWidgetClass "{1F8EF0422F554859}" {
-          Name "PS_VehicleSuppliesValue"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{60D05287E75D4BBE}" {
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1.4
-          }
-          Text ""
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
-          Wrap 1
-         }
-        }
-       }
-       HorizontalLayoutWidgetClass "{12A1584244E2414A}" {
-        Name "PS_VehicleDriverRow"
-        "Ignore Cursor" 1
-        Slot LayoutSlot "{BB6164C28F544EA4}" {
-         HorizontalAlign 3
-         Padding 0 0 0 2
-        }
-        {
-         TextWidgetClass "{BC79BB77C4A9402F}" {
-          Name "PS_VehicleDriverLabel"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{D11FE1AD51C04668}" {
-           HorizontalAlign 0
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
-           Padding 0 0 12 0
-          }
-          Text "#AR-Editor_TooltipDetail_DriverCompartment_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
-         }
-         TextWidgetClass "{252EE0883BA843F6}" {
-          Name "PS_VehicleDriverValue"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{95E166DAEA2B4C50}" {
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1.4
-          }
-          Text ""
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
-          Wrap 1
-         }
-        }
-       }
-       HorizontalLayoutWidgetClass "{77978A9CFC304FD0}" {
-        Name "PS_VehicleGunnersRow"
-        "Ignore Cursor" 1
-        Slot LayoutSlot "{E701ABB428664B7F}" {
-         HorizontalAlign 3
-         Padding 0 0 0 2
-        }
-        {
-         TextWidgetClass "{5B7B98C7D68342A7}" {
-          Name "PS_VehicleGunnersLabel"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{6F5E6164F7304557}" {
-           HorizontalAlign 0
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
-           Padding 0 0 12 0
-          }
-          Text "#AR-Editor_TooltipDetail_GunnerCompartment_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
-         }
-         TextWidgetClass "{49F043DF7F3A41E5}" {
-          Name "PS_VehicleGunnersValue"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{1B5F635D8DB947C9}" {
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1.4
-          }
-          Text ""
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
-          Wrap 1
-         }
-        }
-       }
-       HorizontalLayoutWidgetClass "{A6214F62E6BD431E}" {
-        Name "PS_VehiclePassengersRow"
-        "Ignore Cursor" 1
-        Slot LayoutSlot "{C191259678F54208}" {
-         HorizontalAlign 3
-         Padding 0 0 0 2
-        }
-        {
-         TextWidgetClass "{FCE4251B33374D85}" {
-          Name "PS_VehiclePassengersLabel"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{D811CA62F864483B}" {
-           HorizontalAlign 0
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1
-           Padding 0 0 12 0
-          }
-          Text "#AR-Editor_TooltipDetail_Compartment_Name"
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.55 0.55 0.55 1
-         }
-         TextWidgetClass "{527BEC147A6D49E0}" {
-          Name "PS_VehiclePassengersValue"
-          "Ignore Cursor" 1
-          Slot LayoutSlot "{610EDE4002DB44B8}" {
-           VerticalAlign 1
-           SizeMode Fill
-           FillWeight 1.4
-          }
-          Text ""
-          "Font Size" 13
-          "Min Font Size" 12
-          Color 0.92 0.92 0.92 1
-          Wrap 1
-         }
-        }
-       }
      }
     }
    }
@@ -1821,8 +2112,8 @@ FrameWidgetClass {
            OffsetTop 0
            SizeX 922
            OffsetRight -922
-           SizeY 904
-           OffsetBottom -904
+           SizeY 1112
+           OffsetBottom -1112
           }
           {
          TextWidgetClass "{5B0549809A9841C5}" {
@@ -1887,7 +2178,7 @@ FrameWidgetClass {
             m_sLabel "#PS_SpectatorSettings_ShowDeadPlayers"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2014,7 +2305,7 @@ FrameWidgetClass {
             m_sLabel "#PS_SpectatorSettings_ShowVoNOverlay"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2142,7 +2433,7 @@ FrameWidgetClass {
             m_sLabel "#PS_SpectatorSettings_ShowCharacterIcons"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2169,9 +2460,9 @@ FrameWidgetClass {
           "Horizontal Alignment" Left
           Color 1 1 1 1
          }
-         ButtonWidgetClass "{D40CCA85F0F54F30}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
-          Name "PS_ShowMapIcons"
-          Slot FrameWidgetSlot "{7EEB8A1EC9332A30}" {
+         ButtonWidgetClass "{A7C14E20B1D00060}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowVehicleIcons"
+          Slot FrameWidgetSlot "{A7C14E20B1D00061}" {
            PositionX 0
            OffsetLeft 0
            PositionY 482
@@ -2183,10 +2474,98 @@ FrameWidgetClass {
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowVehicleIcons"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{A7C14E20B1D00062}" {
+          Name "PS_SettingsLabel_ShowVehicleIcons"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{A7C14E20B1D00063}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 495
+           OffsetTop 495
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -519
+          }
+          Text "#PS_SpectatorSettings_ShowVehicleIcons"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{A7C14E20B1D00064}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowVehicleNames"
+          Slot FrameWidgetSlot "{A7C14E20B1D00065}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 534
+           OffsetTop 534
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -580
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowVehicleNames"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{A7C14E20B1D00066}" {
+          Name "PS_SettingsLabel_ShowVehicleNames"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{A7C14E20B1D00067}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 547
+           OffsetTop 547
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -571
+          }
+          Text "#PS_SpectatorSettings_ShowVehicleNames"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{D40CCA85F0F54F30}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowMapIcons"
+          Slot FrameWidgetSlot "{7EEB8A1EC9332A30}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 586
+           OffsetTop 586
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -632
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
             m_sLabel "#PS_SpectatorSettings_ShowMapIcons"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2200,12 +2579,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{50E86C2C5F2CA963}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 495
-           OffsetTop 495
+           PositionY 599
+           OffsetTop 599
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -519
+           OffsetBottom -623
           }
           Text "#PS_SpectatorSettings_ShowMapIcons"
           "Font Size" 20
@@ -2218,19 +2597,19 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{CEAB11B9D49FC08F}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 534
-           OffsetTop 534
+           PositionY 638
+           OffsetTop 638
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -580
+           OffsetBottom -684
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
             m_sLabel "#PS_SpectatorSettings_ShowMapPlayerNames"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2244,12 +2623,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{A3C6439EDC106B45}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 547
-           OffsetTop 547
+           PositionY 651
+           OffsetTop 651
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -571
+           OffsetBottom -675
           }
           Text "#PS_SpectatorSettings_ShowMapPlayerNames"
           "Font Size" 20
@@ -2262,19 +2641,19 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{03C064684D56480A}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 586
-           OffsetTop 586
+           PositionY 690
+           OffsetTop 690
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -632
+           OffsetBottom -736
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
             m_sLabel "#PS_SpectatorSettings_ShowGameTimer"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2288,12 +2667,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{D6FAFE9AE3A34BC6}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 599
-           OffsetTop 599
+           PositionY 703
+           OffsetTop 703
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -623
+           OffsetBottom -727
           }
           Text "#PS_SpectatorSettings_ShowGameTimer"
           "Font Size" 20
@@ -2306,12 +2685,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{C2214A3302DE4D9C}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 638
-           OffsetTop 638
+           PositionY 742
+           OffsetTop 742
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -684
+           OffsetBottom -788
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -2332,12 +2711,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{B001369095F34D9A}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 651
-           OffsetTop 651
+           PositionY 755
+           OffsetTop 755
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -675
+           OffsetBottom -779
           }
           Text "#PS_SpectatorSettings_SidesRatio"
           "Font Size" 20
@@ -2350,12 +2729,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{FF6AD9A8A63B49B0}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 690
-           OffsetTop 690
+           PositionY 794
+           OffsetTop 794
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -736
+           OffsetBottom -840
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
@@ -2376,14 +2755,102 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{1B683279EC3F4423}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 703
-           OffsetTop 703
+           PositionY 807
+           OffsetTop 807
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -727
+           OffsetBottom -831
           }
           Text "#PS_SpectatorSettings_ShowStatusTooltip"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{A7C14E20B1D00068}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowStatusTooltipBio"
+          Slot FrameWidgetSlot "{A7C14E20B1D00069}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 846
+           OffsetTop 846
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -892
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowStatusTooltipBio"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{A7C14E20B1D0006A}" {
+          Name "PS_SettingsLabel_ShowStatusTooltipBio"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{A7C14E20B1D0006B}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 859
+           OffsetTop 859
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -883
+          }
+          Text "#PS_SpectatorSettings_ShowStatusTooltipBio"
+          "Font Size" 20
+          "Min Font Size" 20
+          "Horizontal Alignment" Left
+          Color 1 1 1 1
+         }
+         ButtonWidgetClass "{A7C14E20B1D0006C}" : "{C9DF0E6590F6C388}UI/layouts/WidgetLibrary/SpinBox/WLib_SpinBox.layout" {
+          Name "PS_ShowVehicleTooltip"
+          Slot FrameWidgetSlot "{A7C14E20B1D0006D}" {
+           PositionX 0
+           OffsetLeft 0
+           PositionY 898
+           OffsetTop 898
+           SizeX 922
+           OffsetRight -922
+           SizeY 46
+           OffsetBottom -944
+          }
+          components {
+           SCR_SpinBoxComponent "{5472C6CBC0640458}" {
+            m_sLabel "#PS_SpectatorSettings_ShowVehicleTooltip"
+            m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
+            m_aElementNames {
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Compact" "#PS_SpectatorSettings_Extended"
+            }
+            m_bUseLightArrows 1
+            m_bCycleMode 1
+            m_bShowHints 0
+           }
+          }
+         }
+         TextWidgetClass "{A7C14E20B1D0006E}" {
+          Name "PS_SettingsLabel_ShowVehicleTooltip"
+          "Ignore Cursor" 1
+          Slot FrameWidgetSlot "{A7C14E20B1D0006F}" {
+           PositionX 29
+           OffsetLeft 29
+           PositionY 911
+           OffsetTop 911
+           SizeX 380
+           OffsetRight -409
+           SizeY 24
+           OffsetBottom -935
+          }
+          Text "#PS_SpectatorSettings_ShowVehicleTooltip"
           "Font Size" 20
           "Min Font Size" 20
           "Horizontal Alignment" Left
@@ -2394,19 +2861,19 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{4BE47621376243B5}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 742
-           OffsetTop 742
+           PositionY 950
+           OffsetTop 950
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -788
+           OffsetBottom -996
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
             m_sLabel "#PS_SpectatorSettings_ShowXRay"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2420,12 +2887,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{C45661CF24944BB2}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 755
-           OffsetTop 755
+           PositionY 963
+           OffsetTop 963
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -779
+           OffsetBottom -987
           }
           Text "#PS_SpectatorSettings_ShowXRay"
           "Font Size" 20
@@ -2438,12 +2905,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{44899647B7C9DA02}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 794
-           OffsetTop 794
+           PositionY 1002
+           OffsetTop 1002
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -840
+           OffsetBottom -1048
           }
           components {
            SCR_SliderComponent "{548294960C7399D9}" {
@@ -2464,12 +2931,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{6889477982AF7713}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 807
-           OffsetTop 807
+           PositionY 1015
+           OffsetTop 1015
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -831
+           OffsetBottom -1039
           }
           Text "#PS_SpectatorSettings_XRayRange"
           "Font Size" 20
@@ -2482,19 +2949,19 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{E32449A6589943B2}" {
            PositionX 0
            OffsetLeft 0
-           PositionY 846
-           OffsetTop 846
+           PositionY 1054
+           OffsetTop 1054
            SizeX 922
            OffsetRight -922
            SizeY 46
-           OffsetBottom -892
+           OffsetBottom -1100
           }
           components {
            SCR_SpinBoxComponent "{5472C6CBC0640458}" {
             m_sLabel "#PS_SpectatorSettings_ShowCameraSpeed"
             m_sLabelLayout "{F003823FF141983C}UI/layouts/Menus/SettingsMenu/CustomWidgets/SettingsLabel.layout"
             m_aElementNames {
-             "#PS_SpectatorSettings_No" "#PS_SpectatorSettings_Yes"
+             "#PS_SpectatorSettings_Hide" "#PS_SpectatorSettings_Show"
             }
             m_bUseLightArrows 1
             m_bCycleMode 1
@@ -2508,12 +2975,12 @@ FrameWidgetClass {
           Slot FrameWidgetSlot "{FB12A598B50543CB}" {
            PositionX 29
            OffsetLeft 29
-           PositionY 859
-           OffsetTop 859
+           PositionY 1067
+           OffsetTop 1067
            SizeX 380
            OffsetRight -409
            SizeY 24
-           OffsetBottom -883
+           OffsetBottom -1091
           }
           Text "#PS_SpectatorSettings_ShowCameraSpeed"
           "Font Size" 20
