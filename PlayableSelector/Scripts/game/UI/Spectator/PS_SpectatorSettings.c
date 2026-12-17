@@ -16,6 +16,12 @@ class PS_SpectatorSettings : ModuleGameSettings
 	bool ShowCharacterIcons = true;
 
 	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowVehicleIcons = true;
+
+	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowVehicleNames = true;
+
+	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowMapIcons = true;
 
 	[Attribute("true", UIWidgets.CheckBox)]
@@ -39,6 +45,13 @@ class PS_SpectatorSettings : ModuleGameSettings
 	int StatusTooltipMode = 2;
 
 	[Attribute("true", UIWidgets.CheckBox)]
+	bool ShowStatusTooltipBio = true;
+
+	// 0 = hidden, 1 = compact (name + armor/fuel bars), 2 = extended (supplies + compartments)
+	[Attribute("2")]
+	int VehicleTooltipMode = 2;
+
+	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCameraSpeed = true;
 
 	[Attribute("false", UIWidgets.CheckBox)]
@@ -49,20 +62,19 @@ class PS_SpectatorSettings : ModuleGameSettings
 	
 	bool IsDefault()
 	{
-		return !PlayerListPinned
-			&& ShowDeadPlayers
-			&& !VoiceChatPinned
-			&& ShowCharacterIcons
-			&& ShowMapIcons
-			&& ShowMapPlayerNames
-			&& !KillListPinned
-			&& ShowVoNOverlay
-			&& ShowGameTimer
-			&& SidesRatioMode == 0
-			&& StatusTooltipMode == 2
-			&& ShowCameraSpeed
-			&& !ShowXRay
-			&& XRayRange == 1000;
+		if (PlayerListPinned || !ShowDeadPlayers || VoiceChatPinned)
+			return false;
+		if (!ShowCharacterIcons || !ShowVehicleIcons || !ShowVehicleNames)
+			return false;
+		if (!ShowMapIcons || !ShowMapPlayerNames || KillListPinned)
+			return false;
+		if (!ShowVoNOverlay || !ShowGameTimer || SidesRatioMode != 0)
+			return false;
+		if (StatusTooltipMode != 2 || !ShowStatusTooltipBio || VehicleTooltipMode != 2)
+			return false;
+		if (!ShowCameraSpeed || ShowXRay || XRayRange != 1000)
+			return false;
+		return true;
 	}
 
 	protected static ref PS_SpectatorSettings s_Current;
@@ -98,6 +110,8 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowDeadPlayers = true;
 		VoiceChatPinned = false;
 		ShowCharacterIcons = true;
+		ShowVehicleIcons = true;
+		ShowVehicleNames = true;
 		ShowMapIcons = true;
 		ShowMapPlayerNames = true;
 		KillListPinned = false;
@@ -105,6 +119,8 @@ class PS_SpectatorSettings : ModuleGameSettings
 		ShowGameTimer = true;
 		SidesRatioMode = 0;
 		StatusTooltipMode = 2;
+		ShowStatusTooltipBio = true;
+		VehicleTooltipMode = 2;
 		ShowCameraSpeed = true;
 		ShowXRay = false;
 		XRayRange = 1000;

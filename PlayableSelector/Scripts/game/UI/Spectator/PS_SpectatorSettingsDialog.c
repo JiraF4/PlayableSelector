@@ -13,6 +13,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 	protected SCR_SpinBoxComponent m_hShowDeadPlayers;
 	protected SCR_SpinBoxComponent m_hVoiceChatPinned;
 	protected SCR_SpinBoxComponent m_hShowCharacterIcons;
+	protected SCR_SpinBoxComponent m_hShowVehicleIcons;
+	protected SCR_SpinBoxComponent m_hShowVehicleNames;
 	protected SCR_SpinBoxComponent m_hShowMapIcons;
 	protected SCR_SpinBoxComponent m_hShowMapPlayerNames;
 	protected SCR_SpinBoxComponent m_hKillListPinned;
@@ -20,6 +22,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 	protected SCR_SpinBoxComponent m_hShowGameTimer;
 	protected SCR_SpinBoxComponent m_hSidesRatio;
 	protected SCR_SpinBoxComponent m_hShowStatusTooltip;
+	protected SCR_SpinBoxComponent m_hShowStatusTooltipBio;
+	protected SCR_SpinBoxComponent m_hShowVehicleTooltip;
 	protected SCR_SpinBoxComponent m_hShowXRay;
 	protected SCR_SliderComponent m_hXRayRange;
 	protected SCR_SpinBoxComponent m_hShowCameraSpeed;
@@ -41,6 +45,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		m_hShowDeadPlayers = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowDeadPlayers", w);
 		m_hVoiceChatPinned = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_VoiceChatPinned", w);
 		m_hShowCharacterIcons = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowCharacterIcons", w);
+		m_hShowVehicleIcons = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowVehicleIcons", w);
+		m_hShowVehicleNames = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowVehicleNames", w);
 		m_hShowMapIcons = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowMapIcons", w);
 		m_hShowMapPlayerNames = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowMapPlayerNames", w);
 		m_hKillListPinned = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_KillListPinned", w);
@@ -48,6 +54,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		m_hShowGameTimer = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowGameTimer", w);
 		m_hSidesRatio = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_SidesRatio", w);
 		m_hShowStatusTooltip = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowStatusTooltip", w);
+		m_hShowStatusTooltipBio = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowStatusTooltipBio", w);
+		m_hShowVehicleTooltip = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowVehicleTooltip", w);
 		m_hShowXRay = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowXRay", w);
 		m_hXRayRange = SCR_SliderComponent.GetSliderComponent("PS_XRayRange", w);
 		m_hShowCameraSpeed = SCR_SpinBoxComponent.GetSpinBoxComponent("PS_ShowCameraSpeed", w);
@@ -60,6 +68,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hVoiceChatPinned.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowCharacterIcons)
 			m_hShowCharacterIcons.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowVehicleIcons)
+			m_hShowVehicleIcons.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowVehicleNames)
+			m_hShowVehicleNames.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowMapIcons)
 			m_hShowMapIcons.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowMapPlayerNames)
@@ -74,6 +86,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hSidesRatio.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowStatusTooltip)
 			m_hShowStatusTooltip.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowStatusTooltipBio)
+			m_hShowStatusTooltipBio.m_OnChanged.Insert(OnSettingChanged);
+		if (m_hShowVehicleTooltip)
+			m_hShowVehicleTooltip.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Insert(OnSettingChanged);
 		if (m_hXRayRange)
@@ -112,6 +128,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hVoiceChatPinned.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowCharacterIcons)
 			m_hShowCharacterIcons.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowVehicleIcons)
+			m_hShowVehicleIcons.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowVehicleNames)
+			m_hShowVehicleNames.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowMapIcons)
 			m_hShowMapIcons.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowMapPlayerNames)
@@ -126,6 +146,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			m_hSidesRatio.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowStatusTooltip)
 			m_hShowStatusTooltip.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowStatusTooltipBio)
+			m_hShowStatusTooltipBio.m_OnChanged.Remove(OnSettingChanged);
+		if (m_hShowVehicleTooltip)
+			m_hShowVehicleTooltip.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hShowXRay)
 			m_hShowXRay.m_OnChanged.Remove(OnSettingChanged);
 		if (m_hXRayRange)
@@ -233,6 +257,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		SetBooleanSpinBox(m_hShowDeadPlayers, settings.ShowDeadPlayers);
 		SetBooleanSpinBox(m_hVoiceChatPinned, settings.VoiceChatPinned);
 		SetBooleanSpinBox(m_hShowCharacterIcons, settings.ShowCharacterIcons);
+		SetBooleanSpinBox(m_hShowVehicleIcons, settings.ShowVehicleIcons);
+		SetBooleanSpinBox(m_hShowVehicleNames, settings.ShowVehicleNames);
 		SetBooleanSpinBox(m_hShowMapIcons, settings.ShowMapIcons);
 		SetBooleanSpinBox(m_hShowMapPlayerNames, settings.ShowMapPlayerNames);
 		SetBooleanSpinBox(m_hKillListPinned, settings.KillListPinned);
@@ -240,6 +266,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		SetBooleanSpinBox(m_hShowGameTimer, settings.ShowGameTimer);
 		SetIndexSpinBox(m_hSidesRatio, settings.SidesRatioMode, 1);
 		SetIndexSpinBox(m_hShowStatusTooltip, settings.StatusTooltipMode, 2);
+		SetBooleanSpinBox(m_hShowStatusTooltipBio, settings.ShowStatusTooltipBio);
+		SetIndexSpinBox(m_hShowVehicleTooltip, settings.VehicleTooltipMode, 2);
 		SetBooleanSpinBox(m_hShowXRay, settings.ShowXRay);
 		int xrayRange = settings.XRayRange;
 		if (xrayRange < XRAY_RANGE_MIN || xrayRange > XRAY_RANGE_MAX)
@@ -324,6 +352,12 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				return;
 			settings.StatusTooltipMode = selectedItem;
 		}
+		else if (spinBox == m_hShowVehicleTooltip)
+		{
+			if (selectedItem < 0 || selectedItem > 2)
+				return;
+			settings.VehicleTooltipMode = selectedItem;
+		}
 		else
 		{
 			if (selectedItem < 0 || selectedItem > 1)
@@ -338,6 +372,10 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				settings.VoiceChatPinned = enabled;
 			else if (spinBox == m_hShowCharacterIcons)
 				settings.ShowCharacterIcons = enabled;
+			else if (spinBox == m_hShowVehicleIcons)
+				settings.ShowVehicleIcons = enabled;
+			else if (spinBox == m_hShowVehicleNames)
+				settings.ShowVehicleNames = enabled;
 			else if (spinBox == m_hShowMapIcons)
 				settings.ShowMapIcons = enabled;
 			else if (spinBox == m_hShowMapPlayerNames)
@@ -348,6 +386,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 				settings.ShowVoNOverlay = enabled;
 			else if (spinBox == m_hShowGameTimer)
 				settings.ShowGameTimer = enabled;
+			else if (spinBox == m_hShowStatusTooltipBio)
+				settings.ShowStatusTooltipBio = enabled;
 			else if (spinBox == m_hShowXRay)
 				settings.ShowXRay = enabled;
 			else if (spinBox == m_hShowCameraSpeed)
@@ -419,6 +459,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		HideSpinBoxLabel(m_hShowDeadPlayers, "#PS_SpectatorSettings_ShowDeadPlayers");
 		HideSpinBoxLabel(m_hVoiceChatPinned, "#PS_SpectatorSettings_DisplayMode");
 		HideSpinBoxLabel(m_hShowCharacterIcons, "#PS_SpectatorSettings_ShowCharacterIcons");
+		HideSpinBoxLabel(m_hShowVehicleIcons, "#PS_SpectatorSettings_ShowVehicleIcons");
+		HideSpinBoxLabel(m_hShowVehicleNames, "#PS_SpectatorSettings_ShowVehicleNames");
 		HideSpinBoxLabel(m_hShowMapIcons, "#PS_SpectatorSettings_ShowMapIcons");
 		HideSpinBoxLabel(m_hShowMapPlayerNames, "#PS_SpectatorSettings_ShowMapPlayerNames");
 		HideSpinBoxLabel(m_hKillListPinned, "#PS_SpectatorSettings_DisplayMode");
@@ -426,6 +468,8 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 		HideSpinBoxLabel(m_hShowGameTimer, "#PS_SpectatorSettings_ShowGameTimer");
 		HideSpinBoxLabel(m_hSidesRatio, "#PS_SpectatorSettings_SidesRatio");
 		HideSpinBoxLabel(m_hShowStatusTooltip, "#PS_SpectatorSettings_ShowStatusTooltip");
+		HideSpinBoxLabel(m_hShowStatusTooltipBio, "#PS_SpectatorSettings_ShowStatusTooltipBio");
+		HideSpinBoxLabel(m_hShowVehicleTooltip, "#PS_SpectatorSettings_ShowVehicleTooltip");
 		HideSpinBoxLabel(m_hShowXRay, "#PS_SpectatorSettings_ShowXRay");
 		HideSpinBoxLabel(m_hXRayRange, "#PS_SpectatorSettings_XRayRange");
 		HideSpinBoxLabel(m_hShowCameraSpeed, "#PS_SpectatorSettings_ShowCameraSpeed");
