@@ -1558,6 +1558,27 @@ FrameWidgetClass {
           }
          }
         }
+        SizeLayoutWidgetClass "{A7C14E20B1D00094}" {
+         Name "PS_VehicleDividerWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{A7C14E20B1D00095}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         AllowHeightOverride 1
+         HeightOverride 1
+         {
+          ImageWidgetClass "{A7C14E20B1D00096}" {
+           Name "PS_VehicleDivider"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{A7C14E20B1D00097}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           Color 0.886 0.655 0.255 0.65
+          }
+         }
+        }
         HorizontalLayoutWidgetClass "{7D2395080B0C49FB}" {
          Name "PS_VehicleArmorRow"
          "Ignore Cursor" 1
