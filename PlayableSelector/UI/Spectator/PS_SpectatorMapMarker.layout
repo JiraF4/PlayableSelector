@@ -185,7 +185,7 @@ FrameWidgetClass {
      Image "Medic"
      Size 128 128
     }
-    TextWidgetClass "{7B5E4C2A91D3F61D}" {
+    RichTextWidgetClass "{7B5E4C2A91D3F61D}" {
      Name "EntityNameText"
      "Ignore Cursor" 1
      "Z Order" 9
