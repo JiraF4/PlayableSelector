@@ -63,10 +63,18 @@ class PS_SpectatorLabel : ScriptComponent
 	
 	void UpdateLabel()
 	{
-		if (!m_wRootLabel) return;
-		if (m_MapEntity.IsOpen()) return;
+		if (!m_wRootLabel || !m_hLabelIcon) return;
+		if (m_MapEntity && m_MapEntity.IsOpen()) return;
 		
 		m_hLabelIcon.Update();
+	}
+
+	void SetLabelVisible(bool visible)
+	{
+		if (m_hLabelIcon)
+			m_hLabelIcon.SetRootVisible_C(visible);
+		else if (m_wRootLabel)
+			m_wRootLabel.SetVisible(visible);
 	}
 	
 	void RemoveLabel()
@@ -85,6 +93,8 @@ class PS_SpectatorLabel : ScriptComponent
 	protected Widget m_wRootMarker;
 	protected SCR_MapEntity m_MapEntity;
 	protected FrameWidget m_wMapFrame;
+	protected Widget m_wCachedMapRoot;
+	protected Widget m_wCachedMapFrame;
 	protected PS_ManualMarkerComponent m_hManualMarkerComponent;
 	protected PS_SpectatorMapMarkerComponent m_hMapMarkerComponent;
 	// Set by the Game Master driver in PS_SpectatorLabelsManager so the
@@ -113,13 +123,23 @@ class PS_SpectatorLabel : ScriptComponent
 
 		Widget mapRoot = m_MapEntity.GetMapMenuRoot();
 		if (!mapRoot)
+		{
+			m_wCachedMapRoot = null;
+			m_wCachedMapFrame = null;
 			return null;
+		}
 
+		if (mapRoot == m_wCachedMapRoot && m_wCachedMapFrame)
+			return m_wCachedMapFrame;
+
+		m_wCachedMapRoot = mapRoot;
 		Widget frame = mapRoot.FindAnyWidget(SCR_MapConstants.MAP_FRAME_NAME);
 		if (frame)
-			return frame;
+			m_wCachedMapFrame = frame;
+		else
+			m_wCachedMapFrame = mapRoot;
 
-		return mapRoot;
+		return m_wCachedMapFrame;
 	}
 
 	bool UpdateMarker()
@@ -243,6 +263,9 @@ class PS_SpectatorLabel : ScriptComponent
 	
 	void ~PS_SpectatorLabel()
 	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(AddToList);
+
 		if (m_sSpectatorLabelsManager)
 			m_sSpectatorLabelsManager.UnRegistrateLabel(this);
 		

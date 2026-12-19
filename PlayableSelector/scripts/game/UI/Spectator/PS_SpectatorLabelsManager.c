@@ -6,6 +6,18 @@ class PS_SpectatorLabelsManagerClass: ScriptComponentClass
 };
 
 
+class PS_VehicleMapMarkerCache
+{
+	DamageManagerComponent m_DamageManager;
+	SCR_VehicleFactionAffiliationComponent m_VehicleAffiliation;
+	SCR_BaseCompartmentManagerComponent m_CompartmentManager;
+	SCR_EditableEntityComponent m_Editable;
+	SCR_Faction m_Faction;
+	bool m_bHiddenByLock;
+	bool m_bDestroyed;
+	bool m_bInitialized;
+}
+
 class PS_SpectatorLabelsManager : ScriptComponent
 {
 	ref array<PS_SpectatorLabel> m_aSpectatorLabels = new array<PS_SpectatorLabel>();
@@ -19,7 +31,24 @@ class PS_SpectatorLabelsManager : ScriptComponent
 	// Vehicle map markers keyed by RplId. The widget pool is reconciled against
 	// locally streamed Vehicle instances, while poses update every frame.
 	protected ref map<RplId, PS_SpectatorMapMarkerComponent> m_mVehicleMarkers = new map<RplId, PS_SpectatorMapMarkerComponent>();
-	protected float m_fVehicleSyncTime;
+	protected ref map<RplId, ref PS_VehicleMapMarkerCache> m_mVehicleMarkerCaches = new map<RplId, ref PS_VehicleMapMarkerCache>();
+	protected ref map<RplId, Vehicle> m_mVehiclesCache = new map<RplId, Vehicle>();
+	protected float m_fVehicleSyncTime = -1000.0;
+	protected Widget m_wLastVehicleMapFrame;
+	protected bool m_bVehicleMarkersHidden;
+	protected bool m_bLastVehicleForceShowAll;
+	protected FactionKey m_sLastVehicleLockFaction;
+	protected bool m_bLastVehicleLockEnabled;
+
+	protected float m_fLastCharMapPassTime = -1.0;
+	protected float m_fLastCharMapPassZoom = -1.0;
+	protected vector m_vLastCharMapPassPan;
+	protected bool m_bLastCharMapPassEditor;
+
+	protected float m_fLastVehMapPassTime = -1.0;
+	protected float m_fLastVehMapPassZoom = -1.0;
+	protected vector m_vLastVehMapPassPan;
+	protected bool m_bLastVehMapPassEditor;
 
 	// Map instance subscribed to pan/zoom invokers; markers are re-projected
 	// synchronously in those callbacks (see RefreshMarkersForMapView).
@@ -113,8 +142,58 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		return PS_FirstPersonAccess.IsGameMaster(localPlayerId);
 	}
 
+	protected bool ShouldSkipCharacterMapPass(SCR_MapEntity mapEntity, bool editorMode)
+	{
+		if (!mapEntity)
+			return true;
+
+		BaseWorld world = GetGame().GetWorld();
+		if (!world)
+			return false;
+
+		float now = world.GetWorldTime();
+		float zoom = mapEntity.GetCurrentZoom();
+		vector pan = mapEntity.GetCurrentPan();
+
+		if (m_fLastCharMapPassTime == now && m_fLastCharMapPassZoom == zoom && m_vLastCharMapPassPan == pan && m_bLastCharMapPassEditor == editorMode)
+			return true;
+
+		m_fLastCharMapPassTime = now;
+		m_fLastCharMapPassZoom = zoom;
+		m_vLastCharMapPassPan = pan;
+		m_bLastCharMapPassEditor = editorMode;
+		return false;
+	}
+
+	protected bool ShouldSkipVehicleMapPass(SCR_MapEntity mapEntity, bool editorMode)
+	{
+		if (!mapEntity)
+			return true;
+
+		BaseWorld world = GetGame().GetWorld();
+		if (!world)
+			return false;
+
+		float now = world.GetWorldTime();
+		float zoom = mapEntity.GetCurrentZoom();
+		vector pan = mapEntity.GetCurrentPan();
+
+		if (m_fLastVehMapPassTime == now && m_fLastVehMapPassZoom == zoom && m_vLastVehMapPassPan == pan && m_bLastVehMapPassEditor == editorMode)
+			return true;
+
+		m_fLastVehMapPassTime = now;
+		m_fLastVehMapPassZoom = zoom;
+		m_vLastVehMapPassPan = pan;
+		m_bLastVehMapPassEditor = editorMode;
+		return false;
+	}
+
 	protected void UpdateCharacterMarkersGM(SCR_MapEntity mapEntity, Widget frame)
 	{
+		if (ShouldSkipCharacterMapPass(mapEntity, true))
+			return;
+
+		bool showNames = mapEntity.GetCurrentZoom() >= MAP_NAME_ZOOM_THRESHOLD && PS_SpectatorSettings.Get().ShowMapPlayerNames;
 		foreach (PS_SpectatorLabel label : m_aSpectatorLabels)
 		{
 			if (!label)
@@ -133,10 +212,30 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			if (marker && charLabel)
 			{
 				string playerName = string.Empty;
-				if (mapEntity.GetCurrentZoom() >= MAP_NAME_ZOOM_THRESHOLD && PS_SpectatorSettings.Get().ShowMapPlayerNames)
+				if (showNames)
 					playerName = charLabel.GetMapPlayerName();
 				marker.SetLabel(playerName);
 			}
+		}
+	}
+
+	void UpdateCharacterMarkersSpectator(SCR_MapEntity mapEntity)
+	{
+		if (!mapEntity || !mapEntity.IsOpen())
+			return;
+
+		if (ShouldSkipCharacterMapPass(mapEntity, false))
+			return;
+
+		foreach (PS_SpectatorLabel label : m_aSpectatorLabels)
+		{
+			if (!label)
+				continue;
+
+			label.UpdateMarker();
+			PS_SpectatorLabelIconCharacter charIcon = PS_SpectatorLabelIconCharacter.Cast(label.GetLabelIcon());
+			if (charIcon)
+				charIcon.UpdateMapName(mapEntity, null);
 		}
 	}
 
@@ -201,16 +300,22 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		// Preview/briefing must never create markers here.
 		else if (mapEntity.IsOpen() && IsSpectatorMenuOnTop())
 		{
-			foreach (PS_SpectatorLabel label : m_aSpectatorLabels)
-			{
-				if (label)
-					label.UpdateMarker();
-			}
-
+			UpdateCharacterMarkersSpectator(mapEntity);
 			UpdateVehicleMarkers(mapEntity, false);
 		}
 
 		m_bMapViewRefreshing = false;
+	}
+
+	override void OnDelete(IEntity owner)
+	{
+		if (m_MapsViewEntity)
+		{
+			m_MapsViewEntity.GetOnMapPan().Remove(OnMapViewChangedPan);
+			m_MapsViewEntity.GetOnMapZoom().Remove(OnMapViewChangedZoom);
+			m_MapsViewEntity = null;
+		}
+		super.OnDelete(owner);
 	}
 
 	void ~PS_SpectatorLabelsManager()
@@ -250,25 +355,34 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			return;
 		}
 
+		if (ShouldSkipVehicleMapPass(mapEntity, editorMode))
+			return;
+
+		m_bVehicleMarkersHidden = false;
+
 		Widget frame = ResolveMapFrame(mapEntity);
 		if (!frame)
 			return;
 
-		map<RplId, Vehicle> vehicles = CollectVehicles();
-
 		float now = GetGame().GetWorld().GetWorldTime();
-		bool syncNeeded = now - m_fVehicleSyncTime >= VEHICLE_SYNC_PERIOD_MS;
+		bool syncNeeded = (frame != m_wLastVehicleMapFrame) || (now - m_fVehicleSyncTime >= VEHICLE_SYNC_PERIOD_MS);
 		if (syncNeeded)
 		{
+			m_wLastVehicleMapFrame = frame;
 			m_fVehicleSyncTime = now;
-			SyncVehiclePool(vehicles, frame);
+			CollectVehiclesInto(m_mVehiclesCache);
+			SyncVehiclePool(m_mVehiclesCache, frame);
 		}
 
-		UpdateVehiclePoses(vehicles, forceShowAll);
+		UpdateVehiclePoses(forceShowAll, syncNeeded);
 	}
 
 	protected void HideAllVehicleMarkers()
 	{
+		if (m_bVehicleMarkersHidden)
+			return;
+		m_bVehicleMarkersHidden = true;
+
 		foreach (RplId vehicleId, PS_SpectatorMapMarkerComponent marker : m_mVehicleMarkers)
 		{
 			if (!marker)
@@ -279,9 +393,9 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		}
 	}
 
-	protected map<RplId, Vehicle> CollectVehicles()
+	protected void CollectVehiclesInto(notnull map<RplId, Vehicle> vehicles)
 	{
-		map<RplId, Vehicle> vehicles = new map<RplId, Vehicle>();
+		vehicles.Clear();
 		foreach (Vehicle vehicle : Vehicle.m_aVehicles_PS)
 		{
 			if (!vehicle)
@@ -293,8 +407,6 @@ class PS_SpectatorLabelsManager : ScriptComponent
 
 			vehicles.Insert(vehicleId, vehicle);
 		}
-
-		return vehicles;
 	}
 
 	protected void SyncVehiclePool(map<RplId, Vehicle> vehicles, Widget frame)
@@ -318,6 +430,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			if (staleMarker && staleMarker.GetMarkerRoot())
 				staleMarker.GetMarkerRoot().RemoveFromHierarchy();
 			m_mVehicleMarkers.Remove(staleId);
+			m_mVehicleMarkerCaches.Remove(staleId);
 		}
 
 		foreach (RplId vehicleId, Vehicle vehicle : vehicles)
@@ -343,15 +456,25 @@ class PS_SpectatorLabelsManager : ScriptComponent
 			marker.SetEntitySize(GetVehicleWorldSize(quad));
 			marker.SetIconSizeRange(21.0, 34.0);
 
-			SCR_Faction faction = ResolveVehicleFaction(vehicle);
+			PS_VehicleMapMarkerCache cache = new PS_VehicleMapMarkerCache();
+			cache.m_DamageManager = DamageManagerComponent.Cast(vehicle.FindComponent(DamageManagerComponent));
+			cache.m_VehicleAffiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
+			cache.m_CompartmentManager = SCR_BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(SCR_BaseCompartmentManagerComponent));
+			cache.m_Editable = SCR_EditableEntityComponent.GetEditableEntity(vehicle);
+
+			SCR_Faction faction;
+			bool ignoredLock;
+			PS_SpectatorLabelIconVehicle.ResolveVehicleFactionAndLock_S(vehicle, string.Empty, faction, ignoredLock, cache.m_VehicleAffiliation, cache.m_CompartmentManager, cache.m_Editable);
+			cache.m_Faction = faction;
 			if (faction)
 				marker.SetMarkerColor(faction.GetOutlineFactionColor());
 
 			m_mVehicleMarkers.Insert(vehicleId, marker);
+			m_mVehicleMarkerCaches.Insert(vehicleId, cache);
 		}
 	}
 
-	protected void UpdateVehiclePoses(map<RplId, Vehicle> vehicles, bool forceShowAll)
+	protected void UpdateVehiclePoses(bool forceShowAll, bool refreshState)
 	{
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
@@ -371,54 +494,80 @@ class PS_SpectatorLabelsManager : ScriptComponent
 				factionLock = false;
 		}
 
+		if (forceShowAll != m_bLastVehicleForceShowAll || factionLock != m_bLastVehicleLockEnabled || (factionLock && ownFactionKey != m_sLastVehicleLockFaction))
+		{
+			m_bLastVehicleForceShowAll = forceShowAll;
+			m_bLastVehicleLockEnabled = factionLock;
+			m_sLastVehicleLockFaction = ownFactionKey;
+			refreshState = true;
+		}
+
+		FactionKey lockKey = string.Empty;
+		if (factionLock)
+			lockKey = ownFactionKey;
+
+		PS_AlivePlayerList aliveList = null;
+		if (!forceShowAll && PS_SpectatorMenu.s_SpectatorMenu)
+			aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
+
+		bool hiddenBySettings = !PS_SpectatorSettings.Get().ShowMapIcons;
+
 		foreach (RplId vehicleId, PS_SpectatorMapMarkerComponent marker : m_mVehicleMarkers)
 		{
 			if (!marker)
 				continue;
 
-			Vehicle vehicle = vehicles.Get(vehicleId);
+			Vehicle vehicle = Vehicle.Cast(marker.GetMarkerEntity());
 			if (!vehicle)
 			{
 				marker.SetHiddenByFactionLock(true);
 				continue;
 			}
 
-			bool hiddenByLock = false;
-			bool hiddenByFilter = false;
-			SCR_Faction faction = ResolveVehicleFaction(vehicle);
-
-			if (!forceShowAll)
+			PS_VehicleMapMarkerCache cache = m_mVehicleMarkerCaches.Get(vehicleId);
+			if (!cache)
 			{
-				if (factionLock)
-					hiddenByLock = PS_SpectatorLabelIconVehicle.IsVehicleHiddenByLock_S(vehicle, ownFactionKey);
-
-				if (PS_SpectatorMenu.s_SpectatorMenu && faction)
-				{
-					PS_AlivePlayerList aliveList = PS_SpectatorMenu.s_SpectatorMenu.GetAlivePlayerList();
-					if (aliveList && !aliveList.IsFactionSelected(faction))
-						hiddenByFilter = true;
-				}
+				cache = new PS_VehicleMapMarkerCache();
+				cache.m_DamageManager = DamageManagerComponent.Cast(vehicle.FindComponent(DamageManagerComponent));
+				cache.m_VehicleAffiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
+				cache.m_CompartmentManager = SCR_BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(SCR_BaseCompartmentManagerComponent));
+				cache.m_Editable = SCR_EditableEntityComponent.GetEditableEntity(vehicle);
+				m_mVehicleMarkerCaches.Insert(vehicleId, cache);
 			}
 
-			if (faction)
-				marker.SetMarkerColor(faction.GetOutlineFactionColor());
+			if (refreshState || !cache.m_bInitialized)
+			{
+				bool hiddenByLock = false;
+				SCR_Faction resolvedFaction;
+				PS_SpectatorLabelIconVehicle.ResolveVehicleFactionAndLock_S(vehicle, lockKey, resolvedFaction, hiddenByLock, cache.m_VehicleAffiliation, cache.m_CompartmentManager, cache.m_Editable);
+				cache.m_Faction = resolvedFaction;
+				if (forceShowAll || !factionLock)
+					cache.m_bHiddenByLock = false;
+				else
+					cache.m_bHiddenByLock = hiddenByLock;
 
-			marker.SetHiddenByFactionLock(hiddenByLock);
+				cache.m_bDestroyed = cache.m_DamageManager && cache.m_DamageManager.GetState() == EDamageState.DESTROYED;
+				cache.m_bInitialized = true;
+
+				if (cache.m_Faction)
+					marker.SetMarkerColor(cache.m_Faction.GetOutlineFactionColor());
+				marker.SetDeadState(cache.m_bDestroyed);
+				marker.SetHiddenByFactionLock(cache.m_bHiddenByLock);
+			}
+
+			bool hiddenByFilter = false;
+			if (!forceShowAll && aliveList && cache.m_Faction && !aliveList.IsFactionSelected(cache.m_Faction))
+				hiddenByFilter = true;
+
 			marker.SetHiddenByFilter(hiddenByFilter);
-			marker.SetHiddenBySettings(!PS_SpectatorSettings.Get().ShowMapIcons);
+			marker.SetHiddenBySettings(hiddenBySettings);
 
-			DamageManagerComponent damageManager = DamageManagerComponent.Cast(vehicle.FindComponent(DamageManagerComponent));
-			bool destroyed = damageManager && damageManager.GetState() == EDamageState.DESTROYED;
-			marker.SetDeadState(destroyed);
+			if (cache.m_bHiddenByLock || hiddenByFilter || hiddenBySettings)
+				continue;
 
 			vector origin = vehicle.GetOrigin();
 			marker.ProjectPose(origin[0], origin[2], vehicle.GetYawPitchRoll()[0]);
 		}
-	}
-
-	protected SCR_Faction ResolveVehicleFaction(Vehicle vehicle)
-	{
-		return PS_SpectatorLabelIconVehicle.ResolveVehicleFaction_S(vehicle);
 	}
 
 	protected string GetVehicleQuad(Vehicle vehicle)

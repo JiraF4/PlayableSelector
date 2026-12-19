@@ -54,6 +54,11 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	protected bool m_bVehicleMode;
 	protected IEntity m_Entity;
 	protected ref Color m_SideColor;
+	protected int m_iSideColorPacked;
+	protected bool m_bHasSideColor;
+	protected ref Color m_CachedDeadColor;
+	protected int m_iLastAppliedTint;
+	protected bool m_bHasAppliedTint;
 	protected bool m_bHiddenByFactionLock;
 	protected bool m_bHiddenByFilter;
 	protected bool m_bHiddenBySettings;
@@ -62,6 +67,26 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	protected bool m_bLabelInitialized;
 	protected float m_fLabelOpacity = 1.0;
 	protected int m_iLastFontSize = -1;
+
+	protected bool m_bLabelBoxSized;
+	protected float m_fLastLabelPosSizeX;
+	protected bool m_bHasLabelPos;
+	protected float m_fLastRootX;
+	protected float m_fLastRootY;
+	protected bool m_bHasRootPos;
+	protected float m_fLastRootSizeX;
+	protected float m_fLastRootSizeY;
+	protected bool m_bHasRootSize;
+	protected float m_fLastIconRot;
+	protected bool m_bHasIconRot;
+	protected float m_fLastArrowSizeX;
+	protected float m_fLastArrowSizeY;
+	protected bool m_bHasArrowSize;
+	protected float m_fLastArrowRot;
+	protected bool m_bHasArrowRot;
+	protected float m_fLastUnconsciousSizeX;
+	protected float m_fLastUnconsciousSizeY;
+	protected bool m_bHasUnconsciousSize;
 
 	override void HandlerAttached(Widget w)
 	{
@@ -153,8 +178,18 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 			m_wEntityNameText.SetExactFontSize(fontSize);
 		}
 
-		FrameSlot.SetPos(m_wEntityNameText, (sizeXD - LABEL_BOX_WIDTH) * 0.5, -LABEL_BOX_HEIGHT - 2.0);
-		FrameSlot.SetSize(m_wEntityNameText, LABEL_BOX_WIDTH, LABEL_BOX_HEIGHT);
+		if (!m_bLabelBoxSized)
+		{
+			m_bLabelBoxSized = true;
+			FrameSlot.SetSize(m_wEntityNameText, LABEL_BOX_WIDTH, LABEL_BOX_HEIGHT);
+		}
+
+		if (!m_bHasLabelPos || Math.AbsFloat(sizeXD - m_fLastLabelPosSizeX) >= 0.1)
+		{
+			m_fLastLabelPosSizeX = sizeXD;
+			m_bHasLabelPos = true;
+			FrameSlot.SetPos(m_wEntityNameText, (sizeXD - LABEL_BOX_WIDTH) * 0.5, -LABEL_BOX_HEIGHT - 2.0);
+		}
 	}
 
 	void SetEntitySize(float metres)
@@ -186,7 +221,15 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 	//! Vehicle mode: single rotated silhouette, no arrow or unconscious layers.
 	void SetVehicleMode(bool vehicle)
 	{
+		if (m_bVehicleMode == vehicle)
+			return;
+
 		m_bVehicleMode = vehicle;
+		m_bHasRootSize = false;
+		m_bHasIconRot = false;
+		m_bHasArrowSize = false;
+		m_bHasArrowRot = false;
+		m_bHasUnconsciousSize = false;
 		if (!vehicle)
 			return;
 
@@ -266,7 +309,14 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 		if (!color)
 			return;
 
+		int packed = color.PackToInt();
+		if (m_bHasSideColor && packed == m_iSideColorPacked)
+			return;
+
 		m_SideColor = color;
+		m_iSideColorPacked = packed;
+		m_bHasSideColor = true;
+		m_CachedDeadColor = null;
 		ApplyIconTint();
 	}
 
@@ -275,9 +325,12 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 		if (!m_SideColor)
 			return Color.Gray;
 
-		Color deadColor = PS_ColorHelper.DesaturateColor(m_SideColor, 0.75);
-		deadColor = PS_ColorHelper.ChangeLightColor(deadColor, 0.9);
-		return deadColor;
+		if (!m_CachedDeadColor)
+		{
+			Color deadColor = PS_ColorHelper.DesaturateColor(m_SideColor, 0.75);
+			m_CachedDeadColor = PS_ColorHelper.ChangeLightColor(deadColor, 0.9);
+		}
+		return m_CachedDeadColor;
 	}
 
 	protected void ApplyIconTint()
@@ -288,6 +341,13 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 		Color tint = m_SideColor;
 		if (m_bDead)
 			tint = GetDeadColor();
+
+		int packedTint = tint.PackToInt();
+		if (m_bHasAppliedTint && packedTint == m_iLastAppliedTint)
+			return;
+
+		m_iLastAppliedTint = packedTint;
+		m_bHasAppliedTint = true;
 
 		if (m_wMarkerIcon)
 			m_wMarkerIcon.SetColor(tint);
@@ -355,6 +415,8 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 			return;
 
 		m_bUnconscious = unconscious;
+		if (unconscious)
+			m_bHasUnconsciousSize = false;
 		UpdateUnconsciousOverlays();
 	}
 
@@ -383,6 +445,11 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 			return;
 
 		m_bDead = dead;
+		if (!dead)
+		{
+			m_bHasArrowSize = false;
+			m_bHasArrowRot = false;
+		}
 		ApplyDeadVisual(dead);
 		UpdateUnconsciousOverlays();
 		ApplyIconTint();
@@ -471,8 +538,24 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 		float sizeXD, sizeYD;
 		ComputeMarkerSize(pxPerMeter, worldSize, worldSize, sizeXD, sizeYD);
 
-		FrameSlot.SetPos(m_wRoot, ws.DPIUnscale(relX), ws.DPIUnscale(relY));
-		FrameSlot.SetSize(m_wRoot, sizeXD, sizeYD);
+		float rootPosX = ws.DPIUnscale(relX);
+		float rootPosY = ws.DPIUnscale(relY);
+		if (!m_bHasRootPos || Math.AbsFloat(rootPosX - m_fLastRootX) >= 0.1 || Math.AbsFloat(rootPosY - m_fLastRootY) >= 0.1)
+		{
+			m_fLastRootX = rootPosX;
+			m_fLastRootY = rootPosY;
+			m_bHasRootPos = true;
+			FrameSlot.SetPos(m_wRoot, rootPosX, rootPosY);
+		}
+
+		bool sizeChanged = !m_bHasRootSize || Math.AbsFloat(sizeXD - m_fLastRootSizeX) >= 0.1 || Math.AbsFloat(sizeYD - m_fLastRootSizeY) >= 0.1;
+		if (sizeChanged)
+		{
+			m_fLastRootSizeX = sizeXD;
+			m_fLastRootSizeY = sizeYD;
+			m_bHasRootSize = true;
+			FrameSlot.SetSize(m_wRoot, sizeXD, sizeYD);
+		}
 		UpdateLabelLayout(sizeXD, sizeYD, pxPerMeter);
 
 		float iconScale = CHAR_BG_SCALE;
@@ -483,74 +566,106 @@ class PS_SpectatorMapMarkerComponent : SCR_ScriptedWidgetComponent
 			iconRot = rotation + VEHICLE_ROTATION_OFFSET;
 		}
 
-		float iconW = sizeXD * iconScale;
-		float iconH = sizeYD * iconScale;
-		float iconX = (sizeXD - iconW) * 0.5;
-		float iconY = (sizeYD - iconH) * 0.5;
+		if (sizeChanged)
+		{
+			float iconW = sizeXD * iconScale;
+			float iconH = sizeYD * iconScale;
+			float iconX = (sizeXD - iconW) * 0.5;
+			float iconY = (sizeYD - iconH) * 0.5;
 
-		if (m_wMarkerShadow)
-		{
-			FrameSlot.SetPos(m_wMarkerShadow, iconX - OUTLINE_PAD, iconY - OUTLINE_PAD);
-			FrameSlot.SetSize(m_wMarkerShadow, iconW + OUTLINE_PAD * 2.0, iconH + OUTLINE_PAD * 2.0);
-			m_wMarkerShadow.SetRotation(iconRot);
+			if (m_wMarkerShadow)
+			{
+				FrameSlot.SetPos(m_wMarkerShadow, iconX - OUTLINE_PAD, iconY - OUTLINE_PAD);
+				FrameSlot.SetSize(m_wMarkerShadow, iconW + OUTLINE_PAD * 2.0, iconH + OUTLINE_PAD * 2.0);
+			}
+			if (m_wMarkerIcon)
+			{
+				FrameSlot.SetPos(m_wMarkerIcon, iconX, iconY);
+				FrameSlot.SetSize(m_wMarkerIcon, iconW, iconH);
+			}
 		}
-		if (m_wMarkerIcon)
+
+		if (!m_bHasIconRot || Math.AbsFloat(iconRot - m_fLastIconRot) >= 0.1)
 		{
-			FrameSlot.SetPos(m_wMarkerIcon, iconX, iconY);
-			FrameSlot.SetSize(m_wMarkerIcon, iconW, iconH);
-			m_wMarkerIcon.SetRotation(iconRot);
+			m_fLastIconRot = iconRot;
+			m_bHasIconRot = true;
+			if (m_wMarkerShadow)
+				m_wMarkerShadow.SetRotation(iconRot);
+			if (m_wMarkerIcon)
+				m_wMarkerIcon.SetRotation(iconRot);
 		}
 
 		if (m_wDirectionArrowIcon && !m_bDead && !m_bVehicleMode)
 		{
-			float arrowW = sizeXD * CHAR_ARROW_SCALE;
-			float arrowH = sizeYD * CHAR_ARROW_SCALE;
-			float arrowX = (sizeXD - arrowW) * 0.5;
-			float arrowY = (sizeYD - arrowH) * 0.5;
-
-			if (m_wDirectionArrowShadow)
+			if (!m_bHasArrowSize || Math.AbsFloat(sizeXD - m_fLastArrowSizeX) >= 0.1 || Math.AbsFloat(sizeYD - m_fLastArrowSizeY) >= 0.1)
 			{
-				FrameSlot.SetPos(m_wDirectionArrowShadow, arrowX - OUTLINE_PAD, arrowY - OUTLINE_PAD);
-				FrameSlot.SetSize(m_wDirectionArrowShadow, arrowW + OUTLINE_PAD * 2.0, arrowH + OUTLINE_PAD * 2.0);
-				m_wDirectionArrowShadow.SetRotation(rotation);
+				m_fLastArrowSizeX = sizeXD;
+				m_fLastArrowSizeY = sizeYD;
+				m_bHasArrowSize = true;
+
+				float arrowW = sizeXD * CHAR_ARROW_SCALE;
+				float arrowH = sizeYD * CHAR_ARROW_SCALE;
+				float arrowX = (sizeXD - arrowW) * 0.5;
+				float arrowY = (sizeYD - arrowH) * 0.5;
+
+				if (m_wDirectionArrowShadow)
+				{
+					FrameSlot.SetPos(m_wDirectionArrowShadow, arrowX - OUTLINE_PAD, arrowY - OUTLINE_PAD);
+					FrameSlot.SetSize(m_wDirectionArrowShadow, arrowW + OUTLINE_PAD * 2.0, arrowH + OUTLINE_PAD * 2.0);
+				}
+				FrameSlot.SetPos(m_wDirectionArrowIcon, arrowX, arrowY);
+				FrameSlot.SetSize(m_wDirectionArrowIcon, arrowW, arrowH);
 			}
-			FrameSlot.SetPos(m_wDirectionArrowIcon, arrowX, arrowY);
-			FrameSlot.SetSize(m_wDirectionArrowIcon, arrowW, arrowH);
-			m_wDirectionArrowIcon.SetRotation(rotation);
+
+			if (!m_bHasArrowRot || Math.AbsFloat(rotation - m_fLastArrowRot) >= 0.1)
+			{
+				m_fLastArrowRot = rotation;
+				m_bHasArrowRot = true;
+				if (m_wDirectionArrowShadow)
+					m_wDirectionArrowShadow.SetRotation(rotation);
+				m_wDirectionArrowIcon.SetRotation(rotation);
+			}
 		}
 
 		if (m_bUnconscious && !m_bDead && !m_bVehicleMode)
 		{
-			float outlineW = sizeXD * CHAR_OUTLINE_SCALE;
-			float outlineH = sizeYD * CHAR_OUTLINE_SCALE;
-			float outlineX = (sizeXD - outlineW) * 0.5;
-			float outlineY = (sizeYD - outlineH) * 0.5;
+			if (!m_bHasUnconsciousSize || Math.AbsFloat(sizeXD - m_fLastUnconsciousSizeX) >= 0.1 || Math.AbsFloat(sizeYD - m_fLastUnconsciousSizeY) >= 0.1)
+			{
+				m_fLastUnconsciousSizeX = sizeXD;
+				m_fLastUnconsciousSizeY = sizeYD;
+				m_bHasUnconsciousSize = true;
 
-			if (m_wUnconsciousOutlineShadow)
-			{
-				FrameSlot.SetPos(m_wUnconsciousOutlineShadow, outlineX - OUTLINE_PAD * 0.5, outlineY - OUTLINE_PAD * 0.5);
-				FrameSlot.SetSize(m_wUnconsciousOutlineShadow, outlineW + OUTLINE_PAD, outlineH + OUTLINE_PAD);
-			}
-			if (m_wUnconsciousOutline)
-			{
-				FrameSlot.SetPos(m_wUnconsciousOutline, outlineX, outlineY);
-				FrameSlot.SetSize(m_wUnconsciousOutline, outlineW, outlineH);
-			}
+				float outlineW = sizeXD * CHAR_OUTLINE_SCALE;
+				float outlineH = sizeYD * CHAR_OUTLINE_SCALE;
+				float outlineX = (sizeXD - outlineW) * 0.5;
+				float outlineY = (sizeYD - outlineH) * 0.5;
 
-			float medicW = sizeXD * CHAR_MEDIC_SCALE;
-			float medicH = sizeYD * CHAR_MEDIC_SCALE;
-			float medicX = (sizeXD - medicW) * 0.5;
-			float medicY = (sizeYD - medicH) * 0.5;
+				if (m_wUnconsciousOutlineShadow)
+				{
+					FrameSlot.SetPos(m_wUnconsciousOutlineShadow, outlineX - OUTLINE_PAD * 0.5, outlineY - OUTLINE_PAD * 0.5);
+					FrameSlot.SetSize(m_wUnconsciousOutlineShadow, outlineW + OUTLINE_PAD, outlineH + OUTLINE_PAD);
+				}
+				if (m_wUnconsciousOutline)
+				{
+					FrameSlot.SetPos(m_wUnconsciousOutline, outlineX, outlineY);
+					FrameSlot.SetSize(m_wUnconsciousOutline, outlineW, outlineH);
+				}
 
-			if (m_wUnconsciousMedicShadow)
-			{
-				FrameSlot.SetPos(m_wUnconsciousMedicShadow, medicX - 1.0, medicY - 1.0);
-				FrameSlot.SetSize(m_wUnconsciousMedicShadow, medicW + 2.0, medicH + 2.0);
-			}
-			if (m_wUnconsciousMedicIcon)
-			{
-				FrameSlot.SetPos(m_wUnconsciousMedicIcon, medicX, medicY);
-				FrameSlot.SetSize(m_wUnconsciousMedicIcon, medicW, medicH);
+				float medicW = sizeXD * CHAR_MEDIC_SCALE;
+				float medicH = sizeYD * CHAR_MEDIC_SCALE;
+				float medicX = (sizeXD - medicW) * 0.5;
+				float medicY = (sizeYD - medicH) * 0.5;
+
+				if (m_wUnconsciousMedicShadow)
+				{
+					FrameSlot.SetPos(m_wUnconsciousMedicShadow, medicX - 1.0, medicY - 1.0);
+					FrameSlot.SetSize(m_wUnconsciousMedicShadow, medicW + 2.0, medicH + 2.0);
+				}
+				if (m_wUnconsciousMedicIcon)
+				{
+					FrameSlot.SetPos(m_wUnconsciousMedicIcon, medicX, medicY);
+					FrameSlot.SetSize(m_wUnconsciousMedicIcon, medicW, medicH);
+				}
 			}
 		}
 	}

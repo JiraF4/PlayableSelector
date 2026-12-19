@@ -29,6 +29,19 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 	protected bool m_bSelected;
 	protected vector m_vScreenPos;
 	protected bool m_bHasScreenPos;
+
+	protected int m_iLastRootVisible = -1;
+	protected float m_fSelectedOpacity;
+	protected float m_fLastLabelOpacity = -1.0;
+	protected float m_fLastIconSize = -1.0;
+	protected float m_fLastRootPosX;
+	protected float m_fLastRootPosY;
+	protected bool m_bHasRootPos;
+	protected float m_fLastLabelPosX;
+	protected float m_fLastLabelPosY;
+	protected bool m_bHasLabelPos;
+	protected int m_iLastZOrder;
+	protected bool m_bHasZOrder;
 	
 	vector m_vWorldPosition;
 	vector GetWorldPosition()
@@ -46,6 +59,21 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 		m_wSpectatorLabelBackground = OverlayWidget.Cast(w.FindAnyWidget("SpectatorLabelBackground"));
 		m_wSpectatorLabelText = RichTextWidget.Cast(w.FindAnyWidget("SpectatorLabelText"));
 		m_wSpectatorLabel = PanelWidget.Cast(w.FindAnyWidget("SpectatorLabel"));
+
+		if (m_wSpectatorLabelIconSelected)
+			m_fSelectedOpacity = m_wSpectatorLabelIconSelected.GetOpacity();
+	}
+
+	void SetRootVisible_C(bool visible)
+	{
+		int vis = 0;
+		if (visible)
+			vis = 1;
+		if (m_iLastRootVisible == vis)
+			return;
+		m_iLastRootVisible = vis;
+		if (m_wRoot)
+			m_wRoot.SetVisible(visible);
 	}
 	
 	override bool OnMouseEnter(Widget w, int x, int y)
@@ -68,6 +96,12 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 	void SetEntity(IEntity entity, string boneName)
 	{
 		m_eEntity = entity;
+		w_iBoneIndex = 0;
+		m_bHasRootPos = false;
+		m_bHasLabelPos = false;
+		m_bHasZOrder = false;
+		m_fLastIconSize = -1.0;
+		m_fLastLabelOpacity = -1.0;
 		if (entity && boneName != "")
 		{
 			// Animated model may be missing right after spawn or during removal; fall back to origin tracking.
@@ -104,79 +138,131 @@ class PS_SpectatorLabelIcon : SCR_ScriptedWidgetComponent
 
 	void Update()
 	{
-		if (!m_eEntity)
+		if (!m_eEntity || !m_wRoot)
 			return;
-		
+
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		BaseWorld world = GetGame().GetWorld();
+		CameraManager camMgr = GetGame().GetCameraManager();
+		if (!ws || !world || !camMgr)
+			return;
+		CameraBase cam = camMgr.CurrentCamera();
+		if (!cam)
+			return;
+
 		m_vWorldPosition = GetWorldTrackPosition_C();
-		vector screenPosition = GetGame().GetWorkspace().ProjWorldToScreen(m_vWorldPosition, GetGame().GetWorld());
-		
-		vector cameraPosition = GetGame().GetCameraManager().CurrentCamera().GetOrigin();
+		vector screenPosition = ws.ProjWorldToScreen(m_vWorldPosition, world);
+
+		vector cameraPosition = cam.GetOrigin();
 		m_fDistanceToIcon = vector.Distance(cameraPosition, m_vWorldPosition);
-		
+
 		if (screenPosition[2] < 0)
 		{
 			m_bHasScreenPos = false;
-			m_wRoot.SetOpacity(0.0);
+			SetRootVisible_C(false);
 			return;
 		}
 		m_vScreenPos = screenPosition;
 		m_bHasScreenPos = true;
 		if (m_fDistanceToIcon > m_fMaxIconDistance)
 		{
-			m_wRoot.SetOpacity(0.0);
+			SetRootVisible_C(false);
 			return;
 		}
-		
-		if (m_fDistanceToIcon > m_fMaxLabelDistance)
-			m_wSpectatorLabel.SetOpacity(0.0);
-		else
-		{
-			float opacityLabel = 1.0 - ((m_fDistanceToIcon - m_fMinLabelDistance) / (m_fMaxLabelDistance - m_fMinLabelDistance));
-			if (opacityLabel > 1.0) opacityLabel = 1.0;
-			m_wSpectatorLabel.SetOpacity(opacityLabel);
-		}
-		
-		float distanceScale = 1.0 - ((m_fDistanceToIcon - m_fMinIconDistance) / (m_fMaxIconDistance - m_fMinIconDistance));
-		
-		float currentScale = distanceScale;
-		if (currentScale > 1.0) currentScale = 1.0;
-		float scaledIconSize = m_fMinIconSize + (m_fMaxIconSize - m_fMinIconSize) * currentScale;
-		float scaledIconOpacity = m_fMinIconOpacity + (m_fMaxIconOpacity - m_fMinIconOpacity) * currentScale;
-		
-		float LabelSizeX, LabelSizeY;
-		m_wSpectatorLabel.GetScreenSize(LabelSizeX, LabelSizeY);
-		float LabelSizeXD = GetGame().GetWorkspace().DPIUnscale(LabelSizeX);
-		float LabelSizeYD = GetGame().GetWorkspace().DPIUnscale(LabelSizeY);
-		
-		m_wRoot.SetOpacity(1.0);
-		UpdateLabel();
-		
-		float selectOpacity = m_wSpectatorLabelIconSelected.GetOpacity();
-		if (m_bSelected)
-			selectOpacity += GetGame().GetWorld().GetTimeSlice() * 5.0;
-		else
-			selectOpacity -= GetGame().GetWorld().GetTimeSlice() * 5.0;
-		selectOpacity = Math.Clamp(selectOpacity, 0, 1);
-		m_wSpectatorLabelIconSelected.SetOpacity(selectOpacity);
-		
-		FrameSlot.SetSize(m_wSpectatorLabelIconSelected, scaledIconSize, scaledIconSize);
-		FrameSlot.SetPos(m_wSpectatorLabelIconSelected, -scaledIconSize/2, -scaledIconSize/2);
-		FrameSlot.SetSize(m_wSpectatorLabelIcon, scaledIconSize, scaledIconSize);
-		FrameSlot.SetPos(m_wSpectatorLabelIcon, -scaledIconSize/2, -scaledIconSize/2);
-		if (m_wLabelButton)
-		{
-			FrameSlot.SetSize(m_wLabelButton, scaledIconSize, scaledIconSize);
-			FrameSlot.SetPos(m_wLabelButton, -scaledIconSize/2, -scaledIconSize/2);
-		}
-		FrameSlot.SetPos(m_wSpectatorLabel, -LabelSizeXD/2, -scaledIconSize);
-		FrameSlot.SetPos(m_wRoot, screenPosition[0], screenPosition[1]);
-		
-		m_wRoot.SetZOrder(screenPosition[2] * -10000);
-		
+		SetRootVisible_C(true);
+
+		float targetLabelOpacity = 0.0;
 		if (m_bForceShowName || m_bSelected)
 		{
-			m_wSpectatorLabel.SetOpacity(1.0);
-			m_wRoot.SetZOrder(100);
+			targetLabelOpacity = 1.0;
+		}
+		else if (m_fDistanceToIcon <= m_fMaxLabelDistance)
+		{
+			targetLabelOpacity = 1.0 - ((m_fDistanceToIcon - m_fMinLabelDistance) / (m_fMaxLabelDistance - m_fMinLabelDistance));
+			targetLabelOpacity = Math.Clamp(targetLabelOpacity, 0.0, 1.0);
+		}
+
+		if (m_wSpectatorLabel && (m_fLastLabelOpacity < 0.0 || (targetLabelOpacity == 0.0 && m_fLastLabelOpacity != 0.0) || (targetLabelOpacity == 1.0 && m_fLastLabelOpacity != 1.0) || Math.AbsFloat(targetLabelOpacity - m_fLastLabelOpacity) >= 0.01))
+		{
+			m_wSpectatorLabel.SetOpacity(targetLabelOpacity);
+			m_fLastLabelOpacity = targetLabelOpacity;
+		}
+
+		float distanceScale = 1.0 - ((m_fDistanceToIcon - m_fMinIconDistance) / (m_fMaxIconDistance - m_fMinIconDistance));
+		float currentScale = Math.Clamp(distanceScale, 0.0, 1.0);
+		float scaledIconSize = m_fMinIconSize + (m_fMaxIconSize - m_fMinIconSize) * currentScale;
+
+		UpdateLabel();
+
+		if (m_wSpectatorLabelIconSelected)
+		{
+			float delta = world.GetTimeSlice() * 5.0;
+			float nextSelectOpacity = m_fSelectedOpacity;
+			if (m_bSelected && m_fSelectedOpacity < 1.0)
+				nextSelectOpacity = Math.Clamp(m_fSelectedOpacity + delta, 0.0, 1.0);
+			else if (!m_bSelected && m_fSelectedOpacity > 0.0)
+				nextSelectOpacity = Math.Clamp(m_fSelectedOpacity - delta, 0.0, 1.0);
+
+			if (nextSelectOpacity != m_fSelectedOpacity)
+			{
+				m_fSelectedOpacity = nextSelectOpacity;
+				m_wSpectatorLabelIconSelected.SetOpacity(m_fSelectedOpacity);
+			}
+		}
+
+		if (m_fLastIconSize < 0.0 || Math.AbsFloat(scaledIconSize - m_fLastIconSize) >= 0.25)
+		{
+			m_fLastIconSize = scaledIconSize;
+			float halfSize = -scaledIconSize * 0.5;
+			if (m_wSpectatorLabelIconSelected)
+			{
+				FrameSlot.SetSize(m_wSpectatorLabelIconSelected, scaledIconSize, scaledIconSize);
+				FrameSlot.SetPos(m_wSpectatorLabelIconSelected, halfSize, halfSize);
+			}
+			if (m_wSpectatorLabelIcon)
+			{
+				FrameSlot.SetSize(m_wSpectatorLabelIcon, scaledIconSize, scaledIconSize);
+				FrameSlot.SetPos(m_wSpectatorLabelIcon, halfSize, halfSize);
+			}
+			if (m_wLabelButton)
+			{
+				FrameSlot.SetSize(m_wLabelButton, scaledIconSize, scaledIconSize);
+				FrameSlot.SetPos(m_wLabelButton, halfSize, halfSize);
+			}
+		}
+
+		if (m_wSpectatorLabel && targetLabelOpacity > 0.0 && m_wSpectatorLabel.IsVisible())
+		{
+			float labelSizeX, labelSizeY;
+			m_wSpectatorLabel.GetScreenSize(labelSizeX, labelSizeY);
+			float labelSizeXD = ws.DPIUnscale(labelSizeX);
+			float labelPosX = -labelSizeXD * 0.5;
+			float labelPosY = -m_fLastIconSize;
+			if (!m_bHasLabelPos || Math.AbsFloat(labelPosX - m_fLastLabelPosX) >= 0.25 || Math.AbsFloat(labelPosY - m_fLastLabelPosY) >= 0.25)
+			{
+				m_fLastLabelPosX = labelPosX;
+				m_fLastLabelPosY = labelPosY;
+				m_bHasLabelPos = true;
+				FrameSlot.SetPos(m_wSpectatorLabel, labelPosX, labelPosY);
+			}
+		}
+
+		if (!m_bHasRootPos || Math.AbsFloat(screenPosition[0] - m_fLastRootPosX) >= 0.25 || Math.AbsFloat(screenPosition[1] - m_fLastRootPosY) >= 0.25)
+		{
+			m_fLastRootPosX = screenPosition[0];
+			m_fLastRootPosY = screenPosition[1];
+			m_bHasRootPos = true;
+			FrameSlot.SetPos(m_wRoot, screenPosition[0], screenPosition[1]);
+		}
+
+		int targetZOrder = Math.Round(screenPosition[2] * -10000);
+		if (m_bForceShowName || m_bSelected)
+			targetZOrder = 100;
+		if (!m_bHasZOrder || targetZOrder != m_iLastZOrder)
+		{
+			m_iLastZOrder = targetZOrder;
+			m_bHasZOrder = true;
+			m_wRoot.SetZOrder(targetZOrder);
 		}
 	}
 	

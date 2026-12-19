@@ -21,6 +21,14 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 	protected ResourceName m_rIconImageSet = "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset";
 	protected PS_PlayableManager m_PlayableManager;
 	
+	protected static const float MAP_NAME_CACHE_PERIOD_MS = 500.0;
+
+	protected PS_SpectatorLabel m_CachedSpectatorLabel;
+	protected string m_sCachedMapPlayerName;
+	protected float m_fCachedMapLabelOpacity = 0.5;
+	protected float m_fMapNameCacheTime = -1000.0;
+	protected bool m_bHasMapNameCache;
+
 	protected ref Color m_cDeadColor = Color.Gray;
 	
 	protected PS_EventHandlerComponent m_LabelEventHandler;
@@ -39,11 +47,27 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		
 		super.HandlerAttached(w);
 		
-		
-		m_LabelEventHandler = PS_EventHandlerComponent.Cast(m_wLabelButton.FindHandler(PS_EventHandlerComponent));
-		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		m_LabelEventHandler.GetOnDoubleClick().Insert(AttachCamera);
-		m_LabelEventHandler.GetOnClick().Insert(LookCamera);
+		if (m_wLabelButton)
+		{
+			m_LabelEventHandler = PS_EventHandlerComponent.Cast(m_wLabelButton.FindHandler(PS_EventHandlerComponent));
+			if (m_LabelEventHandler)
+			{
+				m_LabelEventHandler.GetOnDoubleClick().Insert(AttachCamera);
+				m_LabelEventHandler.GetOnClick().Insert(LookCamera);
+			}
+		}
+	}
+
+	override void HandlerDeattached(Widget w)
+	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(LateLook);
+		if (m_LabelEventHandler)
+		{
+			m_LabelEventHandler.GetOnDoubleClick().Remove(AttachCamera);
+			m_LabelEventHandler.GetOnClick().Remove(LookCamera);
+		}
+		super.HandlerDeattached(w);
 	}
 	
 	void LookCamera(Widget w, int x, int y, int button)
@@ -221,20 +245,36 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		m_cPlayableComponent = null;
 		m_ControllerComponent = null;
 		m_EditableCharacterComponent = null;
+		m_CachedSpectatorLabel = null;
+		m_sCachedMapPlayerName = string.Empty;
+		m_fCachedMapLabelOpacity = 0.5;
+		m_fMapNameCacheTime = -1000.0;
+		m_bHasMapNameCache = false;
+		m_bDead = false;
+		m_bWounded = false;
+		m_iLastIconsVisible = -1;
+		m_sLastLabelText = string.Empty;
+		if (m_wRoot)
+			m_wRoot.SetOpacity(1.0);
 		if (!m_eChimeraCharacter)
 			return;
 
 		m_cPlayableComponent = PS_PlayableComponent.Cast(m_eChimeraCharacter.FindComponent(PS_PlayableComponent));
 		m_ControllerComponent = SCR_CharacterControllerComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_CharacterControllerComponent));
 		m_EditableCharacterComponent = SCR_EditableCharacterComponent.Cast(m_eChimeraCharacter.FindComponent(SCR_EditableCharacterComponent));
+		m_CachedSpectatorLabel = PS_SpectatorLabel.Cast(m_eChimeraCharacter.FindComponent(PS_SpectatorLabel));
 		
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (gameModeCoop.GetSpectatorFactionLock())
+		if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock())
 		{
-			if (m_cPlayableComponent.GetFactionKey() != m_PlayableManager.GetPlayerFactionKeyRemembered(GetGame().GetPlayerController().GetPlayerId()))
+			PlayerController pc = GetGame().GetPlayerController();
+			if (m_cPlayableComponent && m_PlayableManager && pc)
 			{
-				m_wRoot.SetVisible(false);
-				return;
+				if (m_cPlayableComponent.GetFactionKey() != m_PlayableManager.GetPlayerFactionKeyRemembered(pc.GetPlayerId()))
+				{
+					SetRootVisible_C(false);
+					return;
+				}
 			}
 		}
 		
@@ -250,8 +290,12 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			m_cDeadColor = PS_ColorHelper.ChangeLightColor(m_cDeadColor, 0.9);
 		}
 		
-		SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
-		uiInfo.SetIconTo(m_wSpectatorLabelIcon);
+		if (m_EditableCharacterComponent)
+		{
+			SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
+			if (uiInfo)
+				uiInfo.SetIconTo(m_wSpectatorLabelIcon);
+		}
 	}
 	
 	override void UpdateLabel()
@@ -306,7 +350,7 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			m_wSpectatorLabelIconSelected.SetVisible(iconsVisible);
 		}
 		
-		if (!m_bDead)
+		if (!m_bDead && m_ControllerComponent)
 		{
 			if (!m_bWounded && m_ControllerComponent.IsUnconscious()) {
 				//m_wSpectatorLabelIcon.LoadImageFromSet(0, m_rIconImageSet, "Wounded");
@@ -314,8 +358,12 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 				m_bWounded = true;
 			}
 			if (m_bWounded && !m_ControllerComponent.IsUnconscious()) {
-				SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
-				uiInfo.SetIconTo(m_wSpectatorLabelIcon);
+				if (m_EditableCharacterComponent)
+				{
+					SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
+					if (uiInfo)
+						uiInfo.SetIconTo(m_wSpectatorLabelIcon);
+				}
 				m_wSpectatorLabelIconWounded.SetVisible(false);
 				m_bWounded = false;
 			}
@@ -330,12 +378,10 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 				m_wSpectatorLabelIconWounded.SetVisible(false);
 				//m_wSpectatorLabelIconCircleSmall.SetColor(Color.Gray);
 				m_wSpectatorLabelIconCircleSmall.SetOpacity(0.95);
+				if (m_wRoot)
+					m_wRoot.SetOpacity(0.6);
 				m_bDead = true;
 			}
-		}
-		else 
-		{
-			m_wRoot.SetOpacity(0.6);
 		}
 	}
 
@@ -344,11 +390,59 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 		if (!m_eChimeraCharacter)
 			return null;
 
-		PS_SpectatorLabel label = PS_SpectatorLabel.Cast(m_eChimeraCharacter.FindComponent(PS_SpectatorLabel));
-		if (!label)
+		if (!m_CachedSpectatorLabel)
+			m_CachedSpectatorLabel = PS_SpectatorLabel.Cast(m_eChimeraCharacter.FindComponent(PS_SpectatorLabel));
+		if (!m_CachedSpectatorLabel)
 			return null;
 
-		return label.GetMapMarkerComponent();
+		return m_CachedSpectatorLabel.GetMapMarkerComponent();
+	}
+
+	protected void RefreshMapNameCache_C()
+	{
+		string resolvedName;
+		bool hasAssigned = false;
+
+		if (m_cPlayableComponent && m_PlayableManager)
+		{
+			int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0)
+				playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
+			if (playerId <= 0 && m_eChimeraCharacter)
+			{
+				PlayerManager pm = GetGame().GetPlayerManager();
+				if (pm)
+					playerId = pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter);
+			}
+
+			if (playerId > 0)
+			{
+				hasAssigned = true;
+				resolvedName = m_PlayableManager.GetPlayerName(playerId);
+			}
+			if (resolvedName.IsEmpty())
+				resolvedName = m_cPlayableComponent.GetName();
+		}
+
+		if (!hasAssigned && m_eChimeraCharacter)
+		{
+			PlayerManager pm = GetGame().GetPlayerManager();
+			if (pm && pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter) > 0)
+				hasAssigned = true;
+		}
+
+		if (resolvedName.IsEmpty() && m_EditableCharacterComponent)
+		{
+			SCR_UIInfo uiInfo = m_EditableCharacterComponent.GetInfo();
+			if (uiInfo)
+				resolvedName = uiInfo.GetName();
+		}
+
+		m_sCachedMapPlayerName = resolvedName;
+		if (hasAssigned)
+			m_fCachedMapLabelOpacity = 1.0;
+		else
+			m_fCachedMapLabelOpacity = 0.5;
 	}
 
 	// zoomThreshold is in screen pixels per meter (SCR_MapEntity.GetCurrentZoom()
@@ -395,38 +489,26 @@ class PS_SpectatorLabelIconCharacter : PS_SpectatorLabelIcon
 			}
 		}
 
-		string playerName = GetStatusPlayerName_C();
-		if (playerName.IsEmpty())
+		float now = 0.0;
+		BaseWorld world = GetGame().GetWorld();
+		if (world)
+			now = world.GetWorldTime();
+
+		if (!m_bHasMapNameCache || now - m_fMapNameCacheTime >= MAP_NAME_CACHE_PERIOD_MS)
+		{
+			RefreshMapNameCache_C();
+			m_fMapNameCacheTime = now;
+			m_bHasMapNameCache = true;
+		}
+
+		if (m_sCachedMapPlayerName.IsEmpty())
 		{
 			marker.SetLabel("");
 			return;
 		}
 
-		float labelOpacity = 0.5;
-		if (HasAssignedPlayer())
-			labelOpacity = 1.0;
-
-		marker.SetLabel(playerName, labelOpacity);
+		marker.SetLabel(m_sCachedMapPlayerName, m_fCachedMapLabelOpacity);
 	}
 
-	protected bool HasAssignedPlayer()
-	{
-		if (m_cPlayableComponent && m_PlayableManager)
-		{
-			int playerId = m_PlayableManager.GetPlayerByPlayableRemembered(m_cPlayableComponent.GetRplId());
-			if (playerId <= 0)
-				playerId = m_PlayableManager.GetPlayerByPlayable(m_cPlayableComponent.GetRplId());
-			if (playerId > 0)
-				return true;
-		}
-
-		if (m_eChimeraCharacter)
-		{
-			PlayerManager pm = GetGame().GetPlayerManager();
-			if (pm && pm.GetPlayerIdFromControlledEntity(m_eChimeraCharacter) > 0)
-				return true;
-		}
-
-		return false;
-	}
+	// No trailing methods needed after UpdateMapName.
 }
