@@ -33,6 +33,8 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 		
 		PS_ObjectiveManager objectiveManager = PS_ObjectiveManager.GetInstance();
 		bool foldObjectives = objectiveManager && objectiveManager.UsesGroupedBriefingPage();
+
+		PS_SpawnMarkersComponent spawnMarkers = PS_SpawnMarkersComponent.GetInstance();
 		
 		foreach (PS_MissionDescription description: descriptions)
 		{
@@ -44,6 +46,9 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 			// The generated page carries no replicated body, so an empty roster for this viewer means
 			// nothing to show: drop the folder instead of opening it onto a blank page.
 			if (description.IsAutoObjectivesPage() && objectiveManager && objectiveManager.BuildBriefingMarkup(factionKey) == "")
+				continue;
+
+			if (description.IsAutoSquadRosterPage() && (!spawnMarkers || spawnMarkers.BuildBriefingRosterMarkup(factionKey) == ""))
 				continue;
 			
 			if (!description.GetVisibleForFaction(factionKey) && factionKey != "")

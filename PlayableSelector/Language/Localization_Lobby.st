@@ -2673,5 +2673,42 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+
+  CustomStringTableItem "{68B1C2D500000008}" {
+   Id "PS-Description_HeaderSquadRoster"
+   Target_en_us "Squad Roster"
+   Target_ru_ru "Состав отрядов"
+   Target_uk_ua "Склад загонів"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000009}" {
+   Id "PS-Roster_EmptySlot"
+   Target_en_us "Empty"
+   Target_ru_ru "Свободно"
+   Target_uk_ua "Вільно"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000A}" {
+   Id "PS-Roster_PlayerFallback"
+   Target_en_us "Player %1"
+   Target_ru_ru "Игрок %1"
+   Target_uk_ua "Гравець %1"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000B}" {
+   Id "PS-Roster_SquadFallback"
+   Target_en_us "Squad"
+   Target_ru_ru "Отряд"
+   Target_uk_ua "Загін"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
  }
 }

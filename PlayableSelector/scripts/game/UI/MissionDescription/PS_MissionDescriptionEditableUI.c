@@ -66,10 +66,18 @@ class PS_MissionDescriptionEditableUI : ScriptedWidgetComponent
 		m_RichTextRenderer = PS_RichTextFlowRenderer.Render(scroll, description, 430);
 	}
 	
-	// The generated Objectives page cannot ship replicated text: one blob would carry another
-	// player's faction and language, so it is assembled here from the objective roster.
+	// The generated Objectives/Roster pages cannot ship replicated text: one blob would carry another
+	// player's faction and language, so they are assembled here on the client.
 	protected string GetDescriptionText()
 	{
+		if (m_rMissionDescription.IsAutoSquadRosterPage())
+		{
+			PS_SpawnMarkersComponent spawnMarkers = PS_SpawnMarkersComponent.GetInstance();
+			if (!spawnMarkers)
+				return "";
+			return spawnMarkers.BuildBriefingRosterMarkup(GetLocalFactionKey());
+		}
+
 		if (!m_rMissionDescription.IsAutoObjectivesPage())
 			return m_rMissionDescription.GetTextData();
 		
