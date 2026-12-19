@@ -87,6 +87,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected const ResourceName MARKER_LAYOUT = "{52CA8FF5F56C6F31}UI/Map/ManualMapMarkerBase.layout";
 	protected const ResourceName DESCRIPTION_PREFAB = "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et";
+	protected const ResourceName UNIFORMS_DESCRIPTION_LAYOUT = "{A8D4102F5C7E9B10}UI/MissionDescription/DescriptionUniforms.layout";
 
 	protected const int STRIDE_STRINGS = 6;
 	protected const int STRIDE_INTS = 5;
@@ -98,6 +99,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected ref PS_MarkerMakerConfig m_MarkerMakerConfig;
 	protected PS_MissionDescription m_RosterPage;
+	protected PS_MissionDescription m_UniformsPage;
 
 	// Client map drawing cache
 	protected SCR_MapEntity m_MapEntity;
@@ -160,6 +162,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			if (Replication.IsServer())
 			{
 				EnsureBriefingRosterPage_S();
+				EnsureBriefingUniformsPage_S();
 				SCR_EGameModeState currentState = mode.GetState();
 				if (currentState == SCR_EGameModeState.BRIEFING || currentState == SCR_EGameModeState.GAME)
 					BuildMarkers_S();
@@ -189,6 +192,29 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		m_RosterPage.SetAutoSquadRosterPage(true);
 		m_RosterPage.SetOrder(m_iRosterPageOrder);
 		m_RosterPage.RegisterToDescriptionManager();
+	}
+
+	protected void EnsureBriefingUniformsPage_S()
+	{
+		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!mode || !mode.IsBriefingUniformsEnabled() || !Replication.IsServer() || m_UniformsPage)
+			return;
+
+		Resource descResource = Resource.Load(DESCRIPTION_PREFAB);
+		if (!descResource || !descResource.IsValid())
+			return;
+
+		m_UniformsPage = PS_MissionDescription.Cast(GetGame().SpawnEntityPrefab(descResource));
+		if (!m_UniformsPage)
+			return;
+
+		m_UniformsPage.SetTitle("#PS-Description_HeaderUniforms");
+		m_UniformsPage.SetLayout(UNIFORMS_DESCRIPTION_LAYOUT);
+		m_UniformsPage.SetShowForAnyFaction(true);
+		m_UniformsPage.SetVisibleForEmptyFaction(true);
+		m_UniformsPage.SetAutoUniformsPage(true);
+		m_UniformsPage.SetOrder(mode.GetUniformsPageOrder());
+		m_UniformsPage.RegisterToDescriptionManager();
 	}
 
 	protected void OnGameStateChanged_S(int state)

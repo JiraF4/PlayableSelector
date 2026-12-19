@@ -1,0 +1,31 @@
+FrameWidgetClass {
+ Name "rootFrame"
+ components {
+  PS_MissionDescriptionUniformsUI "{A8D4102F5C7E9B20}" {
+  }
+ }
+ {
+  ScrollLayoutWidgetClass "{A8D4102F5C7E9B21}" {
+   Name "ScrollLayout0"
+   Slot FrameWidgetSlot "{A8D4102F5C7E9B22}" {
+    Anchor 0 0 0 0
+    PositionX 15
+    OffsetLeft 15
+    PositionY 15
+    OffsetTop 15
+    SizeX 465
+    OffsetRight -480
+    SizeY 586
+    OffsetBottom -601
+   }
+   {
+    VerticalLayoutWidgetClass "{A8D4102F5C7E9B23}" {
+     Name "ContentLayout"
+     Slot AlignableSlot "{A8D4102F5C7E9B24}" {
+      Padding 0 0 12 15
+     }
+    }
+   }
+  }
+ }
+}

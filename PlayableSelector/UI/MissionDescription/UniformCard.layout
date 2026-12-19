@@ -1,0 +1,90 @@
+SizeLayoutWidgetClass {
+ Name "UniformCard"
+ Slot LayoutSlot "{A8D4102F5C7E9B30}" {
+  HorizontalAlign 0
+  VerticalAlign 0
+  Padding 0 0 10 0
+ }
+ AllowWidthOverride 1
+ WidthOverride 216
+ AllowHeightOverride 1
+ HeightOverride 264
+ {
+  OverlayWidgetClass "{A8D4102F5C7E9B31}" {
+   Name "CardOverlay"
+   Slot LayoutSlot "{A8D4102F5C7E9B32}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+   }
+   {
+    ImageWidgetClass "{A8D4102F5C7E9B33}" {
+     Name "Background"
+     Slot OverlayWidgetSlot "{A8D4102F5C7E9B34}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     Opacity 0.5
+     Color 0 0 0 1
+    }
+    FrameWidgetClass "{A8D4102F5C7E9B35}" : "{55E4F7C989878CF8}UI/layouts/Menus/RoleSelection/LoadoutPreview.layout" {
+     Name "LoadoutPreview"
+     Slot OverlayWidgetSlot "{A8D4102F5C7E9B36}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+      Padding 0 0 0 30
+     }
+     components {
+      SCR_LoadoutPreviewComponent "{55206867B9D464AE}" {
+       m_sPreviewManager "{EA7534CE40130E02}Prefabs/World/Game/CharacterPreviewManager.et"
+      }
+     }
+     {
+      OverlayWidgetClass "{552068607D1612DA}" {
+       Prefab "{552068607D1612DA}"
+       {
+        ItemPreviewWidgetClass "{552068601B16C353}" {
+         Prefab "{552068601B16C353}"
+         Opacity 1
+         "Use Engine Scale" 0
+         xscale 4
+         yscale 4
+         Format "HDR High"
+        }
+       }
+      }
+     }
+    }
+    OverlayWidgetClass "{A8D4102F5C7E9B37}" {
+     Name "LoadoutOverlay"
+     Slot OverlayWidgetSlot "{A8D4102F5C7E9B38}" {
+      HorizontalAlign 3
+      VerticalAlign 2
+     }
+     {
+      ImageWidgetClass "{A8D4102F5C7E9B39}" {
+       Name "LoadoutBackgroundImage"
+       Slot OverlayWidgetSlot "{A8D4102F5C7E9B3A}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.2 0.2 0.2 1
+      }
+      TextWidgetClass "{A8D4102F5C7E9B3B}" {
+       Name "LoadoutText"
+       Slot OverlayWidgetSlot "{A8D4102F5C7E9B3C}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        Padding 6 4 6 4
+       }
+       Text ""
+       "Font Size" 18
+       "Min Font Size" 14
+       "Horizontal Alignment" Center
+       "Vertical Alignment" Center
+      }
+     }
+    }
+   }
+  }
+ }
+}

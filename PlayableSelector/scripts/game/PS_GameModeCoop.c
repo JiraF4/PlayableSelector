@@ -53,6 +53,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Remove default markers on squad leaders.", category: "Reforger Lobby")]
 	protected bool m_bRemoveSquadMarkers;
 
+	[Attribute("1", UIWidgets.CheckBox, "Add a generated Uniforms Preview briefing page showing 3D character previews for allied and enemy factions.", category: "Reforger Lobby")]
+	protected bool m_bBriefingUniformsPage;
+
+	[Attribute("170", UIWidgets.EditBox, "Sort order of the generated Uniforms Preview briefing page.", category: "Reforger Lobby")]
+	protected int m_iUniformsPageOrder;
+
 	[Attribute("60000", UIWidgets.EditBox, "Time in milliseconds before restriction zones are removed.", category: "Reforger Lobby")]
 	int m_iFreezeTime;
 	
@@ -2502,6 +2508,16 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	void RPC_SetDisableLeaderSquadMarkers(bool disableLeaderSquadMarkers)
 	{
 		m_bRemoveSquadMarkers = disableLeaderSquadMarkers;
+	}
+
+	bool IsBriefingUniformsEnabled()
+	{
+		return m_bBriefingUniformsPage;
+	}
+
+	int GetUniformsPageOrder()
+	{
+		return m_iUniformsPageOrder;
 	}
 
 	bool GetSpectatorFirstPerson()

@@ -50,6 +50,9 @@ class PS_MissionDescriptionHeadersListUI : ScriptedWidgetComponent
 
 			if (description.IsAutoSquadRosterPage() && (!spawnMarkers || spawnMarkers.BuildBriefingRosterMarkup(factionKey) == ""))
 				continue;
+
+			if (description.IsAutoUniformsPage() && !PS_MissionDescriptionUniformsUI.HasAnyCards(factionKey))
+				continue;
 			
 			if (!description.GetVisibleForFaction(factionKey) && factionKey != "")
 				continue;

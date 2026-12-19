@@ -1,0 +1,21 @@
+SizeLayoutWidgetClass {
+ Name "UniformRow"
+ Slot LayoutSlot "{A8D4102F5C7E9B50}" {
+  HorizontalAlign 3
+  VerticalAlign 0
+  Padding 0 0 0 10
+ }
+ AllowWidthOverride 1
+ WidthOverride 445
+ AllowHeightOverride 1
+ HeightOverride 264
+ {
+  HorizontalLayoutWidgetClass "{A8D4102F5C7E9B51}" {
+   Name "RowLayout"
+   Slot LayoutSlot "{A8D4102F5C7E9B52}" {
+    HorizontalAlign 0
+    VerticalAlign 3
+   }
+  }
+ }
+}

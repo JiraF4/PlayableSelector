@@ -2773,5 +2773,43 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+
+  CustomStringTableItem "{68B1C2D50000000C}" {
+   Id "PS-Description_HeaderUniforms"
+   Target_en_us "Uniforms"
+   Target_ru_ru "Внешний вид сторон"
+   Target_uk_ua "Зовнішній вигляд сторін"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000D}" {
+   Id "PS-Uniforms_Allies"
+   Target_en_us "Allies"
+   Target_ru_ru "Союзники"
+   Target_uk_ua "Союзники"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000E}" {
+   Id "PS-Uniforms_Enemies"
+   Target_en_us "Enemies"
+   Target_ru_ru "Противники"
+   Target_uk_ua "Противники"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+
+  CustomStringTableItem "{68B1C2D50000000F}" {
+   Id "PS-Uniforms_Recon"
+   Target_en_us "Recon / SF"
+   Target_ru_ru "Разведка / СпН"
+   Target_uk_ua "Розвідка / СпП"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
  }
 }

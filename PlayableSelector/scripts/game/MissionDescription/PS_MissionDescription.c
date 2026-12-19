@@ -29,6 +29,9 @@ class PS_MissionDescription : GenericEntity
 
 	//! Marks the page whose body is generated from the playable squad roster when it is opened.
 	protected bool m_bAutoSquadRosterPage;
+
+	//! Marks the page whose body displays 3D uniform previews for allied and enemy factions.
+	protected bool m_bAutoUniformsPage;
 	
 	int GetOrder()
 	{
@@ -180,6 +183,21 @@ class PS_MissionDescription : GenericEntity
 	{
 		m_bAutoSquadRosterPage = enable;
 	}
+
+	bool IsAutoUniformsPage()
+	{
+		return m_bAutoUniformsPage;
+	}
+	void SetAutoUniformsPage(bool enable)
+	{
+		RPC_SetAutoUniformsPage(enable);
+		Rpc(RPC_SetAutoUniformsPage, enable);
+	}
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	void RPC_SetAutoUniformsPage(bool enable)
+	{
+		m_bAutoUniformsPage = enable;
+	}
 	
 	// Main functions
 	override protected void EOnInit(IEntity owner)
@@ -232,6 +250,7 @@ class PS_MissionDescription : GenericEntity
 		writer.WriteString(factions);
 		writer.WriteBool(m_bAutoObjectivesPage);
 		writer.WriteBool(m_bAutoSquadRosterPage);
+		writer.WriteBool(m_bAutoUniformsPage);
 		
 		return true;
 	}
@@ -249,6 +268,7 @@ class PS_MissionDescription : GenericEntity
 		reader.ReadString(factions);
 		reader.ReadBool(m_bAutoObjectivesPage);
 		reader.ReadBool(m_bAutoSquadRosterPage);
+		reader.ReadBool(m_bAutoUniformsPage);
 		GetGame().GetCallqueue().CallLater(FactionsInit, 0, false, factions);
 		
 		return true;
