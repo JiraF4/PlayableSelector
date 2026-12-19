@@ -1,65 +1,61 @@
 /**
  * @brief Stores client-only spectator menu preferences in the user profile.
  */
-class PS_SpectatorSettings : ModuleGameSettings
+class PS_SpectatorSettings : JsonApiStruct
 {
-	[Attribute("false", UIWidgets.CheckBox)]
+	protected static const string SETTINGS_FILE = "$profile:PS_SpectatorSettings.json";
+	protected static const int XRAY_RANGE_MIN = 100;
+	protected static const int XRAY_RANGE_MAX = 2000;
+	protected static const int XRAY_RANGE_DEFAULT = 1000;
+
 	bool PlayerListPinned;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowDeadPlayers = true;
-
-	[Attribute("false", UIWidgets.CheckBox)]
 	bool VoiceChatPinned;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCharacterIcons = true;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowVehicleIcons = true;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowVehicleNames = true;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowMapIcons = true;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowMapPlayerNames = true;
-
-	[Attribute("false", UIWidgets.CheckBox)]
 	bool KillListPinned;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowVoNOverlay = true;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowGameTimer = true;
 
 	// 0 = show bar (no numbers, legacy look), 1 = hidden
-	[Attribute("0")]
 	int SidesRatioMode;
 
 	// 0 = hidden, 1 = compact (name/callsign + vitals only), 2 = extended (all GM-style details)
-	[Attribute("2")]
 	int StatusTooltipMode = 2;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowStatusTooltipBio = true;
 
 	// 0 = hidden, 1 = compact (name + armor/fuel bars), 2 = extended (supplies + compartments)
-	[Attribute("2")]
 	int VehicleTooltipMode = 2;
-
-	[Attribute("true", UIWidgets.CheckBox)]
 	bool ShowCameraSpeed = true;
-
-	[Attribute("false", UIWidgets.CheckBox)]
 	bool ShowXRay;
 
-	[Attribute("1000")]
-	int XRayRange = 1000;
-	
+	int XRayRange = XRAY_RANGE_DEFAULT;
+
+	void PS_SpectatorSettings()
+	{
+		RegV("PlayerListPinned");
+		RegV("ShowDeadPlayers");
+		RegV("VoiceChatPinned");
+		RegV("ShowCharacterIcons");
+		RegV("ShowVehicleIcons");
+		RegV("ShowVehicleNames");
+		RegV("ShowMapIcons");
+		RegV("ShowMapPlayerNames");
+		RegV("KillListPinned");
+		RegV("ShowVoNOverlay");
+		RegV("ShowGameTimer");
+		RegV("SidesRatioMode");
+		RegV("StatusTooltipMode");
+		RegV("ShowStatusTooltipBio");
+		RegV("VehicleTooltipMode");
+		RegV("ShowCameraSpeed");
+		RegV("ShowXRay");
+		RegV("XRayRange");
+	}
+
 	bool IsDefault()
 	{
 		if (PlayerListPinned || !ShowDeadPlayers || VoiceChatPinned)
@@ -72,7 +68,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 			return false;
 		if (StatusTooltipMode != 2 || !ShowStatusTooltipBio || VehicleTooltipMode != 2)
 			return false;
-		if (!ShowCameraSpeed || ShowXRay || XRayRange != 1000)
+		if (!ShowCameraSpeed || ShowXRay || XRayRange != XRAY_RANGE_DEFAULT)
 			return false;
 		return true;
 	}
@@ -84,11 +80,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 		if (!s_Current)
 		{
 			s_Current = new PS_SpectatorSettings();
-			BaseContainer settings = GetGame().GetGameUserSettings().GetModule("PS_SpectatorSettings");
-			if (settings)
-				BaseContainerTools.WriteToInstance(s_Current, settings);
-
-			GetGame().OnUserSettingsChangedInvoker().Insert(s_Current.ReloadFromUserSettings);
+			s_Current.Load();
 		}
 
 		return s_Current;
@@ -96,12 +88,37 @@ class PS_SpectatorSettings : ModuleGameSettings
 
 	void Save()
 	{
-		BaseContainer settings = GetGame().GetGameUserSettings().GetModule("PS_SpectatorSettings");
-		if (!settings)
+		JsonSaveContext saveContext = new JsonSaveContext();
+		saveContext.WriteValue("", this);
+		if (!saveContext.SaveToFile(SETTINGS_FILE))
+			Print(string.Format("[PS_SpectatorSettings] failed to write %1", SETTINGS_FILE), LogLevel.ERROR);
+	}
+
+	protected void Load()
+	{
+		JsonLoadContext loadContext = new JsonLoadContext();
+		if (!loadContext.LoadFromFile(SETTINGS_FILE))
 			return;
 
-		BaseContainerTools.ReadFromInstance(this, settings);
-		GetGame().UserSettingsChanged();
+		if (!loadContext.ReadValue("", this))
+		{
+			Print(string.Format("[PS_SpectatorSettings] saved file %1 is unreadable, using defaults", SETTINGS_FILE), LogLevel.WARNING);
+			return;
+		}
+
+		Sanitize();
+	}
+
+	protected void Sanitize()
+	{
+		if (SidesRatioMode < 0 || SidesRatioMode > 1)
+			SidesRatioMode = 0;
+		if (StatusTooltipMode < 0 || StatusTooltipMode > 2)
+			StatusTooltipMode = 2;
+		if (VehicleTooltipMode < 0 || VehicleTooltipMode > 2)
+			VehicleTooltipMode = 2;
+		if (XRayRange < XRAY_RANGE_MIN || XRayRange > XRAY_RANGE_MAX)
+			XRayRange = XRAY_RANGE_DEFAULT;
 	}
 
 	void ResetToDefaults()
@@ -123,20 +140,7 @@ class PS_SpectatorSettings : ModuleGameSettings
 		VehicleTooltipMode = 2;
 		ShowCameraSpeed = true;
 		ShowXRay = false;
-		XRayRange = 1000;
+		XRayRange = XRAY_RANGE_DEFAULT;
 		Save();
-	}
-
-	protected void ReloadFromUserSettings()
-	{
-		BaseContainer settings = GetGame().GetGameUserSettings().GetModule("PS_SpectatorSettings");
-		if (settings)
-			BaseContainerTools.WriteToInstance(this, settings);
-	}
-
-	void ~PS_SpectatorSettings()
-	{
-		if (GetGame())
-			GetGame().OnUserSettingsChangedInvoker().Remove(ReloadFromUserSettings);
 	}
 }
