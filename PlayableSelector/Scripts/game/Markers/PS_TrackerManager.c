@@ -116,7 +116,6 @@ class PS_TrackerManager : SCR_BaseGameModeComponent
 		CloseOnMap_C();
 		GetGame().GetCallqueue().Remove(Sample_S);
 		GetGame().GetCallqueue().Remove(FlushSync_S);
-		GetGame().GetCallqueue().Remove(UpdateOnMap_C);
 
 		super.OnDelete(owner);
 	}
@@ -645,6 +644,8 @@ class PS_TrackerManager : SCR_BaseGameModeComponent
 
 		m_MapEntity.GetOnMapOpen().Insert(OnMapOpen_C);
 		m_MapEntity.GetOnMapClose().Insert(OnMapClose_C);
+		m_MapEntity.GetOnMapZoom().Insert(OnMapViewChangedZoom_C);
+		m_MapEntity.GetOnMapPan().Insert(OnMapViewChangedPan_C);
 
 		if (m_MapEntity.IsOpen())
 			OnMapOpen_C(null);
@@ -656,21 +657,56 @@ class PS_TrackerManager : SCR_BaseGameModeComponent
 		{
 			m_MapEntity.GetOnMapOpen().Remove(OnMapOpen_C);
 			m_MapEntity.GetOnMapClose().Remove(OnMapClose_C);
+			m_MapEntity.GetOnMapZoom().Remove(OnMapViewChangedZoom_C);
+			m_MapEntity.GetOnMapPan().Remove(OnMapViewChangedPan_C);
 			m_MapEntity = null;
 		}
+		SetMapPostFrame_C(false);
+	}
+
+	protected void SetMapPostFrame_C(bool enabled)
+	{
+		IEntity owner = GetOwner();
+		if (!owner)
+			return;
+
+		if (enabled)
+			SetEventMask(owner, EntityEvent.POSTFRAME);
+		else
+			ClearEventMask(owner, EntityEvent.POSTFRAME);
+	}
+
+	protected void OnMapViewChangedPan_C(float x, float y, bool adjustedPan)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
+	}
+
+	protected void OnMapViewChangedZoom_C(float zoom)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
+	}
+
+	// PostFrame runs after SCR_MapEntity.EOnFrame so map zoom/pan values are from the current frame.
+	override void EOnPostFrame(IEntity owner, float timeSlice)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
 	}
 
 	protected void OnMapOpen_C(MapConfiguration config)
 	{
 		m_bMapOpen = true;
 		OpenOnMap_C(m_MapEntity);
-		GetGame().GetCallqueue().CallLater(UpdateOnMap_C, 0, true);
+		UpdateOnMap_C();
+		SetMapPostFrame_C(true);
 	}
 
 	protected void OnMapClose_C(MapConfiguration config)
 	{
 		m_bMapOpen = false;
-		GetGame().GetCallqueue().Remove(UpdateOnMap_C);
+		SetMapPostFrame_C(false);
 		CloseOnMap_C();
 	}
 

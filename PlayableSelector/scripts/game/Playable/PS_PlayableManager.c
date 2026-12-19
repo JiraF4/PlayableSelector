@@ -576,7 +576,14 @@ class PS_PlayableManager : ScriptComponent
 			prefab = vehicle.GetPrefabData().GetPrefab().GetAncestor().GetResourceName();
 		if (prefab == "")
 			prefab = vehicle.GetPrefabData().GetPrefab().GetAncestor().GetAncestor().GetResourceName();
-		playableVehicleContainer.Init(rplId, prefab, uIInfo.GetIconPath(), groupCallsign, group.m_PlayersGroup.GetGroupID(), vehicleFactionAffiliationComponent.GetDefaultFactionKey());
+		// Owning group is the mission side; prefab default may use a different faction key (e.g. RHS_AFRF).
+		FactionKey factionKey = "";
+		SCR_Faction groupFaction = SCR_Faction.Cast(group.GetFaction());
+		if (groupFaction)
+			factionKey = groupFaction.GetFactionKey();
+		if (factionKey == "")
+			factionKey = vehicleFactionAffiliationComponent.GetDefaultFactionKey();
+		playableVehicleContainer.Init(rplId, prefab, uIInfo.GetIconPath(), groupCallsign, group.m_PlayersGroup.GetGroupID(), factionKey);
 		Rpc(RPC_RegisterGroupVehicle, playableVehicleContainer);
 		RPC_RegisterGroupVehicle(playableVehicleContainer);
 	}

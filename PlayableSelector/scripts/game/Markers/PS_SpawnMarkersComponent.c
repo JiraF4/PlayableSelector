@@ -43,7 +43,7 @@ class PS_SpawnMarkersComponentClass : SCR_BaseGameModeComponentClass
 
 class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 {
-	[Attribute("1", UIWidgets.CheckBox, "Enable automatic spawn markers snapshot on BRIEFING and GAME.", category: "Spawn Markers")]
+	[Attribute("0", UIWidgets.CheckBox, "Enable automatic spawn markers snapshot on BRIEFING and GAME. Off by default; enable per mission when needed.", category: "Spawn Markers")]
 	protected bool m_bEnabled;
 
 	[Attribute("{90FBA2D8AF1358F5}scripts/WorkbenchGame/WorldEditor/MarkerMakerConfig.conf", UIWidgets.ResourceNamePicker, "Marker appearance config (PS_MarkerMakerConfig).", params: "conf", category: "Spawn Markers")]
@@ -54,9 +54,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	[Attribute("2", UIWidgets.ComboBox, "Which factions can see squad spawn markers.", "", ParamEnumArray.FromEnum(PS_ESpawnMarkerAudience), category: "Spawn Markers - Squads")]
 	protected PS_ESpawnMarkerAudience m_eSquadAudience;
-
-	[Attribute("0", UIWidgets.CheckBox, "Show squad spawn markers to spectators (players without a slot).", category: "Spawn Markers - Squads")]
-	protected bool m_bShowSquadsToSpectators;
 
 	[Attribute("", UIWidgets.ComboBox, "Game mode states in which squad spawn markers are hidden.", "", ParamEnumArray.FromEnum(SCR_EGameModeState), category: "Spawn Markers - Squads")]
 	protected ref array<SCR_EGameModeState> m_aHideSquadsOnStates;
@@ -73,9 +70,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	[Attribute("2", UIWidgets.ComboBox, "Which factions can see vehicle spawn markers.", "", ParamEnumArray.FromEnum(PS_ESpawnMarkerAudience), category: "Spawn Markers - Vehicles")]
 	protected PS_ESpawnMarkerAudience m_eVehicleAudience;
 
-	[Attribute("0", UIWidgets.CheckBox, "Show vehicle spawn markers to spectators (players without a slot).", category: "Spawn Markers - Vehicles")]
-	protected bool m_bShowVehiclesToSpectators;
-
 	[Attribute("", UIWidgets.ComboBox, "Game mode states in which vehicle spawn markers are hidden.", "", ParamEnumArray.FromEnum(SCR_EGameModeState), category: "Spawn Markers - Vehicles")]
 	protected ref array<SCR_EGameModeState> m_aHideVehiclesOnStates;
 
@@ -87,9 +81,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	[Attribute("2", UIWidgets.ComboBox, "Which factions' squads appear in the generated Squad Roster page.", "", ParamEnumArray.FromEnum(PS_ESpawnMarkerAudience), category: "Spawn Markers - Briefing Roster")]
 	protected PS_ESpawnMarkerAudience m_eRosterAudience;
-
-	[Attribute("0", UIWidgets.CheckBox, "Show the generated Squad Roster page to spectators (players without a slot).", category: "Spawn Markers - Briefing Roster")]
-	protected bool m_bShowRosterToSpectators;
 
 	[Attribute("160", UIWidgets.EditBox, "Sort order of the generated Squad Roster briefing page.", category: "Spawn Markers - Briefing Roster")]
 	protected int m_iRosterPageOrder;
@@ -156,7 +147,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		CloseOnMap_C();
 		GetGame().GetCallqueue().Remove(SubscribeToState);
 		GetGame().GetCallqueue().Remove(HookMapEntity_C);
-		GetGame().GetCallqueue().Remove(UpdateOnMap_C);
 
 		super.OnDelete(owner);
 	}
@@ -348,13 +338,15 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			float minSize;
 			int zOrder;
 
+			string groupImageSet = seedGroup.GetSquadMarkerImageSet();
+			string groupQuad = seedGroup.GetSquadMarkerQuad();
+			string groupGlow = seedGroup.GetSquadMarkerImageSetGlow();
+
 			if (cfg)
 			{
 				quad = cfg.m_sQuadName;
 				imageSet = cfg.m_sImageSet;
 				imageSetGlow = cfg.m_sImageSetGlow;
-				if (quad == "" || quad == "undefined")
-					quad = ResolveDefaultSquadQuad(imageSet, companyIdx, platoonIdx, squadIdx);
 				if (cfg.m_MarkerColor)
 					packedColor = cfg.m_MarkerColor.PackToInt();
 				else
@@ -367,13 +359,24 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			else
 			{
 				ResolveFallbackSquadAppearance(seedGroup, imageSet, imageSetGlow);
-				quad = ResolveDefaultSquadQuad(imageSet, companyIdx, platoonIdx, squadIdx);
+				quad = "undefined";
 				packedColor = Color.White.PackToInt();
 				worldSize = 50;
 				useWorldScale = false;
 				minSize = 0;
 				zOrder = 10;
 			}
+
+			if (groupImageSet != "")
+				imageSet = groupImageSet;
+
+			if (groupQuad != "" && groupQuad != "undefined")
+				quad = groupQuad;
+			else if (quad == "")
+				quad = "undefined";
+
+			if (groupGlow != "")
+				imageSetGlow = groupGlow;
 
 			vector centre = sum / posCount;
 
@@ -452,20 +455,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		return null;
 	}
 
-	protected string ResolveDefaultSquadQuad(string imageSet, int companyIdx, int platoonIdx, int squadIdx)
-	{
-		string suffix = "-blufor";
-		if (imageSet.Contains("Opfor"))
-			suffix = "-opfor";
-		else if (imageSet.Contains("Indfor"))
-			suffix = "-indfor";
-
-		if (companyIdx == 0 && platoonIdx == 0 && squadIdx == 0)
-			return "Undefined" + suffix;
-
-		return "infantry" + suffix;
-	}
-
 	protected void ResolveFallbackSquadAppearance(notnull SCR_AIGroup group, out string imageSet, out string imageSetGlow)
 	{
 		imageSet = "{1228936E5DB30403}UI/Textures/GroupManagement/FlagIcons/GroupFlagsBlufor.imageset";
@@ -499,7 +488,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		m_QueryPlayableManager = playableManager;
 		vector mins, maxs;
 		world.GetBoundBox(mins, maxs);
-		world.QueryEntitiesByAABB(mins, maxs, AddVehicleMarker_S, null, EQueryEntitiesFlags.DYNAMIC);
+		world.QueryEntitiesByAABB(mins, maxs, AddVehicleMarker_S, null, EQueryEntitiesFlags.ALL);
 		m_QueryPlayableManager = null;
 	}
 
@@ -509,18 +498,24 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		if (!vehicle || vehicle.IsDeleted())
 			return true;
 
+		PS_PlayableVehicleContainer vehicleContainer;
 		if (m_QueryPlayableManager)
 		{
 			RplId vehicleRplId = Replication.FindItemId(vehicle);
 			if (vehicleRplId.IsValid() && m_QueryPlayableManager.m_mPlayableVehicles.Contains(vehicleRplId))
 			{
-				PS_PlayableVehicleContainer vehicleContainer = m_QueryPlayableManager.m_mPlayableVehicles[vehicleRplId];
+				vehicleContainer = m_QueryPlayableManager.m_mPlayableVehicles[vehicleRplId];
 				if (vehicleContainer && vehicleContainer.GetLock())
 					return true;
 			}
 		}
 
-		SCR_Faction faction = ResolveVehicleFaction(vehicle);
+		SCR_Faction faction = null;
+		if (vehicleContainer)
+			faction = vehicleContainer.GetFaction();
+		if (!faction)
+			faction = ResolveVehicleFaction(vehicle);
+
 		FactionKey factionKey = "";
 		Color color = Color.White;
 		if (faction)
@@ -592,6 +587,22 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected SCR_Faction ResolveVehicleFaction(notnull Vehicle vehicle)
 	{
+		if (vehicle.m_sAttachmentGroupName != "")
+		{
+			BaseWorld world = GetGame().GetWorld();
+			if (world)
+			{
+				IEntity groupEnt = world.FindEntityByName(vehicle.m_sAttachmentGroupName);
+				SCR_AIGroup group = SCR_AIGroup.Cast(groupEnt);
+				if (group)
+				{
+					SCR_Faction groupFaction = SCR_Faction.Cast(group.GetFaction());
+					if (groupFaction)
+						return groupFaction;
+				}
+			}
+		}
+
 		SCR_VehicleFactionAffiliationComponent vehicleFaction = SCR_VehicleFactionAffiliationComponent.Cast(
 			vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
 		if (vehicleFaction)
@@ -627,6 +638,22 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			{
 				if (vehicleCfg && vehicleCfg.m_iVehicleType == vehicleType && vehicleCfg.m_mManualMarkerConfig)
 					return vehicleCfg.m_mManualMarkerConfig;
+			}
+
+			int truckMask = EVehicleType.TRUCK | EVehicleType.FUEL_TRUCK | EVehicleType.COMM_TRUCK | EVehicleType.SUPPLY_TRUCK | EVehicleType.REPAIR | EVehicleType.ARSENAL;
+			if ((vehicleType & truckMask) != 0)
+			{
+				foreach (PS_VehicleManualMarkerConfig truckCfg : m_MarkerMakerConfig.m_mVehiclesManualMarkerConfig)
+				{
+					if (truckCfg && truckCfg.m_iVehicleType == EVehicleType.TRUCK && truckCfg.m_mManualMarkerConfig)
+						return truckCfg.m_mManualMarkerConfig;
+				}
+			}
+
+			foreach (PS_VehicleManualMarkerConfig maskCfg : m_MarkerMakerConfig.m_mVehiclesManualMarkerConfig)
+			{
+				if (maskCfg && maskCfg.m_iVehicleType != 0 && (vehicleType & maskCfg.m_iVehicleType) != 0 && maskCfg.m_mManualMarkerConfig)
+					return maskCfg.m_mManualMarkerConfig;
 			}
 		}
 
@@ -792,6 +819,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 		m_MapEntity.GetOnMapOpen().Insert(OnMapOpen_C);
 		m_MapEntity.GetOnMapClose().Insert(OnMapClose_C);
+		m_MapEntity.GetOnMapZoom().Insert(OnMapViewChangedZoom_C);
+		m_MapEntity.GetOnMapPan().Insert(OnMapViewChangedPan_C);
 
 		if (m_MapEntity.IsOpen())
 			OnMapOpen_C(null);
@@ -803,21 +832,56 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		{
 			m_MapEntity.GetOnMapOpen().Remove(OnMapOpen_C);
 			m_MapEntity.GetOnMapClose().Remove(OnMapClose_C);
+			m_MapEntity.GetOnMapZoom().Remove(OnMapViewChangedZoom_C);
+			m_MapEntity.GetOnMapPan().Remove(OnMapViewChangedPan_C);
 			m_MapEntity = null;
 		}
+		SetMapPostFrame_C(false);
+	}
+
+	protected void SetMapPostFrame_C(bool enabled)
+	{
+		IEntity owner = GetOwner();
+		if (!owner)
+			return;
+
+		if (enabled)
+			SetEventMask(owner, EntityEvent.POSTFRAME);
+		else
+			ClearEventMask(owner, EntityEvent.POSTFRAME);
+	}
+
+	protected void OnMapViewChangedPan_C(float x, float y, bool adjustedPan)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
+	}
+
+	protected void OnMapViewChangedZoom_C(float zoom)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
+	}
+
+	// PostFrame runs after SCR_MapEntity.EOnFrame so map zoom/pan values are from the current frame.
+	override void EOnPostFrame(IEntity owner, float timeSlice)
+	{
+		if (m_bMapOpen)
+			UpdateOnMap_C();
 	}
 
 	protected void OnMapOpen_C(MapConfiguration config)
 	{
 		m_bMapOpen = true;
 		OpenOnMap_C(m_MapEntity);
-		GetGame().GetCallqueue().CallLater(UpdateOnMap_C, 0, true);
+		UpdateOnMap_C();
+		SetMapPostFrame_C(true);
 	}
 
 	protected void OnMapClose_C(MapConfiguration config)
 	{
 		m_bMapOpen = false;
-		GetGame().GetCallqueue().Remove(UpdateOnMap_C);
+		SetMapPostFrame_C(false);
 		CloseOnMap_C();
 	}
 
@@ -938,11 +1002,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		}
 
 		if (localFaction == "")
-		{
-			if (data.m_bIsVehicle)
-				return m_bShowVehiclesToSpectators;
-			return m_bShowSquadsToSpectators;
-		}
+			return true;
 
 		if (data.m_bIsVehicle && data.m_sFactionKey == "")
 			return true;
@@ -960,7 +1020,24 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			return true;
 
 		if (audience == PS_ESpawnMarkerAudience.OWN_AND_ALLIES)
-			return PS_AllianceManagerComponent.CanShareMarkersBetween(data.m_sFactionKey, localFaction);
+		{
+			if (PS_AllianceManagerComponent.CanShareMarkersBetween(data.m_sFactionKey, localFaction))
+				return true;
+
+			if (data.m_bIsVehicle)
+			{
+				FactionManager fm = GetGame().GetFactionManager();
+				if (fm)
+				{
+					Faction localF = fm.GetFactionByKey(localFaction);
+					Faction targetF = fm.GetFactionByKey(data.m_sFactionKey);
+					if (localF && targetF && localF.IsFactionFriendly(targetF))
+						return true;
+				}
+			}
+
+			return false;
+		}
 
 		return false;
 	}
@@ -1040,13 +1117,13 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 				return false;
 		}
 
-		return CheckAudience(squadFactionKey, viewerFactionKey, m_eSquadAudience, m_bShowSquadsToSpectators);
+		return CheckAudience(squadFactionKey, viewerFactionKey, m_eSquadAudience);
 	}
 
-	protected bool CheckAudience(FactionKey targetFactionKey, FactionKey viewerFactionKey, PS_ESpawnMarkerAudience audience, bool allowSpectators)
+	protected bool CheckAudience(FactionKey targetFactionKey, FactionKey viewerFactionKey, PS_ESpawnMarkerAudience audience)
 	{
 		if (viewerFactionKey == "")
-			return allowSpectators;
+			return true;
 
 		if (audience == PS_ESpawnMarkerAudience.ALL_FACTIONS)
 			return true;
@@ -1064,9 +1141,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	string BuildBriefingRosterMarkup(FactionKey viewerFactionKey)
 	{
 		if (!m_bBriefingSquadRosterPage)
-			return "";
-
-		if (viewerFactionKey == "" && !m_bShowRosterToSpectators)
 			return "";
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
@@ -1097,7 +1171,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			if (slotFaction == "")
 				continue;
 
-			if (!CheckAudience(slotFaction, viewerFactionKey, m_eRosterAudience, m_bShowRosterToSpectators))
+			if (!CheckAudience(slotFaction, viewerFactionKey, m_eRosterAudience))
 				continue;
 
 			SCR_AIGroup group = playableManager.GetPlayerGroupByPlayable(slotId);

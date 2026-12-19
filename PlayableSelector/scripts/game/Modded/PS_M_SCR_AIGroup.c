@@ -8,7 +8,33 @@ modded class SCR_AIGroup : ChimeraAIGroup
 	
 	[Attribute("", UIWidgets.Auto, "", category: "Reforger Lobby")]
 	vector m_vRespawnPosition;
-	
+
+	[Attribute("undefined", UIWidgets.EditBox, "Quad (sprite) name for the squad spawn marker.", category: "Reforger Lobby")]
+	string m_sQuadName;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Imageset for the squad spawn marker.", category: "Reforger Lobby")]
+	ResourceName m_sImageSet;
+
+	[Attribute("", UIWidgets.ResourceNamePicker, "Glow imageset for the squad spawn marker.", category: "Reforger Lobby")]
+	ResourceName m_sImageSetGlow;
+
+	string GetSquadMarkerQuad()
+	{
+		if (m_sQuadName == "")
+			return "undefined";
+		return m_sQuadName;
+	}
+
+	ResourceName GetSquadMarkerImageSet()
+	{
+		return m_sImageSet;
+	}
+
+	ResourceName GetSquadMarkerImageSetGlow()
+	{
+		return m_sImageSetGlow;
+	}
+
 	override void EOnInit(IEntity owner)
 	{
 		// WHY ther's no way to set it in group directly without this stupid injection?
