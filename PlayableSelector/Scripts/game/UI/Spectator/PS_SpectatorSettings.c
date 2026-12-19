@@ -1,7 +1,7 @@
 /**
  * @brief Stores client-only spectator menu preferences in the user profile.
  */
-class PS_SpectatorSettings : JsonApiStruct
+class PS_SpectatorSettings
 {
 	protected static const string SETTINGS_FILE = "$profile:PS_SpectatorSettings.json";
 	protected static const int XRAY_RANGE_MIN = 100;
@@ -33,28 +33,6 @@ class PS_SpectatorSettings : JsonApiStruct
 	bool ShowXRay;
 
 	int XRayRange = XRAY_RANGE_DEFAULT;
-
-	void PS_SpectatorSettings()
-	{
-		RegV("PlayerListPinned");
-		RegV("ShowDeadPlayers");
-		RegV("VoiceChatPinned");
-		RegV("ShowCharacterIcons");
-		RegV("ShowVehicleIcons");
-		RegV("ShowVehicleNames");
-		RegV("ShowMapIcons");
-		RegV("ShowMapPlayerNames");
-		RegV("KillListPinned");
-		RegV("ShowVoNOverlay");
-		RegV("ShowGameTimer");
-		RegV("SidesRatioMode");
-		RegV("StatusTooltipMode");
-		RegV("ShowStatusTooltipBio");
-		RegV("VehicleTooltipMode");
-		RegV("ShowCameraSpeed");
-		RegV("ShowXRay");
-		RegV("XRayRange");
-	}
 
 	bool IsDefault()
 	{
@@ -89,7 +67,13 @@ class PS_SpectatorSettings : JsonApiStruct
 	void Save()
 	{
 		JsonSaveContext saveContext = new JsonSaveContext();
-		saveContext.WriteValue("", this);
+		// Serialization contexts reject raw `this` ("doesn't support unmanaged class").
+		PS_SpectatorSettings self = this;
+		if (!saveContext.WriteValue("", self))
+		{
+			Print(string.Format("[PS_SpectatorSettings] failed to serialize %1", SETTINGS_FILE), LogLevel.ERROR);
+			return;
+		}
 		if (!saveContext.SaveToFile(SETTINGS_FILE))
 			Print(string.Format("[PS_SpectatorSettings] failed to write %1", SETTINGS_FILE), LogLevel.ERROR);
 	}
@@ -100,7 +84,8 @@ class PS_SpectatorSettings : JsonApiStruct
 		if (!loadContext.LoadFromFile(SETTINGS_FILE))
 			return;
 
-		if (!loadContext.ReadValue("", this))
+		PS_SpectatorSettings self = this;
+		if (!loadContext.ReadValue("", self))
 		{
 			Print(string.Format("[PS_SpectatorSettings] saved file %1 is unreadable, using defaults", SETTINGS_FILE), LogLevel.WARNING);
 			return;

@@ -199,8 +199,9 @@ class PS_SpectatorSettingsDialog : ScriptedWidgetComponent
 			return;
 
 		// Persist the slider value even if its change-final event never fired
-		// (e.g. value changed only via keyboard steps).
-		PS_SpectatorSettings.Get().Save();
+		// (e.g. value changed only via keyboard steps), without overwriting on menu teardown when closed.
+		if (IsOpen())
+			PS_SpectatorSettings.Get().Save();
 		m_wRoot.SetVisible(false);
 		if (m_SpectatorMenu)
 			m_SpectatorMenu.OnSpectatorSettingsDialogClosed();
