@@ -8,9 +8,9 @@ class PS_KillListEntry : SCR_ButtonBaseComponent
 	protected PanelWidget m_wCardBorder;
 
 	protected ref Color m_DefaultBgColor = Color.FromRGBA(4, 4, 4, 224);
-	protected ref Color m_HoverBgColor = Color.FromRGBA(24, 24, 24, 240);
+	protected ref Color m_HoverBgColor = Color.FromRGBA(38, 38, 38, 235);
 	protected ref Color m_DefaultBorderColor = Color.FromRGBA(31, 31, 31, 102);
-	protected ref Color m_HoverBorderColor = Color.FromRGBA(226, 167, 65, 200);
+	protected ref Color m_HoverBorderColor = Color.FromRGBA(220, 220, 220, 60);
 
 	override void HandlerAttached(Widget w)
 	{

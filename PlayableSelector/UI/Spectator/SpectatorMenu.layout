@@ -365,7 +365,7 @@ FrameWidgetClass {
    Clipping False
    "Ignore Cursor" 0
   }
-  FrameWidgetClass "{6F0BAC1E00000041}" : "{6F0BAC1E00000040}UI/Spectator/PS_FirstPersonInfoPanel.layout" {
+  FrameWidgetClass "{6F0BAC1E00000041}" : "{6F0BAC1E00000040}UI/Spectator/FirstPersonInfoPanel.layout" {
    Name "FirstPersonInfoPanelFrame"
    Slot FrameWidgetSlot "{6F0BAC1E00000042}" {
     Anchor 0 0 1 1

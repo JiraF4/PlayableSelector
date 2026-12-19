@@ -1,0 +1,435 @@
+FrameWidgetClass {
+ Name "FirstPersonInfoPanel"
+ Slot FrameWidgetSlot "{6F0BAC1E00001001}" {
+  Anchor 0 0 1 1
+  PositionX 0
+  OffsetLeft 0
+  PositionY 0
+  OffsetTop 0
+  SizeX 0
+  OffsetRight 0
+  SizeY 0
+  OffsetBottom 0
+ }
+ "Z Order" 500
+ components {
+  PS_FirstPersonInfoPanelComponent "{6F0BAC1E00001002}" {
+  }
+ }
+ {
+  VerticalLayoutWidgetClass "{6F0BAC1E00001003}" {
+   Name "Stack"
+   Slot FrameWidgetSlot "{6F0BAC1E00001004}" {
+    Anchor 0 1 0 1
+    PositionX 32
+    OffsetLeft 32
+    PositionY -64
+    OffsetTop -64
+    SizeX 0
+    OffsetRight -32
+    SizeY 0
+    OffsetBottom 64
+    Alignment 0 1
+    SizeToContent 1
+   }
+   {
+    OverlayWidgetClass "{6F0BAC1E00001005}" {
+     Name "Nameplate"
+     Slot LayoutSlot "{6F0BAC1E00001006}" {
+      HorizontalAlign 0
+      Padding 0 0 0 10
+     }
+     {
+      ImageWidgetClass "{6F0BAC1E00001007}" {
+       Name "NameplateBackground"
+       Slot OverlayWidgetSlot "{6F0BAC1E00001008}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.0078 0.0118 0.0157 0.6
+       Size 1 1
+      }
+      HorizontalLayoutWidgetClass "{6F0BAC1E00001009}" {
+       Name "NameplateRow"
+       Slot OverlayWidgetSlot "{6F0BAC1E0000100A}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       {
+        ImageWidgetClass "{6F0BAC1E0000100B}" {
+         Name "NameplateAccent"
+         Slot LayoutSlot "{6F0BAC1E0000100C}" {
+          VerticalAlign 3
+         }
+         Color 0.761 0.386 0.08 1
+         Size 4 1
+        }
+        VerticalLayoutWidgetClass "{6F0BAC1E0000100D}" {
+         Name "NameplateText"
+         Slot LayoutSlot "{6F0BAC1E0000100E}" {
+          Padding 16 8 32 10
+         }
+         {
+          TextWidgetClass "{6F0BAC1E0000100F}" {
+           Name "SpectatingLabel"
+           Slot LayoutSlot "{6F0BAC1E00001010}" {
+           }
+           Color 0.761 0.386 0.08 1
+           Text "#PS-FirstPerson_Spectating"
+           "Font Size" 14
+           "Min Font Size" 14
+           FontProperties FontProperties "{6F0BAC1E00001011}" {
+            Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001012}" {
+           Name "TargetName"
+           Slot LayoutSlot "{6F0BAC1E00001013}" {
+           }
+           Color 0.93 0.94 0.95 1
+           Text "-"
+           "Font Size" 28
+           "Min Font Size" 28
+           FontProperties FontProperties "{6F0BAC1E00001014}" {
+            Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001015}" {
+           Name "TargetStatus"
+           Slot LayoutSlot "{6F0BAC1E00001016}" {
+           }
+           Color 0.62 0.64 0.67 1
+           Text ""
+           "Font Size" 16
+           "Min Font Size" 16
+           FontProperties FontProperties "{6F0BAC1E00001017}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  SizeLayoutWidgetClass "{6F0BAC1E00001018}" {
+   Name "DebugPanel"
+   Slot FrameWidgetSlot "{6F0BAC1E00001019}" {
+    Anchor 1 0 1 0
+    PositionX -32
+    OffsetLeft -32
+    PositionY 48
+    OffsetTop 48
+    SizeX 0
+    OffsetRight 32
+    SizeY 0
+    OffsetBottom -48
+    Alignment 1 0
+    SizeToContent 1
+   }
+   AllowWidthOverride 1
+   WidthOverride 440
+   {
+    OverlayWidgetClass "{6F0BAC1E0000101A}" {
+     Name "DebugBox"
+     Slot AlignableSlot "{6F0BAC1E0000101B}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     {
+      ImageWidgetClass "{6F0BAC1E0000101C}" {
+       Name "DebugBackground"
+       Slot OverlayWidgetSlot "{6F0BAC1E0000101D}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.0078 0.0118 0.0157 0.5
+       Size 1 1
+      }
+      VerticalLayoutWidgetClass "{6F0BAC1E0000101E}" {
+       Name "DebugContent"
+       Slot OverlayWidgetSlot "{6F0BAC1E0000101F}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        Padding 7 4 7 5
+       }
+       {
+        HorizontalLayoutWidgetClass "{6F0BAC1E00001020}" {
+         Name "DebugHeader"
+         Slot LayoutSlot "{6F0BAC1E00001021}" {
+          HorizontalAlign 3
+          Padding 0 0 0 2
+         }
+         {
+          TextWidgetClass "{6F0BAC1E00001022}" {
+           Name "DebugTitle"
+           Slot LayoutSlot "{6F0BAC1E00001023}" {
+            SizeMode Fill
+            FillWeight 1
+           }
+           Color 0.761 0.386 0.08 1
+           Text "DEBUG"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001024}" {
+            Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001025}" {
+           Name "DebugClock"
+           Slot LayoutSlot "{6F0BAC1E00001026}" {
+            SizeMode Fill
+            FillWeight 3
+           }
+           Color 0.62 0.64 0.67 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           "Horizontal Alignment" Right
+           FontProperties FontProperties "{6F0BAC1E00001027}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+        ImageWidgetClass "{6F0BAC1E00001028}" {
+         Name "DebugSeparator"
+         Slot LayoutSlot "{6F0BAC1E00001029}" {
+          HorizontalAlign 3
+         }
+         Color 0.4 0.4 0.4 0.6
+         Size 1 1
+        }
+        TextWidgetClass "{6F0BAC1E0000102A}" {
+         Name "TargetHeader"
+         Slot LayoutSlot "{6F0BAC1E0000102B}" {
+          Padding 0 3 0 0
+         }
+         Color 0.761 0.386 0.08 1
+         Text "TARGET"
+         "Font Size" 12
+         "Min Font Size" 12
+         FontProperties FontProperties "{6F0BAC1E0000102C}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        HorizontalLayoutWidgetClass "{6F0BAC1E0000102D}" {
+         Name "TargetRows"
+         Slot LayoutSlot "{6F0BAC1E0000102E}" {
+          HorizontalAlign 3
+         }
+         {
+          TextWidgetClass "{6F0BAC1E0000102F}" {
+           Name "TargetLabels"
+           Slot LayoutSlot "{6F0BAC1E00001030}" {
+            SizeMode Fill
+            FillWeight 0.2
+           }
+           Color 0.62 0.64 0.67 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001031}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001032}" {
+           Name "TargetValues"
+           Slot LayoutSlot "{6F0BAC1E00001033}" {
+            SizeMode Fill
+            FillWeight 1
+           }
+           Color 0.93 0.94 0.95 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001034}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+        TextWidgetClass "{6F0BAC1E00001035}" {
+         Name "SightsHeader"
+         Slot LayoutSlot "{6F0BAC1E00001036}" {
+          Padding 0 3 0 0
+         }
+         Color 0.761 0.386 0.08 1
+         Text "SIGHTS"
+         "Font Size" 12
+         "Min Font Size" 12
+         FontProperties FontProperties "{6F0BAC1E00001037}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        TextWidgetClass "{6F0BAC1E00001038}" {
+         Name "SightsText"
+         Slot LayoutSlot "{6F0BAC1E00001039}" {
+          HorizontalAlign 3
+         }
+         Color 0.93 0.94 0.95 1
+         Text "-"
+         "Font Size" 13
+         "Min Font Size" 13
+         Wrap 1
+         FontProperties FontProperties "{6F0BAC1E0000103A}" {
+          Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+         }
+        }
+        TextWidgetClass "{6F0BAC1E0000103B}" {
+         Name "NetworkHeader"
+         Slot LayoutSlot "{6F0BAC1E0000103C}" {
+          Padding 0 3 0 0
+         }
+         Color 0.761 0.386 0.08 1
+         Text "NETWORK"
+         "Font Size" 12
+         "Min Font Size" 12
+         FontProperties FontProperties "{6F0BAC1E0000103D}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        HorizontalLayoutWidgetClass "{6F0BAC1E0000103E}" {
+         Name "NetworkRows"
+         Slot LayoutSlot "{6F0BAC1E0000103F}" {
+          HorizontalAlign 3
+         }
+         {
+          TextWidgetClass "{6F0BAC1E00001040}" {
+           Name "NetworkLabels"
+           Slot LayoutSlot "{6F0BAC1E00001041}" {
+            SizeMode Fill
+            FillWeight 0.2
+           }
+           Color 0.62 0.64 0.67 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001042}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001043}" {
+           Name "NetworkValues"
+           Slot LayoutSlot "{6F0BAC1E00001044}" {
+            SizeMode Fill
+            FillWeight 1
+           }
+           Color 0.93 0.94 0.95 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001045}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+        TextWidgetClass "{6F0BAC1E00001046}" {
+         Name "BodyHeader"
+         Slot LayoutSlot "{6F0BAC1E00001047}" {
+          Padding 0 3 0 0
+         }
+         Color 0.761 0.386 0.08 1
+         Text "BODY"
+         "Font Size" 12
+         "Min Font Size" 12
+         FontProperties FontProperties "{6F0BAC1E00001048}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        HorizontalLayoutWidgetClass "{6F0BAC1E00001049}" {
+         Name "BodyRows"
+         Slot LayoutSlot "{6F0BAC1E0000104A}" {
+          HorizontalAlign 3
+         }
+         {
+          TextWidgetClass "{6F0BAC1E0000104B}" {
+           Name "BodyLabels"
+           Slot LayoutSlot "{6F0BAC1E0000104C}" {
+            SizeMode Fill
+            FillWeight 0.2
+           }
+           Color 0.62 0.64 0.67 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E0000104D}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E0000104E}" {
+           Name "BodyValues"
+           Slot LayoutSlot "{6F0BAC1E0000104F}" {
+            SizeMode Fill
+            FillWeight 1
+           }
+           Color 0.93 0.94 0.95 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001050}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+        TextWidgetClass "{6F0BAC1E00001051}" {
+         Name "WindowHeader"
+         Slot LayoutSlot "{6F0BAC1E00001052}" {
+          Padding 0 3 0 0
+         }
+         Color 0.761 0.386 0.08 1
+         Text "LAST 10 S"
+         "Font Size" 12
+         "Min Font Size" 12
+         FontProperties FontProperties "{6F0BAC1E00001053}" {
+          Font "{EABA4FE9D014CCEF}UI/Fonts/RobotoCondensed/RobotoCondensed_Bold.fnt"
+         }
+        }
+        HorizontalLayoutWidgetClass "{6F0BAC1E00001054}" {
+         Name "WindowRows"
+         Slot LayoutSlot "{6F0BAC1E00001055}" {
+          HorizontalAlign 3
+         }
+         {
+          TextWidgetClass "{6F0BAC1E00001056}" {
+           Name "WindowLabels"
+           Slot LayoutSlot "{6F0BAC1E00001057}" {
+            SizeMode Fill
+            FillWeight 0.2
+           }
+           Color 0.62 0.64 0.67 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E00001058}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+          TextWidgetClass "{6F0BAC1E00001059}" {
+           Name "WindowValues"
+           Slot LayoutSlot "{6F0BAC1E0000105A}" {
+            SizeMode Fill
+            FillWeight 1
+           }
+           Color 0.93 0.94 0.95 1
+           Text "-"
+           "Font Size" 13
+           "Min Font Size" 13
+           FontProperties FontProperties "{6F0BAC1E0000105B}" {
+            Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
