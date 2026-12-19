@@ -78,7 +78,9 @@ class PS_RichTextFlowRenderer
 
 	protected static const int MAX_LAYOUT_TRIES = 30;
 
+	protected Widget m_wRoot;
 	protected Widget m_wFrame;
+	protected SizeLayoutWidget m_wSizeWrapper;
 	protected float m_fMaxWidth;
 	protected ref array<ref PS_RichTextWord> m_aWords = {};
 	protected int m_iLayoutTries;
@@ -97,11 +99,13 @@ class PS_RichTextFlowRenderer
 		s_Pending.RemoveItem(this);
 		if (GetGame())
 			GetGame().GetCallqueue().Remove(DoLayout);
-		if (m_wFrame)
+		if (m_wRoot)
 		{
-			m_wFrame.RemoveFromHierarchy();
-			m_wFrame = null;
+			m_wRoot.RemoveFromHierarchy();
+			m_wRoot = null;
 		}
+		m_wFrame = null;
+		m_wSizeWrapper = null;
 		m_aWords.Clear();
 	}
 
@@ -120,13 +124,28 @@ class PS_RichTextFlowRenderer
 		if (!ws || !container)
 			return;
 
-		m_wFrame = ws.CreateWidget(WidgetType.FrameWidgetTypeID, WidgetFlags.VISIBLE | WidgetFlags.INHERIT_CLIPPING, Color.FromInt(0x00000000), 0, container);
 		m_fMaxWidth = maxWidth;
+		m_wRoot = ws.CreateWidget(WidgetType.SizeLayoutWidgetTypeID, WidgetFlags.VISIBLE | WidgetFlags.INHERIT_CLIPPING, Color.FromInt(0x00000000), 0, container);
+		if (!m_wRoot)
+			return;
+
+		m_wSizeWrapper = SizeLayoutWidget.Cast(m_wRoot);
+		AlignableSlot.SetHorizontalAlign(m_wRoot, LayoutHorizontalAlign.Stretch);
+		AlignableSlot.SetVerticalAlign(m_wRoot, LayoutVerticalAlign.Top);
+		if (m_wSizeWrapper)
+		{
+			m_wSizeWrapper.EnableWidthOverride(true);
+			m_wSizeWrapper.SetWidthOverride(m_fMaxWidth);
+			m_wSizeWrapper.EnableHeightOverride(true);
+			m_wSizeWrapper.SetHeightOverride(FALLBACK_LINE_HEIGHT);
+		}
+
+		m_wFrame = ws.CreateWidget(WidgetType.FrameWidgetTypeID, WidgetFlags.VISIBLE | WidgetFlags.INHERIT_CLIPPING, Color.FromInt(0x00000000), 0, m_wRoot);
 		if (!m_wFrame)
 			return;
 
-		AlignableSlot.SetHorizontalAlign(m_wFrame, LayoutHorizontalAlign.Stretch);
-		AlignableSlot.SetVerticalAlign(m_wFrame, LayoutVerticalAlign.Top);
+		SizeLayoutSlot.SetHorizontalAlign(m_wFrame, LayoutHorizontalAlign.Stretch);
+		SizeLayoutSlot.SetVerticalAlign(m_wFrame, LayoutVerticalAlign.Stretch);
 
 		array<ref PS_RichTextRun> runs = {};
 		Parse(markup, runs);
@@ -720,7 +739,17 @@ class PS_RichTextFlowRenderer
 		}
 
 		y += LineAdvance(curLineH);
-		FrameSlot.SetSize(m_wFrame, m_fMaxWidth, y);
+		if (m_wSizeWrapper)
+		{
+			m_wSizeWrapper.EnableWidthOverride(true);
+			m_wSizeWrapper.SetWidthOverride(m_fMaxWidth);
+			m_wSizeWrapper.EnableHeightOverride(true);
+			m_wSizeWrapper.SetHeightOverride(y);
+		}
+		else
+		{
+			FrameSlot.SetSize(m_wFrame, m_fMaxWidth, y);
+		}
 	}
 
 	protected float LineAdvance(float curLineH)

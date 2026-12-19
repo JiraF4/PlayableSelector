@@ -87,19 +87,18 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected const ResourceName MARKER_LAYOUT = "{52CA8FF5F56C6F31}UI/Map/ManualMapMarkerBase.layout";
 	protected const ResourceName DESCRIPTION_PREFAB = "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et";
-	protected const ResourceName UNIFORMS_DESCRIPTION_LAYOUT = "{A8D4102F5C7E9B10}UI/MissionDescription/DescriptionUniforms.layout";
 
 	protected const int STRIDE_STRINGS = 6;
 	protected const int STRIDE_INTS = 5;
 	protected const int STRIDE_FLOATS = 5;
 
 	protected ref array<ref PS_SpawnMarkerData> m_aMarkers = {};
+	protected ref map<int, vector> m_mSquadPositions = new map<int, vector>();
 	protected int m_iVersion;
 	protected bool m_bSuppressed;
 
 	protected ref PS_MarkerMakerConfig m_MarkerMakerConfig;
 	protected PS_MissionDescription m_RosterPage;
-	protected PS_MissionDescription m_UniformsPage;
 
 	// Client map drawing cache
 	protected SCR_MapEntity m_MapEntity;
@@ -149,6 +148,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		CloseOnMap_C();
 		GetGame().GetCallqueue().Remove(SubscribeToState);
 		GetGame().GetCallqueue().Remove(HookMapEntity_C);
+		GetGame().GetCallqueue().Remove(BuildMarkers_S);
+		GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
 
 		super.OnDelete(owner);
 	}
@@ -162,10 +163,14 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			if (Replication.IsServer())
 			{
 				EnsureBriefingRosterPage_S();
-				EnsureBriefingUniformsPage_S();
 				SCR_EGameModeState currentState = mode.GetState();
 				if (currentState == SCR_EGameModeState.BRIEFING || currentState == SCR_EGameModeState.GAME)
 					BuildMarkers_S();
+				else if (currentState == SCR_EGameModeState.PREGAME)
+					GetGame().GetCallqueue().CallLater(BuildMarkers_S, 200, false);
+
+				if (currentState == SCR_EGameModeState.GAME)
+					GetGame().GetCallqueue().CallLater(RefreshSquadPositions_S, 3000, true);
 			}
 		}
 
@@ -194,37 +199,24 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		m_RosterPage.RegisterToDescriptionManager();
 	}
 
-	protected void EnsureBriefingUniformsPage_S()
-	{
-		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (!mode || !mode.IsBriefingUniformsEnabled() || !Replication.IsServer() || m_UniformsPage)
-			return;
-
-		Resource descResource = Resource.Load(DESCRIPTION_PREFAB);
-		if (!descResource || !descResource.IsValid())
-			return;
-
-		m_UniformsPage = PS_MissionDescription.Cast(GetGame().SpawnEntityPrefab(descResource));
-		if (!m_UniformsPage)
-			return;
-
-		m_UniformsPage.SetTitle("#PS-Description_HeaderUniforms");
-		m_UniformsPage.SetLayout(UNIFORMS_DESCRIPTION_LAYOUT);
-		m_UniformsPage.SetShowForAnyFaction(true);
-		m_UniformsPage.SetVisibleForEmptyFaction(true);
-		m_UniformsPage.SetAutoUniformsPage(true);
-		m_UniformsPage.SetOrder(mode.GetUniformsPageOrder());
-		m_UniformsPage.RegisterToDescriptionManager();
-	}
-
 	protected void OnGameStateChanged_S(int state)
 	{
 		if (!Replication.IsServer())
 			return;
 
 		SCR_EGameModeState s = state;
-		if (s == SCR_EGameModeState.BRIEFING || s == SCR_EGameModeState.GAME)
+		if (s == SCR_EGameModeState.PREGAME || s == SCR_EGameModeState.BRIEFING || s == SCR_EGameModeState.GAME)
+		{
+			GetGame().GetCallqueue().Remove(BuildMarkers_S);
+			GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
 			BuildMarkers_S();
+			if (s == SCR_EGameModeState.GAME)
+				GetGame().GetCallqueue().CallLater(RefreshSquadPositions_S, 3000, true);
+		}
+		else
+		{
+			GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
+		}
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -235,6 +227,13 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	{
 		if (!Replication.IsServer())
 			return;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (playableManager)
+		{
+			BuildSquadPositions_S(playableManager);
+			BroadcastSquadPositions_S();
+		}
 
 		m_aMarkers.Clear();
 
@@ -250,7 +249,6 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			return;
 		}
 
-		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		if (playableManager && m_bShowSquadMarkers)
 			BuildSquadMarkers_S(playableManager);
 
@@ -258,6 +256,101 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			BuildVehicleMarkers_S(playableManager);
 
 		BroadcastMarkers_S();
+	}
+
+	protected bool BuildSquadPositions_S(notnull PS_PlayableManager playableManager)
+	{
+		array<PS_PlayableContainer> sorted = playableManager.GetPlayablesSorted();
+		if (!sorted)
+			return false;
+
+		ref map<int, vector> aliveSums = new map<int, vector>();
+		ref map<int, int> aliveCounts = new map<int, int>();
+		ref map<int, vector> anySums = new map<int, vector>();
+		ref map<int, int> anyCounts = new map<int, int>();
+		array<int> groupIds = {};
+
+		foreach (PS_PlayableContainer slot : sorted)
+		{
+			if (!slot)
+				continue;
+
+			RplId slotId = slot.GetRplId();
+			if (playableManager.GetPlayerByPlayable(slotId) == -2)
+				continue;
+
+			SCR_AIGroup group = playableManager.GetPlayerGroupByPlayable(slotId);
+			if (!group)
+				continue;
+
+			PS_PlayableComponent playableComp = slot.GetPlayableComponent();
+			if (!playableComp)
+				continue;
+
+			IEntity ent = playableComp.GetOwner();
+			if (!ent)
+				continue;
+
+			int gid = group.GetGroupID();
+			if (!anySums.Contains(gid))
+			{
+				anySums.Insert(gid, vector.Zero);
+				anyCounts.Insert(gid, 0);
+				aliveSums.Insert(gid, vector.Zero);
+				aliveCounts.Insert(gid, 0);
+				groupIds.Insert(gid);
+			}
+
+			vector origin = ent.GetOrigin();
+			anySums[gid] = anySums[gid] + origin;
+			anyCounts[gid] = anyCounts[gid] + 1;
+
+			if (slot.GetDamageState() != EDamageState.DESTROYED)
+			{
+				aliveSums[gid] = aliveSums[gid] + origin;
+				aliveCounts[gid] = aliveCounts[gid] + 1;
+			}
+		}
+
+		ref map<int, vector> nextPositions = new map<int, vector>();
+		bool changed = (groupIds.Count() != m_mSquadPositions.Count());
+
+		foreach (int gid : groupIds)
+		{
+			vector centre;
+			int aCount = aliveCounts[gid];
+			if (aCount > 0)
+				centre = aliveSums[gid] / aCount;
+			else
+				centre = anySums[gid] / anyCounts[gid];
+
+			vector flatPos = Vector(centre[0], 0, centre[2]);
+			nextPositions.Insert(gid, flatPos);
+
+			if (!changed)
+			{
+				if (!m_mSquadPositions.Contains(gid))
+					changed = true;
+				else if (vector.DistanceSqXZ(m_mSquadPositions[gid], flatPos) > 225.0)
+					changed = true;
+			}
+		}
+
+		m_mSquadPositions = nextPositions;
+		return changed;
+	}
+
+	protected void RefreshSquadPositions_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return;
+
+		if (BuildSquadPositions_S(playableManager))
+			BroadcastSquadPositions_S();
 	}
 
 	protected bool LoadMarkerConfig()
@@ -431,7 +524,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		}
 	}
 
-	protected string ResolveGroupCallsign(notnull SCR_AIGroup group, out int companyIdx, out int platoonIdx, out int squadIdx)
+	string ResolveGroupCallsign(notnull SCR_AIGroup group, out int companyIdx, out int platoonIdx, out int squadIdx)
 	{
 		companyIdx = 0;
 		platoonIdx = 0;
@@ -758,6 +851,43 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		m_iVersion++;
 	}
 
+	protected void PackSquadPositions(notnull array<int> groupIds, notnull array<float> coordsXZ)
+	{
+		foreach (int gid, vector pos : m_mSquadPositions)
+		{
+			groupIds.Insert(gid);
+			coordsXZ.Insert(pos[0]);
+			coordsXZ.Insert(pos[2]);
+		}
+	}
+
+	protected void ApplySquadPositions(notnull array<int> groupIds, notnull array<float> coordsXZ)
+	{
+		m_mSquadPositions.Clear();
+		int count = groupIds.Count();
+		for (int i = 0; i < count; i++)
+		{
+			int f = i * 2;
+			if (f + 1 >= coordsXZ.Count())
+				break;
+			m_mSquadPositions.Insert(groupIds[i], Vector(coordsXZ[f], 0, coordsXZ[f + 1]));
+		}
+	}
+
+	protected void BroadcastSquadPositions_S()
+	{
+		array<int> groupIds = {};
+		array<float> coordsXZ = {};
+		PackSquadPositions(groupIds, coordsXZ);
+		Rpc(RpcDo_SetSquadPositions, groupIds, coordsXZ);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RpcDo_SetSquadPositions(array<int> groupIds, array<float> coordsXZ)
+	{
+		ApplySquadPositions(groupIds, coordsXZ);
+	}
+
 	protected void BroadcastMarkers_S()
 	{
 		array<string> strings = {};
@@ -795,6 +925,19 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		{
 			writer.WriteFloat(f);
 		}
+
+		array<int> squadIds = {};
+		array<float> squadCoords = {};
+		PackSquadPositions(squadIds, squadCoords);
+		writer.WriteInt(squadIds.Count());
+		foreach (int gid : squadIds)
+		{
+			writer.WriteInt(gid);
+		}
+		foreach (float c : squadCoords)
+		{
+			writer.WriteFloat(c);
+		}
 		return true;
 	}
 
@@ -827,6 +970,24 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		}
 
 		ApplyState(strings, ints, floats);
+
+		int squadCount;
+		reader.ReadInt(squadCount);
+		array<int> squadIds = {};
+		array<float> squadCoords = {};
+		for (int i = 0; i < squadCount; i++)
+		{
+			int gid;
+			reader.ReadInt(gid);
+			squadIds.Insert(gid);
+		}
+		for (int i = 0; i < squadCount * 2; i++)
+		{
+			float c;
+			reader.ReadFloat(c);
+			squadCoords.Insert(c);
+		}
+		ApplySquadPositions(squadIds, squadCoords);
 		return true;
 	}
 
@@ -1113,6 +1274,14 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	// Briefing squad roster markup (client-assembled from replicated slots and marker snapshot)
 	// ---------------------------------------------------------------------------------------------
 
+	bool GetSquadWorldPos_C(int groupId, out vector pos)
+	{
+		if (!m_mSquadPositions.Contains(groupId))
+			return false;
+		pos = m_mSquadPositions[groupId];
+		return true;
+	}
+
 	bool GetSquadSpawnPos_C(string callsign, FactionKey factionKey, out vector pos)
 	{
 		foreach (PS_SpawnMarkerData data : m_aMarkers)
@@ -1161,6 +1330,18 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			return PS_AllianceManagerComponent.CanShareMarkersBetween(targetFactionKey, viewerFactionKey);
 
 		return false;
+	}
+
+	protected int ResolveGroupCallsignSortKey(notnull SCR_AIGroup group)
+	{
+		PS_GroupCallsignAssigner callSignAssigner = PS_GroupCallsignAssigner.Cast(group.FindComponent(PS_GroupCallsignAssigner));
+		if (callSignAssigner)
+		{
+			int companyIdx, platoonIdx, squadIdx;
+			callSignAssigner.GetCallsign(companyIdx, platoonIdx, squadIdx);
+			return 1000000 * companyIdx + 1000 * platoonIdx + squadIdx;
+		}
+		return group.GetCallsignNum();
 	}
 
 	//! @brief Builds rich-text squad roster with clickable map links for the briefing description tab.
@@ -1224,6 +1405,46 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		if (groupKeys.Count() == 0)
 			return "";
 
+		int gCount = groupKeys.Count();
+		array<int> order = {};
+		array<int> groupFactionOrder = {};
+		array<int> groupCallsigns = {};
+		array<int> groupIds = {};
+		for (int i = 0; i < gCount; i++)
+		{
+			order.Insert(i);
+			groupFactionOrder.Insert(factionsPresent.Find(groupFactions[i]));
+			groupCallsigns.Insert(ResolveGroupCallsignSortKey(groupRefs[i]));
+			groupIds.Insert(groupRefs[i].GetGroupID());
+		}
+
+		for (int i = 1; i < gCount; i++)
+		{
+			int keyIdx = order[i];
+			int keyFaction = groupFactionOrder[keyIdx];
+			int keyCallsign = groupCallsigns[keyIdx];
+			int keyGroupId = groupIds[keyIdx];
+			int j = i - 1;
+			while (j >= 0)
+			{
+				int cmpIdx = order[j];
+				bool shouldSwap = false;
+				if (groupFactionOrder[cmpIdx] != keyFaction)
+					shouldSwap = groupFactionOrder[cmpIdx] > keyFaction;
+				else if (groupCallsigns[cmpIdx] != keyCallsign)
+					shouldSwap = groupCallsigns[cmpIdx] > keyCallsign;
+				else
+					shouldSwap = groupIds[cmpIdx] > keyGroupId;
+
+				if (!shouldSwap)
+					break;
+
+				order[j + 1] = cmpIdx;
+				j--;
+			}
+			order[j + 1] = keyIdx;
+		}
+
 		string COL_SQUAD = "226,167,79,255";
 		string COL_SEP = "150,150,150,255";
 		string COL_EMPTY = "120,120,120,255";
@@ -1233,8 +1454,9 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		FactionKey lastFaction = "";
 		string text = "";
 
-		for (int g = 0, gCount = groupKeys.Count(); g < gCount; g++)
+		for (int i = 0; i < gCount; i++)
 		{
+			int g = order[i];
 			SCR_AIGroup group = groupRefs[g];
 			FactionKey groupFaction = groupFactions[g];
 			array<PS_PlayableContainer> slots = groupedSlots[g];
@@ -1267,6 +1489,9 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 					roleName = WidgetManager.Translate(s.GetRoleName());
 
 				int pId = playableManager.GetPlayerByPlayable(s.GetRplId());
+				if (pId <= 0 && s.GetDamageState() == EDamageState.DESTROYED)
+					pId = playableManager.GetPlayerByPlayableRemembered(s.GetRplId());
+
 				if (pId > 0)
 				{
 					string playerName = playableManager.GetPlayerName(pId);
@@ -1281,14 +1506,9 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 				}
 			}
 
-			string header;
-			vector spawnPos;
-			if (IsSquadLinkActiveNow_C(groupFaction, viewerFactionKey) && GetSquadSpawnPos_C(callsign, groupFaction, spawnPos))
-				header = string.Format("<link=@%1,%2>%3</link>", spawnPos[0], spawnPos[2], callsign);
-			else
-				header = string.Format("<color=%1>%2</color>", COL_SQUAD, callsign);
+			string header = string.Format("<link=squad:%1>%2</link>", group.GetGroupID(), callsign);
 
-			text += string.Format("%1<gap/>%2<br/>", header, body);
+			text += header + "<gap/>" + body + "<br/>";
 		}
 
 		return text;
