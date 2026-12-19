@@ -492,7 +492,18 @@ class PS_CharacterSelector : SCR_ButtonComponent
 			{
 				SCR_ChatPanelManager rotationChatManager = SCR_ChatPanelManager.GetInstance();
 				ChatCommandInvoker rotationInvoker = rotationChatManager.GetCommandInvoker("lmsg");
-				rotationInvoker.Invoke(null, "#PS-Lobby_DefenseRotationLocked");
+				int cooldownMs = m_GameModeCoop.GetDefenseRotationCooldownMs();
+				string rotationMsg;
+				if (cooldownMs > 0)
+				{
+					int cooldownSec = Math.Ceil(cooldownMs / 1000.0);
+					rotationMsg = WidgetManager.Translate("#PS-Lobby_DefenseRotationLockedCooldown", cooldownSec.ToString());
+				}
+				else
+				{
+					rotationMsg = "#PS-Lobby_DefenseRotationLocked";
+				}
+				rotationInvoker.Invoke(null, rotationMsg);
 				SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FAIL");
 				m_CoopLobby.SetPreviewPlayable(m_iPlayableId, true);
 				return;

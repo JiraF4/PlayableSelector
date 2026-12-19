@@ -13,7 +13,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 {
 	static const string PS_DEFENSE_ROTATION_FILE = "$profile:PS_DefenseRotation.json";
 
-	// One-way for the round: true once the cooldown elapsed, or immediately when no cooldown is configured.
+	// True once the cooldown elapsed; stays false permanently when m_iCooldownMs <= 0.
 	// The deadline itself is never replicated: GetGame().GetTime() is per-machine (why QTvT's cooldown died).
 	[RplProp()]
 	protected bool m_bUnlocked;
@@ -73,6 +73,8 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	override void OnDelete(IEntity owner)
 	{
 		CancelTimer();
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(PushToPlayer_S);
 
 		if (s_Instance == this)
 			s_Instance = null;
@@ -90,10 +92,25 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		m_GameModeCoop = gameMode;
 		m_bEnabled = gameMode.IsDefenseRotationEnabled();
 		m_iCooldownMs = gameMode.GetDefenseRotationCooldownMs();
+		m_bUnlocked = false;
 		if (!m_bEnabled)
 			return;
 
 		Load();
+		if (gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
+			ArmCooldown_S();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnPlayerAuditSuccess(int playerId)
+	{
+		super.OnPlayerAuditSuccess(playerId);
+
+		if (!Replication.IsServer() || !m_bEnabled)
+			return;
+
+		// Defer so PlayerController / PS_PlayableControllerComponent finish replicating to the owner client.
+		GetGame().GetCallqueue().CallLater(PushToPlayer_S, 1000, false, playerId);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -122,7 +139,9 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		if (!wasEnabled)
 		{
 			Load();
-			if (gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
+			m_bUnlocked = false;
+			Replication.BumpMe();
+			if (m_iCooldownMs > 0 && gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
 				ArmCooldown_S();
 			else
 				PushToPlayers();
@@ -130,7 +149,19 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 		}
 
-		// Still enabled: a changed cooldown restarts the window while the lock is armed.
+		// Still enabled: cooldown <= 0 keeps the lock permanent; positive cooldown restarts on SLOTSELECTION.
+		if (m_iCooldownMs <= 0)
+		{
+			CancelTimer();
+			if (m_bUnlocked)
+			{
+				m_bUnlocked = false;
+				Replication.BumpMe();
+			}
+			PushToPlayers();
+			return;
+		}
+
 		if (!m_bUnlocked && gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
 		{
 			CancelTimer();
@@ -194,7 +225,11 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		if (counts.Count() < 2)
 		{
-			PrintFormat("[PS_DefenseRotation] SNAPSHOT skipped: %1 playing faction(s)", counts.Count());
+			m_sFactionKey = "";
+			m_mGuids.Clear();
+			Save();
+			PushToPlayers();
+			PrintFormat("[PS_DefenseRotation] SNAPSHOT cleared: %1 playing faction(s)", counts.Count());
 			return;
 		}
 
@@ -215,7 +250,11 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		if (tie)
 		{
-			Print("[PS_DefenseRotation] SNAPSHOT skipped: factions tied by player count");
+			m_sFactionKey = "";
+			m_mGuids.Clear();
+			Save();
+			PushToPlayers();
+			Print("[PS_DefenseRotation] SNAPSHOT cleared: factions tied by player count");
 			return;
 		}
 
@@ -227,11 +266,11 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			if (playerId <= 0 || playable.GetFactionKey() != minorityKey)
 				continue;
 
-			string guid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
-			if (guid == "")
+			string playerKey = GetPlayerKey_S(playerId);
+			if (playerKey == "")
 				continue;
 
-			m_mGuids[guid] = true;
+			m_mGuids[playerKey] = true;
 		}
 
 		Save();
@@ -240,22 +279,20 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// Slot stage opens: start the cooldown window. QuickTvT drives its own stage timer, so the
-	// stage-fit warning below only covers the built-in Lobby stage timer.
+	// Slot stage opens: start the cooldown window when positive, or keep locked permanently when <= 0.
 	void ArmCooldown_S()
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
 			return;
 
+		CancelTimer();
 		m_bUnlocked = false;
-		if (m_iCooldownMs <= 0)
-			m_bUnlocked = true;
-		else
+		if (m_iCooldownMs > 0)
 			GetGame().GetCallqueue().CallLater(Unlock_S, m_iCooldownMs, false);
 
 		Replication.BumpMe();
 
-		if (m_GameModeCoop)
+		if (m_GameModeCoop && m_iCooldownMs > 0)
 		{
 			int stageMs = m_GameModeCoop.GetStageTimerDurationMs(SCR_EGameModeState.SLOTSELECTION);
 			if (m_GameModeCoop.IsStageTimerEnabled() && stageMs > 0 && m_iCooldownMs >= stageMs)
@@ -288,6 +325,24 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected string GetPlayerKey_S(int playerId)
+	{
+		string guid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
+		if (guid != "")
+			return guid;
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (!playerManager)
+			return "";
+
+		string name = playerManager.GetPlayerName(playerId);
+		if (name == "")
+			return "";
+
+		return "name:" + name;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	bool AllowsJoin_S(int playerId, FactionKey factionKey)
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
@@ -297,8 +352,8 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		if (factionKey != m_sFactionKey)
 			return true;
 
-		string guid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
-		if (guid == "" || !m_mGuids.Contains(guid))
+		string playerKey = GetPlayerKey_S(playerId);
+		if (playerKey == "" || !m_mGuids.Contains(playerKey))
 			return true;
 
 		return false;
@@ -342,8 +397,8 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		bool locked = false;
 		if (!m_bUnlocked && m_sFactionKey != "")
 		{
-			string guid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
-			if (guid != "" && m_mGuids.Contains(guid))
+			string playerKey = GetPlayerKey_S(playerId);
+			if (playerKey != "" && m_mGuids.Contains(playerKey))
 				locked = true;
 		}
 

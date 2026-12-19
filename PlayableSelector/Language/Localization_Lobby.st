@@ -1475,9 +1475,17 @@ StringTable {
   }
   CustomStringTableItem "{68B1C2D300000006}" {
    Id "PS-Lobby_DefenseRotationLocked"
-   Target_en_us "Defense rotation: your side was defending last round. Pick another one."
-   Target_ru_ru "Ротация обороны: твоя сторона была в обороне прошлый раунд. Выбери другую."
+   Target_en_us "You already played on defense last round. Pick another side."
+   Target_ru_ru "Вы уже играли за оборону в прошлом раунде. Выберите другую сторону."
    Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D300000007}" {
+   Id "PS-Lobby_DefenseRotationLockedCooldown"
+   Target_en_us "You already played on defense last round. Pick another side or wait %1s."
+   Target_ru_ru "Вы уже играли за оборону в прошлом раунде. Выберите другую сторону или подождите %1 сек."
+   Modified 1796060001
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }

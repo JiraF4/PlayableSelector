@@ -186,7 +186,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Defense Rotation: the faction that was outnumbered (defending) in the previous round stays locked for its own players this round, so nobody defends twice in a row. Keyed by identity GUID, lasts one round.", category: "Reforger Lobby"), RplProp()]
 	protected bool m_bDefenseRotation;
 
-	[Attribute("60000", uiwidget: UIWidgets.EditBox, "Defense Rotation cooldown in ms: how long after the slot stage opens that faction stays locked, then it becomes joinable again for the rest of the round. 0 disables the timer (locked for the whole slot stage).", category: "Reforger Lobby"), RplProp()]
+	[Attribute("60000", uiwidget: UIWidgets.EditBox, "Defense Rotation cooldown in ms: how long after the slot stage opens that faction stays locked, then it becomes joinable again. 0 disables the unlock timer (locked permanently while Defense Rotation is enabled).", category: "Reforger Lobby"), RplProp()]
 	protected int m_iDefenseRotationCooldownMs;
 
 	[Attribute("0", UIWidgets.CheckBox, "Enables the lobby cutscene during the stage transition.", category: "Reforger Lobby (WIP)")]
@@ -1045,8 +1045,6 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 
 
-		if (Replication.IsServer())
-			PushDefenseRotationToPlayer_S(playerId);
 		m_OnPlayerConnected.Invoke(playerId);
 	}
 
