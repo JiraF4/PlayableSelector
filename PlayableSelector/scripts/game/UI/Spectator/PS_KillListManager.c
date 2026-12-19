@@ -155,6 +155,82 @@ class PS_KillListManager : ScriptComponent
 		return null;
 	}
 
+	override bool RplSave(ScriptBitWriter writer)
+	{
+		int count = m_aKillHistory.Count();
+		writer.WriteInt(count);
+		for (int i = 0; i < count; i++)
+		{
+			PS_KillInfo killInfo = m_aKillHistory[i];
+			if (!killInfo)
+			{
+				writer.WriteBool(false);
+				continue;
+			}
+			writer.WriteBool(true);
+			writer.WriteInt(killInfo.m_iVictimPlayerId);
+			writer.WriteInt(killInfo.m_iKillerPlayerId);
+			writer.WriteString(killInfo.m_sVictimName);
+			writer.WriteString(killInfo.m_sKillerName);
+			writer.WriteString(killInfo.m_sVictimSquad);
+			writer.WriteString(killInfo.m_sAmmoType);
+			writer.WriteFloat(killInfo.m_fDistance);
+			writer.WriteInt(killInfo.m_eLastHitZoneGroup);
+			writer.WriteBool(killInfo.m_bIsTeamKill);
+			writer.WriteString(killInfo.m_sWeaponName);
+			writer.WriteInt(killInfo.m_iMatchTimeSeconds);
+			writer.WriteString(killInfo.m_sVictimFactionKey);
+			writer.WriteString(killInfo.m_sKillerFactionKey);
+			writer.WriteString(killInfo.m_sWeaponIconPath);
+			writer.WriteInt(killInfo.m_iMagazineCapacity);
+			writer.WriteString(killInfo.m_sAmmoCaliber);
+		}
+		return true;
+	}
+
+	override bool RplLoad(ScriptBitReader reader)
+	{
+		if (!s_Instance)
+			s_Instance = this;
+
+		m_aKillHistory.Clear();
+
+		int count;
+		reader.ReadInt(count);
+		if (count < 0)
+			return false;
+
+		for (int i = 0; i < count; i++)
+		{
+			bool hasEntry;
+			reader.ReadBool(hasEntry);
+			if (!hasEntry)
+				continue;
+
+			PS_KillInfo killInfo = new PS_KillInfo();
+			reader.ReadInt(killInfo.m_iVictimPlayerId);
+			reader.ReadInt(killInfo.m_iKillerPlayerId);
+			reader.ReadString(killInfo.m_sVictimName);
+			reader.ReadString(killInfo.m_sKillerName);
+			reader.ReadString(killInfo.m_sVictimSquad);
+			reader.ReadString(killInfo.m_sAmmoType);
+			reader.ReadFloat(killInfo.m_fDistance);
+			reader.ReadInt(killInfo.m_eLastHitZoneGroup);
+			reader.ReadBool(killInfo.m_bIsTeamKill);
+			reader.ReadString(killInfo.m_sWeaponName);
+			reader.ReadInt(killInfo.m_iMatchTimeSeconds);
+			reader.ReadString(killInfo.m_sVictimFactionKey);
+			reader.ReadString(killInfo.m_sKillerFactionKey);
+			reader.ReadString(killInfo.m_sWeaponIconPath);
+			reader.ReadInt(killInfo.m_iMagazineCapacity);
+			reader.ReadString(killInfo.m_sAmmoCaliber);
+			m_aKillHistory.Insert(killInfo);
+		}
+
+		PrintFormat("[PS_KillListManager] RplLoad history=%1", m_aKillHistory.Count());
+		return true;
+	}
+
 	protected void FillHitZone(IEntity victimEntity, int killerPlayerId, PS_KillInfo killInfo)
 	{
 		SCR_ChimeraCharacter victim = SCR_ChimeraCharacter.Cast(victimEntity);
