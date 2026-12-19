@@ -138,9 +138,9 @@ class PS_KillList : ScriptedWidgetComponent
 			return;
 
 		array<ref PS_KillInfo> history = m_KillListManager.GetKillHistory();
-		foreach (PS_KillInfo killInfo : history)
+		for (int i = 0; i < history.Count(); i++)
 		{
-			ProcessKillInternal(killInfo);
+			ProcessKillInternal(history[i], i);
 		}
 		UpdateCounts();
 	}
@@ -149,11 +149,14 @@ class PS_KillList : ScriptedWidgetComponent
 	{
 		PrintFormat("[PS_KillList] OnKillEvent victim=%1 killer=%2 localPid=%3",
 			killInfo.m_iVictimPlayerId, killInfo.m_iKillerPlayerId, m_iLocalPlayerId);
-		ProcessKillInternal(killInfo);
+		int killIndex = -1;
+		if (m_KillListManager)
+			killIndex = m_KillListManager.GetKillHistory().Find(killInfo);
+		ProcessKillInternal(killInfo, killIndex);
 		UpdateCounts();
 	}
 
-	protected void ProcessKillInternal(PS_KillInfo killInfo)
+	protected void ProcessKillInternal(PS_KillInfo killInfo, int killIndex)
 	{
 		bool isLocalVictim = killInfo.IsVictim(m_iLocalPlayerId);
 		bool isLocalKiller = killInfo.IsKiller(m_iLocalPlayerId);
@@ -172,26 +175,32 @@ class PS_KillList : ScriptedWidgetComponent
 		if (isLocalKiller && !killInfo.m_bIsTeamKill && !isSelfKill)
 		{
 			m_iYourKillsCount++;
-			AddKillEntry(m_wYourKillsList, m_aYourKillsWidgets, killInfo, killInfo.GetVictimDisplayName(), m_iYourKillsCount);
+			AddKillEntry(m_wYourKillsList, m_aYourKillsWidgets, killInfo, killInfo.GetVictimDisplayName(), m_iYourKillsCount, killIndex, false, killInfo.m_sVictimFactionKey);
 		}
 
 		if (killInfo.m_bIsTeamKill && isLocalKiller && !isSelfKill)
 		{
 			m_iTeamKillsCount++;
-			AddKillEntry(m_wTeamKillsList, m_aTeamKillsWidgets, killInfo, killInfo.GetVictimDisplayName(), m_iTeamKillsCount);
+			AddKillEntry(m_wTeamKillsList, m_aTeamKillsWidgets, killInfo, killInfo.GetVictimDisplayName(), m_iTeamKillsCount, killIndex, false, killInfo.m_sVictimFactionKey);
 		}
 
 		if (isLocalVictim && (killInfo.m_iKillerPlayerId > 0 || killInfo.m_sWeaponName == "#PS-KillList_CauseFall" || killInfo.m_sWeaponName == "#PS-KillList_CauseBleeding"))
 		{
 			m_iKilledYouCount++;
 			string killerDisplay = killInfo.GetKillerDisplayName();
+			bool flyToKiller = (killInfo.m_iKillerPlayerId > 0 && !isSelfKill);
+			FactionKey targetFaction;
+			if (flyToKiller)
+				targetFaction = killInfo.m_sKillerFactionKey;
+			else
+				targetFaction = killInfo.m_sVictimFactionKey;
 			if (isSelfKill || killInfo.m_iKillerPlayerId <= 0)
 				killerDisplay = killInfo.GetVictimDisplayName();
-			AddKillEntry(m_wKilledYouList, m_aKilledYouWidgets, killInfo, killerDisplay, m_iKilledYouCount);
+			AddKillEntry(m_wKilledYouList, m_aKilledYouWidgets, killInfo, killerDisplay, m_iKilledYouCount, killIndex, flyToKiller, targetFaction);
 		}
 	}
 
-	protected void AddKillEntry(VerticalLayoutWidget listWidget, inout array<Widget> widgetArray, PS_KillInfo killInfo, string displayName, int number)
+	protected void AddKillEntry(VerticalLayoutWidget listWidget, inout array<Widget> widgetArray, PS_KillInfo killInfo, string displayName, int number, int killIndex, bool flyToKiller, FactionKey targetFaction)
 	{
 		if (!listWidget)
 		{
@@ -587,6 +596,14 @@ class PS_KillList : ScriptedWidgetComponent
 				ammoTypeText.SetVisible(false);
 			if (divider3)
 				divider3.SetVisible(false);
+		}
+
+		Widget cardButton = entryWidget.FindAnyWidget("CardButton");
+		if (cardButton)
+		{
+			PS_KillListEntry killEntry = PS_KillListEntry.Cast(cardButton.FindHandler(PS_KillListEntry));
+			if (killEntry)
+				killEntry.SetKillTarget(killIndex, flyToKiller, targetFaction);
 		}
 
 		widgetArray.Insert(entryWidget);

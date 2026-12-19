@@ -262,6 +262,109 @@ class PS_SpectatorMenu: MenuBase
 		return targetFaction != watcherFaction;
 	}
 
+	//! True when m_SpectatorFactionLock restricts this non-privileged spectator from flying to an enemy target.
+	bool IsSpectatorEnemyFactionBlocked_C(FactionKey targetFaction)
+	{
+		if (!m_GameMode || !m_GameMode.GetSpectatorFactionLock() || !m_PlayableManager)
+			return false;
+
+		if (PS_FirstPersonAccess.IsPrivilegedLocal())
+			return false;
+
+		int playerId = SCR_PlayerController.GetLocalPlayerId();
+		FactionKey watcherFaction = m_PlayableManager.GetSlotFactionForPlayer(playerId);
+		if (watcherFaction.IsEmpty())
+			watcherFaction = m_PlayableManager.GetPlayerFactionKeyRemembered(playerId);
+		if (watcherFaction.IsEmpty())
+			return false;
+
+		return targetFaction != watcherFaction;
+	}
+
+	//! Stops any active first-person stream and moves the free spectator camera behind the playable entity (or corpse).
+	bool FlyCameraToPlayable_C(RplId playableId)
+	{
+		if (playableId == RplId.Invalid())
+			return false;
+
+		if (m_PlayableManager)
+		{
+			PS_PlayableContainer playable = m_PlayableManager.GetPlayableById(playableId);
+			if (playable && IsSpectatorEnemyFactionBlocked_C(playable.GetFactionKey()))
+				return false;
+		}
+
+		if (PS_FirstPersonSpectatorView.IsSpectateActive())
+			PS_FirstPersonSpectatorView.StopIfActive();
+
+		SetLookTarget(null);
+		if (PS_AttachManualCameraObserverComponent.s_Instance && PS_AttachManualCameraObserverComponent.s_Instance.GetTarget())
+			PS_AttachManualCameraObserverComponent.s_Instance.Detach();
+
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		PS_ManualCameraSpectator camera;
+		if (cameraManager)
+			camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+
+		if (camera)
+			camera.SetLockEntity(null);
+
+		IEntity targetEntity;
+		RplComponent rplComp = RplComponent.Cast(Replication.FindItem(playableId));
+		if (rplComp)
+			targetEntity = rplComp.GetEntity();
+
+		if (targetEntity && camera)
+		{
+			vector transform[4];
+			targetEntity.GetWorldTransform(transform);
+			camera.SetCameraBehindPosition(transform[3], transform[2]);
+			return true;
+		}
+
+		PS_FirstPersonSpectatorComponent spectatorComp = PS_FirstPersonSpectatorComponent.GetLocal();
+		if (!spectatorComp)
+			return false;
+
+		spectatorComp.RequestFlyToPlayable(playableId);
+		return true;
+	}
+
+	//! Checks whether a kill feed card click is allowed under current lock rules and moves the free camera via server RPC.
+	bool FlyCameraToKillEntry_C(int killIndex, bool flyToKiller, FactionKey targetFaction)
+	{
+		if (killIndex < 0)
+			return false;
+
+		if (IsFirstPersonSpectatorLocked())
+			return false;
+
+		if (!targetFaction.IsEmpty() && targetFaction != "-" && IsSpectatorEnemyFactionBlocked_C(targetFaction))
+			return false;
+
+		if (PS_FirstPersonSpectatorView.IsSpectateActive())
+			PS_FirstPersonSpectatorView.StopIfActive();
+
+		SetLookTarget(null);
+		if (PS_AttachManualCameraObserverComponent.s_Instance && PS_AttachManualCameraObserverComponent.s_Instance.GetTarget())
+			PS_AttachManualCameraObserverComponent.s_Instance.Detach();
+
+		CameraManager cameraManager = GetGame().GetCameraManager();
+		if (cameraManager)
+		{
+			PS_ManualCameraSpectator camera = PS_ManualCameraSpectator.Cast(cameraManager.CurrentCamera());
+			if (camera)
+				camera.SetLockEntity(null);
+		}
+
+		PS_FirstPersonSpectatorComponent spectatorComp = PS_FirstPersonSpectatorComponent.GetLocal();
+		if (!spectatorComp)
+			return false;
+
+		spectatorComp.RequestFlyToKillEntry(killIndex, flyToKiller);
+		return true;
+	}
+
 	bool IsFirstPersonViewTargetCurrent(int targetPlayerId)
 	{
 		PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();

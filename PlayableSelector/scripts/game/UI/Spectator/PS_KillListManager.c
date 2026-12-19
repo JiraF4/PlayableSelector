@@ -1,3 +1,16 @@
+class PS_KillLocationData_S
+{
+	bool m_bHasVictimPos;
+	vector m_vVictimPos;
+	vector m_vVictimForward;
+	RplId m_VictimPlayableId = RplId.Invalid();
+
+	bool m_bHasKillerPos;
+	vector m_vKillerPos;
+	vector m_vKillerForward;
+	RplId m_KillerPlayableId = RplId.Invalid();
+}
+
 [ComponentEditorProps(category: "GameScripted/KillList", description: "Replicated kill event data relay for spectator kill list widget", color: "0 0 255 255", icon: HYBRID_COMPONENT_ICON)]
 class PS_KillListManagerClass : ScriptComponentClass
 {
@@ -6,6 +19,7 @@ class PS_KillListManagerClass : ScriptComponentClass
 class PS_KillListManager : ScriptComponent
 {
 	protected ref array<ref PS_KillInfo> m_aKillHistory = {};
+	protected ref map<int, ref PS_KillLocationData_S> m_mServerKillLocations = new map<int, ref PS_KillLocationData_S>();
 
 	static PS_KillListManager s_Instance;
 
@@ -101,6 +115,30 @@ class PS_KillListManager : ScriptComponent
 	array<ref PS_KillInfo> GetKillHistory()
 	{
 		return m_aKillHistory;
+	}
+
+	PS_KillInfo GetKillByIndex(int killIndex)
+	{
+		if (killIndex < 0 || killIndex >= m_aKillHistory.Count())
+			return null;
+
+		return m_aKillHistory[killIndex];
+	}
+
+	void SetServerKillLocation_S(int killIndex, PS_KillLocationData_S loc)
+	{
+		if (!Replication.IsServer() || killIndex < 0 || !loc)
+			return;
+
+		m_mServerKillLocations.Set(killIndex, loc);
+	}
+
+	PS_KillLocationData_S GetServerKillLocation_S(int killIndex)
+	{
+		if (!Replication.IsServer())
+			return null;
+
+		return m_mServerKillLocations.Get(killIndex);
 	}
 
 	protected void FillHitZone(IEntity victimEntity, int killerPlayerId, PS_KillInfo killInfo)

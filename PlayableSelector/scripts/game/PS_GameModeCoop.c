@@ -1082,13 +1082,16 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		killInfo.m_iVictimPlayerId = playerId;
 		killInfo.m_iKillerPlayerId = killerPlayerId;
 
+		RplId victimPlayable = RplId.Invalid();
+		RplId killerPlayable = RplId.Invalid();
+
 		if (playerId > 0 && pm)
 		{
 			killInfo.m_sVictimName = pm.GetPlayerName(playerId);
 
 			// Victim's squad/group name - resolved now, while the slot is still assigned (the slot is
 			// released ~200ms later by TryRespawn -> SwitchToInitialEntity, after this 0ms-deferred broadcast).
-			RplId victimPlayable = pm.GetPlayableByPlayer(playerId);
+			victimPlayable = pm.GetPlayableByPlayer(playerId);
 			if (victimPlayable != RplId.Invalid())
 			{
 				int callsign = pm.GetGroupCallsignByPlayable(victimPlayable);
@@ -1101,6 +1104,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		if (killerPlayerId > 0 && pm)
 		{
 			killInfo.m_sKillerName = pm.GetPlayerName(killerPlayerId);
+			killerPlayable = pm.GetPlayableByPlayer(killerPlayerId);
 		}
 
 		PS_KillListManager killListManager = PS_KillListManager.GetInstance();
@@ -1118,10 +1122,41 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 		killInfo.m_bIsTeamKill = IsAlliedKill(playerId, killerPlayerId, victimFaction, killerFaction);
 
+		PS_KillLocationData_S serverLoc = new PS_KillLocationData_S();
+		if (playerEntity)
+		{
+			vector vMat[4];
+			playerEntity.GetWorldTransform(vMat);
+			serverLoc.m_vVictimPos = vMat[3];
+			serverLoc.m_vVictimForward = vMat[2];
+			serverLoc.m_bHasVictimPos = true;
+		}
+		serverLoc.m_VictimPlayableId = victimPlayable;
+
+		IEntity resolvedKillerEntity = killerEntity;
+		if (!resolvedKillerEntity && killerPlayerId > 0)
+			resolvedKillerEntity = GetGame().GetPlayerManager().GetPlayerControlledEntity(killerPlayerId);
+		if (resolvedKillerEntity)
+		{
+			vector kMat[4];
+			resolvedKillerEntity.GetWorldTransform(kMat);
+			serverLoc.m_vKillerPos = kMat[3];
+			serverLoc.m_vKillerForward = kMat[2];
+			serverLoc.m_bHasKillerPos = true;
+		}
+		serverLoc.m_KillerPlayableId = killerPlayable;
+
 		string killData = BuildKillData(killInfo);
 		PrintFormat("[PS_GameModeCoop] BroadcastKillEventData victimId=%1 killerId=%2 dataLen=%3", killInfo.m_iVictimPlayerId, killInfo.m_iKillerPlayerId, killData.Length());
 		Rpc(RPC_BroadcastKillEvent, killData);
 		RPC_BroadcastKillEvent(killData);
+
+		if (killListManager)
+		{
+			int killIndex = killListManager.GetKillHistory().Count() - 1;
+			if (killIndex >= 0)
+				killListManager.SetServerKillLocation_S(killIndex, serverLoc);
+		}
 	}
 
 	static FactionKey ResolveKillParticipantFaction(int playerId, IEntity entity, PS_PlayableManager pm)

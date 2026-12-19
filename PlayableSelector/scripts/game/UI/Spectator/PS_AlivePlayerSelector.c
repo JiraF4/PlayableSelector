@@ -303,11 +303,20 @@ class PS_AlivePlayerSelector : SCR_ButtonBaseComponent
 		if (!m_mSpectatorMenu || !m_PlayableContainer)
 			return;
 
-		// Locked first-person spectators may switch to a living teammate, but not across the faction lock.
-		if (m_mSpectatorMenu.IsLockedSpectatorEnemyFaction(m_PlayableContainer.GetFactionKey()))
+		if (m_mSpectatorMenu.IsFirstPersonSpectatorLocked_C())
+		{
+			// Locked first-person spectators may switch to a living teammate, but not across the faction lock.
+			if (m_mSpectatorMenu.IsLockedSpectatorEnemyFaction(m_PlayableContainer.GetFactionKey()))
+				return;
+
+			m_mSpectatorMenu.SetCameraCharacter(m_PlayableContainer.GetRplId());
+			return;
+		}
+
+		if (m_mSpectatorMenu.IsSpectatorEnemyFactionBlocked_C(m_PlayableContainer.GetFactionKey()))
 			return;
 
-		m_mSpectatorMenu.SetCameraCharacter(m_PlayableContainer.GetRplId());
+		m_mSpectatorMenu.FlyCameraToPlayable_C(m_PlayableContainer.GetRplId());
 	}
 	
 }

@@ -386,6 +386,30 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             Rpc(RPC_Server_RequestFlyTo, targetPlayerId);
     }
 
+    //! Requests world coordinates for any playable entity (living or dead, player or AI) by RplId.
+    void RequestFlyToPlayable(RplId playableId)
+    {
+        if (playableId == RplId.Invalid())
+            return;
+
+        if (Replication.IsServer())
+            RPC_Server_RequestFlyToPlayable(playableId);
+        else
+            Rpc(RPC_Server_RequestFlyToPlayable, playableId);
+    }
+
+    //! Requests world coordinates for a kill feed card (victim death spot or killer position).
+    void RequestFlyToKillEntry(int killIndex, bool flyToKiller)
+    {
+        if (killIndex < 0)
+            return;
+
+        if (Replication.IsServer())
+            RPC_Server_RequestFlyToKillEntry(killIndex, flyToKiller);
+        else
+            Rpc(RPC_Server_RequestFlyToKillEntry, killIndex, flyToKiller);
+    }
+
     // start can wait for the editor to close: no schema until the view has reset its target and takes packets
     void NotifySpectatorReady(int targetPlayerId)
     {
@@ -592,6 +616,193 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
             Rpc(RPC_Owner_FlyTo, transform[3], transform[2]);
     }
 
+    [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+    protected void RPC_Server_RequestFlyToPlayable(RplId playableId)
+    {
+        if (playableId == RplId.Invalid())
+            return;
+
+        int watcherId = GetOwnerPlayerId();
+        if (watcherId == -1 || (!PS_FirstPersonAccess.IsPrivileged(watcherId) && !CanSpectate(watcherId)))
+            return;
+
+        IEntity target;
+        FactionKey targetFaction;
+        PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+        if (playableManager)
+        {
+            PS_PlayableContainer playable = playableManager.GetPlayableById(playableId);
+            if (playable)
+            {
+                targetFaction = playable.GetFactionKey();
+                PS_PlayableComponent playableComp = playable.GetPlayableComponent();
+                if (playableComp)
+                    target = playableComp.GetOwner();
+            }
+        }
+        if (!target)
+        {
+            RplComponent rplComp = RplComponent.Cast(Replication.FindItem(playableId));
+            if (rplComp)
+                target = rplComp.GetEntity();
+        }
+        if (!target)
+            return;
+
+        if (targetFaction.IsEmpty())
+        {
+            SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(target);
+            if (character)
+                targetFaction = character.GetFactionKey();
+        }
+
+        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+        if (gameMode && gameMode.IsSpectatorFactionLockEnabled() && !PS_FirstPersonAccess.IsPrivileged(watcherId) && playableManager)
+        {
+            FactionKey watcherFaction = playableManager.GetSlotFactionForPlayer(watcherId);
+            if (watcherFaction.IsEmpty())
+                watcherFaction = playableManager.GetPlayerFactionKeyRemembered(watcherId);
+            if (!watcherFaction.IsEmpty() && targetFaction != watcherFaction)
+            {
+                SendOwnerNotification("#PS-FirstPerson_OtherFaction");
+                return;
+            }
+        }
+
+        vector transform[4];
+        target.GetWorldTransform(transform);
+
+        if (IsOwnerLocal())
+            RPC_Owner_FlyTo(transform[3], transform[2]);
+        else
+            Rpc(RPC_Owner_FlyTo, transform[3], transform[2]);
+    }
+
+    [RplRpc(RplChannel.Reliable, RplRcver.Server)]
+    protected void RPC_Server_RequestFlyToKillEntry(int killIndex, bool flyToKiller)
+    {
+        if (killIndex < 0)
+            return;
+
+        int watcherId = GetOwnerPlayerId();
+        if (watcherId == -1 || (!PS_FirstPersonAccess.IsPrivileged(watcherId) && !CanSpectate(watcherId)))
+            return;
+
+        PS_KillListManager killMgr = PS_KillListManager.GetInstance();
+        if (!killMgr)
+            return;
+
+        PS_KillInfo killInfo = killMgr.GetKillByIndex(killIndex);
+        if (!killInfo)
+            return;
+
+        bool isValidKillerTarget = flyToKiller && killInfo.m_iKillerPlayerId > 0 && killInfo.m_iKillerPlayerId != killInfo.m_iVictimPlayerId;
+        FactionKey targetFaction;
+        int targetPlayerId = 0;
+        if (isValidKillerTarget)
+        {
+            targetFaction = killInfo.m_sKillerFactionKey;
+            targetPlayerId = killInfo.m_iKillerPlayerId;
+        }
+        else
+        {
+            targetFaction = killInfo.m_sVictimFactionKey;
+            targetPlayerId = killInfo.m_iVictimPlayerId;
+        }
+
+        PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+        if (targetFaction == "-" || targetFaction.IsEmpty())
+        {
+            targetFaction = "";
+            if (targetPlayerId > 0 && playableManager)
+            {
+                targetFaction = playableManager.GetSlotFactionForPlayer(targetPlayerId);
+                if (targetFaction.IsEmpty())
+                    targetFaction = playableManager.GetPlayerFactionKeyRemembered(targetPlayerId);
+            }
+        }
+
+        PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+        if (gameMode && gameMode.IsSpectatorFactionLockEnabled() && !PS_FirstPersonAccess.IsPrivileged(watcherId) && playableManager)
+        {
+            FactionKey watcherFaction = playableManager.GetSlotFactionForPlayer(watcherId);
+            if (watcherFaction.IsEmpty())
+                watcherFaction = playableManager.GetPlayerFactionKeyRemembered(watcherId);
+            if (!watcherFaction.IsEmpty() && targetFaction != watcherFaction)
+            {
+                SendOwnerNotification("#PS-FirstPerson_OtherFaction");
+                return;
+            }
+        }
+
+        PS_KillLocationData_S loc = killMgr.GetServerKillLocation_S(killIndex);
+        bool hasPose = false;
+        vector pos;
+        vector forward = vector.Forward;
+
+        if (isValidKillerTarget)
+        {
+            IEntity killerEntity;
+            PlayerManager pm = GetGame().GetPlayerManager();
+            if (pm)
+                killerEntity = pm.GetPlayerControlledEntity(killInfo.m_iKillerPlayerId);
+
+            if (!killerEntity && loc && loc.m_KillerPlayableId != RplId.Invalid() && playableManager)
+            {
+                if (playableManager.GetPlayerByPlayableRemembered(loc.m_KillerPlayableId) == killInfo.m_iKillerPlayerId)
+                {
+                    PS_PlayableContainer playable = playableManager.GetPlayableById(loc.m_KillerPlayableId);
+                    if (playable && playable.GetPlayableComponent())
+                        killerEntity = playable.GetPlayableComponent().GetOwner();
+                }
+            }
+
+            if (killerEntity)
+            {
+                vector mat[4];
+                killerEntity.GetWorldTransform(mat);
+                pos = mat[3];
+                forward = mat[2];
+                hasPose = true;
+            }
+            else if (loc && loc.m_bHasKillerPos)
+            {
+                pos = loc.m_vKillerPos;
+                forward = loc.m_vKillerForward;
+                hasPose = true;
+            }
+        }
+        else
+        {
+            if (loc && loc.m_bHasVictimPos)
+            {
+                pos = loc.m_vVictimPos;
+                forward = loc.m_vVictimForward;
+                hasPose = true;
+            }
+            else if (loc && loc.m_VictimPlayableId != RplId.Invalid() && playableManager)
+            {
+                PS_PlayableContainer playable = playableManager.GetPlayableById(loc.m_VictimPlayableId);
+                if (playable && playable.GetPlayableComponent() && playable.GetPlayableComponent().GetOwner())
+                {
+                    vector mat[4];
+                    playable.GetPlayableComponent().GetOwner().GetWorldTransform(mat);
+                    pos = mat[3];
+                    forward = mat[2];
+                    hasPose = true;
+                }
+            }
+        }
+
+        if (!hasPose)
+            return;
+
+        if (IsOwnerLocal())
+            RPC_Owner_FlyTo(pos, forward);
+        else
+            Rpc(RPC_Owner_FlyTo, pos, forward);
+    }
+
     // the free camera is the one that moves; a stream owns its camera and the row must not pull it away
     [RplRpc(RplChannel.Reliable, RplRcver.Owner)]
     protected void RPC_Owner_FlyTo(vector position, vector forward)
@@ -604,6 +815,10 @@ class PS_FirstPersonSpectatorComponent : ScriptComponent
         if (!camera || camera.IsFirstPersonActive())
             return;
 
+        if (PS_AttachManualCameraObserverComponent.s_Instance && PS_AttachManualCameraObserverComponent.s_Instance.GetTarget())
+            PS_AttachManualCameraObserverComponent.s_Instance.Detach();
+
+        camera.SetLockEntity(null);
         camera.SetCameraBehindPosition(position, forward);
     }
 

@@ -9,13 +9,25 @@ SizeLayoutWidgetClass {
  AllowHeightOverride 1
  HeightOverride 50
  {
-  FrameWidgetClass "{2135257364B84122}" {
-   Name "CardFrame"
+  ButtonWidgetClass "{C55E000000000001}" {
+   Name "CardButton"
    Slot AlignableSlot "{0A3529FA567F4F59}" {
     HorizontalAlign 3
     VerticalAlign 3
    }
+   Color 1 1 1 0
+   components {
+    PS_KillListEntry "{C55E000000000002}" {
+    }
+   }
    {
+    FrameWidgetClass "{2135257364B84122}" {
+     Name "CardFrame"
+     Slot ButtonWidgetSlot "{C55E000000000003}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     {
     ImageWidgetClass "{AEC71622D8704787}" {
      Name "CardBackground"
      Slot FrameWidgetSlot "{B33CAED5360D4F56}" {
@@ -606,6 +618,8 @@ SizeLayoutWidgetClass {
       }
      }
     }
+    }
+   }
    }
   }
  }
