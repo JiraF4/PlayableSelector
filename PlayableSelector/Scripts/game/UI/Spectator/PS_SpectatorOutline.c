@@ -207,6 +207,10 @@ class PS_SpectatorOutline
         if (m_sLockedFaction.IsEmpty())
             return false;
 
+        Vehicle vehicle = Vehicle.Cast(entity);
+        if (vehicle)
+            return !PS_SpectatorLabelIconVehicle.IsVehicleHiddenByLock_S(vehicle, m_sLockedFaction);
+
         Faction faction = GetEntityFaction(entity);
         return faction && faction.GetFactionKey() == m_sLockedFaction;
     }

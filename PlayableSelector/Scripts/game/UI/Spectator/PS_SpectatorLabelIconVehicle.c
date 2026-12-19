@@ -146,11 +146,149 @@ class PS_SpectatorLabelIconVehicle : PS_SpectatorLabelIcon
 	//------------------------------------------------------------------------------------------------
 	SCR_Faction GetFaction_C()
 	{
-		if (m_EditableVehicle)
-			return SCR_Faction.Cast(m_EditableVehicle.GetFaction());
-		if (m_VehicleFactionAffiliation)
-			return SCR_Faction.Cast(m_VehicleFactionAffiliation.GetAffiliatedFaction());
+		SCR_Faction resolved = ResolveVehicleFaction_S(m_eVehicle);
+		if (resolved)
+			return resolved;
 		return m_cFaction;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected static void CollectVehicleCompartments_S(Vehicle vehicle, out array<BaseCompartmentSlot> outSlots)
+	{
+		outSlots = {};
+		if (!vehicle)
+			return;
+
+		SCR_BaseCompartmentManagerComponent compartmentManager = SCR_BaseCompartmentManagerComponent.Cast(vehicle.FindComponent(SCR_BaseCompartmentManagerComponent));
+		if (!compartmentManager)
+			return;
+
+		array<BaseCompartmentSlot> typed = {};
+		compartmentManager.GetCompartmentsOfType(typed, ECompartmentType.PILOT);
+		foreach (BaseCompartmentSlot slot : typed)
+			outSlots.Insert(slot);
+
+		typed.Clear();
+		compartmentManager.GetCompartmentsOfType(typed, ECompartmentType.TURRET);
+		foreach (BaseCompartmentSlot slot : typed)
+			outSlots.Insert(slot);
+
+		typed.Clear();
+		compartmentManager.GetCompartmentsOfType(typed, ECompartmentType.CARGO);
+		foreach (BaseCompartmentSlot slot : typed)
+			outSlots.Insert(slot);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Resolves the effective faction of a vehicle: live affiliation, occupants,
+	//! editable faction, then default prefab affiliation.
+	static SCR_Faction ResolveVehicleFaction_S(Vehicle vehicle)
+	{
+		if (!vehicle)
+			return null;
+
+		SCR_VehicleFactionAffiliationComponent vehicleAffiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
+		FactionAffiliationComponent affiliation = vehicleAffiliation;
+		if (!affiliation)
+			affiliation = FactionAffiliationComponent.Cast(vehicle.FindComponent(FactionAffiliationComponent));
+
+		if (affiliation)
+		{
+			SCR_Faction affiliated = SCR_Faction.Cast(affiliation.GetAffiliatedFaction());
+			if (affiliated)
+				return affiliated;
+		}
+
+		array<BaseCompartmentSlot> compartments;
+		CollectVehicleCompartments_S(vehicle, compartments);
+		SCR_Faction deadOccupantFaction;
+		foreach (BaseCompartmentSlot slot : compartments)
+		{
+			if (!slot)
+				continue;
+
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(slot.GetOccupant());
+			if (!character)
+				continue;
+
+			SCR_Faction occFaction = SCR_Faction.Cast(character.GetFaction());
+			if (!occFaction)
+				continue;
+
+			DamageManagerComponent dmg = DamageManagerComponent.Cast(character.FindComponent(DamageManagerComponent));
+			if (!dmg || dmg.GetState() != EDamageState.DESTROYED)
+				return occFaction;
+
+			if (!deadOccupantFaction)
+				deadOccupantFaction = occFaction;
+		}
+
+		if (deadOccupantFaction)
+			return deadOccupantFaction;
+
+		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(vehicle);
+		if (editable)
+		{
+			SCR_Faction editableFaction = SCR_Faction.Cast(editable.GetFaction());
+			if (editableFaction)
+				return editableFaction;
+		}
+
+		if (vehicleAffiliation)
+		{
+			SCR_Faction defaultFaction = SCR_Faction.Cast(vehicleAffiliation.GetDefaultAffiliatedFaction());
+			if (defaultFaction)
+				return defaultFaction;
+
+			FactionKey defaultKey = vehicleAffiliation.GetDefaultFactionKey();
+			if (!defaultKey.IsEmpty())
+			{
+				FactionManager factionManager = GetGame().GetFactionManager();
+				if (factionManager)
+					return SCR_Faction.Cast(factionManager.GetFactionByKey(defaultKey));
+			}
+		}
+
+		return null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Returns true when a vehicle must be hidden under m_SpectatorFactionLock for ownFactionKey.
+	static bool IsVehicleHiddenByLock_S(Vehicle vehicle, FactionKey ownFactionKey)
+	{
+		if (!vehicle || ownFactionKey.IsEmpty())
+			return false;
+
+		array<BaseCompartmentSlot> compartments;
+		CollectVehicleCompartments_S(vehicle, compartments);
+		bool hasAllyOccupant = false;
+		foreach (BaseCompartmentSlot slot : compartments)
+		{
+			if (!slot)
+				continue;
+
+			SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(slot.GetOccupant());
+			if (!character)
+				continue;
+
+			Faction occFaction = character.GetFaction();
+			if (!occFaction)
+				continue;
+
+			if (occFaction.GetFactionKey() != ownFactionKey)
+				return true;
+
+			hasAllyOccupant = true;
+		}
+
+		if (hasAllyOccupant)
+			return false;
+
+		SCR_Faction vehicleFaction = ResolveVehicleFaction_S(vehicle);
+		if (!vehicleFaction)
+			return true;
+
+		return vehicleFaction.GetFactionKey() != ownFactionKey;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -160,11 +298,29 @@ class PS_SpectatorLabelIconVehicle : PS_SpectatorLabelIcon
 	}
 
 	//------------------------------------------------------------------------------------------------
+	bool IsHiddenByLock_C()
+	{
+		return m_bHiddenByLock;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void SetHiddenByLock_C(bool hidden)
 	{
 		m_bHiddenByLock = hidden;
 		if (m_wRoot)
 			m_wRoot.SetVisible(!hidden);
+
+		if (hidden && PS_SpectatorMenu.s_SpectatorMenu)
+			PS_SpectatorMenu.s_SpectatorMenu.ClearVehicleTooltip_C(this);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool IsStatusTooltipEligible_C()
+	{
+		if (m_bHiddenByLock)
+			return false;
+
+		return super.IsStatusTooltipEligible_C();
 	}
 
 	//------------------------------------------------------------------------------------------------

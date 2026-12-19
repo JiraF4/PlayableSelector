@@ -2921,17 +2921,24 @@ class PS_SpectatorMenu: MenuBase
 	protected void UpdateVehicleIcons_C()
 	{
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		bool factionLock = gameModeCoop && gameModeCoop.GetSpectatorFactionLock();
+		bool factionLock = gameModeCoop && gameModeCoop.GetSpectatorFactionLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
 
 		FactionKey ownFactionKey;
 		if (factionLock)
 		{
 			PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-			PlayerController playerController = GetGame().GetPlayerController();
-			if (playableManager && playerController)
-				ownFactionKey = playableManager.GetPlayerFactionKeyRemembered(playerController.GetPlayerId());
+			int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
+			if (playableManager && localPlayerId > 0)
+			{
+				ownFactionKey = playableManager.GetSlotFactionForPlayer(localPlayerId);
+				if (ownFactionKey.IsEmpty())
+					ownFactionKey = playableManager.GetPlayerFactionKeyRemembered(localPlayerId);
+			}
+			if (ownFactionKey.IsEmpty())
+				factionLock = false;
 		}
 
+		bool showVehicleIcons = PS_SpectatorSettings.Get().ShowVehicleIcons;
 		foreach (RplId vehicleId, PS_SpectatorLabelIconVehicle icon : m_mVehicleIcons)
 		{
 			if (!icon)
@@ -2939,14 +2946,10 @@ class PS_SpectatorMenu: MenuBase
 
 			bool hiddenByLock = false;
 			if (factionLock)
-			{
-				SCR_Faction faction = icon.GetFaction_C();
-				if (faction && faction.GetFactionKey() != ownFactionKey)
-					hiddenByLock = true;
-			}
+				hiddenByLock = PS_SpectatorLabelIconVehicle.IsVehicleHiddenByLock_S(icon.GetVehicle_C(), ownFactionKey);
 
-			icon.SetHiddenByLock_C(hiddenByLock || !PS_SpectatorSettings.Get().ShowVehicleIcons);
-			if (!hiddenByLock)
+			icon.SetHiddenByLock_C(hiddenByLock || !showVehicleIcons);
+			if (!hiddenByLock && showVehicleIcons)
 				icon.Update();
 		}
 
@@ -2956,18 +2959,7 @@ class PS_SpectatorMenu: MenuBase
 	//------------------------------------------------------------------------------------------------
 	protected SCR_Faction ResolveVehicleFaction_C(Vehicle vehicle)
 	{
-		if (!vehicle)
-			return null;
-
-		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(vehicle);
-		if (editable)
-			return SCR_Faction.Cast(editable.GetFaction());
-
-		SCR_VehicleFactionAffiliationComponent affiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
-		if (!affiliation)
-			return null;
-
-		return SCR_Faction.Cast(affiliation.GetAffiliatedFaction());
+		return PS_SpectatorLabelIconVehicle.ResolveVehicleFaction_S(vehicle);
 	}
 
 	//------------------------------------------------------------------------------------------------

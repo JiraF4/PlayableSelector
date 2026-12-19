@@ -356,6 +356,21 @@ class PS_SpectatorLabelsManager : ScriptComponent
 		PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 
+		bool factionLock = !forceShowAll && gameModeCoop && gameModeCoop.GetSpectatorFactionLock() && !PS_FirstPersonAccess.IsPrivilegedLocal();
+		FactionKey ownFactionKey;
+		if (factionLock)
+		{
+			int localPlayerId = SCR_PlayerController.GetLocalPlayerId();
+			if (playableManager && localPlayerId > 0)
+			{
+				ownFactionKey = playableManager.GetSlotFactionForPlayer(localPlayerId);
+				if (ownFactionKey.IsEmpty())
+					ownFactionKey = playableManager.GetPlayerFactionKeyRemembered(localPlayerId);
+			}
+			if (ownFactionKey.IsEmpty())
+				factionLock = false;
+		}
+
 		foreach (RplId vehicleId, PS_SpectatorMapMarkerComponent marker : m_mVehicleMarkers)
 		{
 			if (!marker)
@@ -370,17 +385,12 @@ class PS_SpectatorLabelsManager : ScriptComponent
 
 			bool hiddenByLock = false;
 			bool hiddenByFilter = false;
+			SCR_Faction faction = ResolveVehicleFaction(vehicle);
 
 			if (!forceShowAll)
 			{
-				SCR_Faction faction = ResolveVehicleFaction(vehicle);
-
-				if (gameModeCoop && gameModeCoop.GetSpectatorFactionLock() && faction && playableManager)
-				{
-					PlayerController playerController = GetGame().GetPlayerController();
-					if (playerController && faction.GetFactionKey() != playableManager.GetPlayerFactionKeyRemembered(playerController.GetPlayerId()))
-						hiddenByLock = true;
-				}
+				if (factionLock)
+					hiddenByLock = PS_SpectatorLabelIconVehicle.IsVehicleHiddenByLock_S(vehicle, ownFactionKey);
 
 				if (PS_SpectatorMenu.s_SpectatorMenu && faction)
 				{
@@ -389,6 +399,9 @@ class PS_SpectatorLabelsManager : ScriptComponent
 						hiddenByFilter = true;
 				}
 			}
+
+			if (faction)
+				marker.SetMarkerColor(faction.GetOutlineFactionColor());
 
 			marker.SetHiddenByFactionLock(hiddenByLock);
 			marker.SetHiddenByFilter(hiddenByFilter);
@@ -405,11 +418,7 @@ class PS_SpectatorLabelsManager : ScriptComponent
 
 	protected SCR_Faction ResolveVehicleFaction(Vehicle vehicle)
 	{
-		SCR_VehicleFactionAffiliationComponent affiliation = SCR_VehicleFactionAffiliationComponent.Cast(vehicle.FindComponent(SCR_VehicleFactionAffiliationComponent));
-		if (!affiliation)
-			return null;
-
-		return SCR_Faction.Cast(affiliation.GetDefaultAffiliatedFaction());
+		return PS_SpectatorLabelIconVehicle.ResolveVehicleFaction_S(vehicle);
 	}
 
 	protected string GetVehicleQuad(Vehicle vehicle)
