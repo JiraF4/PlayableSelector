@@ -14,6 +14,9 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 	protected SCR_ButtonBaseComponent m_hMissionDescriptionHeaderButton;
 	protected PS_MissionDescription m_rPreviousMapDescription;
 	protected PS_MissionDescription m_rCurrentMapDescription;
+	protected Widget m_wCachedUniformsContent;
+	protected PS_MissionDescription m_CachedUniformsDescription;
+	protected FactionKey m_CachedUniformsFaction;
 	
 	// -------------------- Handler events --------------------
 	override void HandlerAttached(Widget w)
@@ -48,6 +51,9 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 			m_hNavigationSwitchMissionDescription.m_OnClicked.Remove(Action_SwitchMissionDescription);
 		if (m_hMissionDescriptionHeaderButton)
 			m_hMissionDescriptionHeaderButton.m_OnClicked.Remove(MissionDescriptionHeaderButtonClicked);
+		m_wCachedUniformsContent = null;
+		m_CachedUniformsDescription = null;
+		m_wCurrentContent = null;
 		super.HandlerDeattached(w);
 	}
 	
@@ -57,12 +63,26 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 		if (m_hMissionDescriptionHeaderButton)
 			m_hMissionDescriptionHeaderButton.m_OnClicked.Insert(MissionDescriptionHeaderButtonClicked);
 	}
+
+	protected FactionKey GetLocalViewerFactionKey()
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController pc = GetGame().GetPlayerController();
+		if (!playableManager || !pc)
+			return "";
+
+		return playableManager.GetPlayerFactionKey(pc.GetPlayerId());
+	}
 	
 	void RemoveCurrentContent(PS_MissionDescription mapDescription)
 	{
 		if (m_wCurrentContent)
 		{
-			m_wContentFrame.RemoveChild(m_wCurrentContent);
+			if (m_wCurrentContent == m_wCachedUniformsContent)
+				m_wCachedUniformsContent.SetVisible(false);
+			else
+				m_wContentFrame.RemoveChild(m_wCurrentContent);
+			m_wCurrentContent = null;
 			m_rPreviousMapDescription = mapDescription;
 			m_wFolderIcon.SetVisible(true);
 		}
@@ -85,6 +105,30 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 		RemoveCurrentContent(mapDescription);
 		
 		m_rCurrentMapDescription = mapDescription;
+
+		bool isUniforms = mapDescription && mapDescription.IsAutoUniformsPage();
+		FactionKey viewerFaction = "";
+		if (isUniforms)
+		{
+			viewerFaction = GetLocalViewerFactionKey();
+			if (m_wCachedUniformsContent && m_CachedUniformsDescription == mapDescription && m_CachedUniformsFaction == viewerFaction)
+			{
+				m_wCurrentContent = m_wCachedUniformsContent;
+				m_wCurrentContent.SetVisible(true);
+				PS_MissionDescriptionContentUI cachedHandler = PS_MissionDescriptionContentUI.Cast(m_wCurrentContent.FindHandler(PS_MissionDescriptionContentUI));
+				if (cachedHandler)
+					m_wMissionDescriptionHeaderText.SetText(cachedHandler.GetTitle());
+				return;
+			}
+
+			if (m_wCachedUniformsContent)
+			{
+				m_wContentFrame.RemoveChild(m_wCachedUniformsContent);
+				m_wCachedUniformsContent = null;
+				m_CachedUniformsDescription = null;
+			}
+		}
+
 		m_wCurrentContent = GetGame().GetWorkspace().CreateWidgets(mapDescription.GetDescriptionLayout());
 		
 		PS_MissionDescriptionContentUI handler = PS_MissionDescriptionContentUI.Cast(m_wCurrentContent.FindHandler(PS_MissionDescriptionContentUI));
@@ -92,6 +136,13 @@ class PS_MissionDescriptionUI : ScriptedWidgetComponent
 		handler.SetMissionDescription(mapDescription);
 		m_wMissionDescriptionHeaderText.SetText(handler.GetTitle());
 		m_wContentFrame.AddChild(m_wCurrentContent);
+
+		if (isUniforms)
+		{
+			m_wCachedUniformsContent = m_wCurrentContent;
+			m_CachedUniformsDescription = mapDescription;
+			m_CachedUniformsFaction = viewerFaction;
+		}
 	}
 	
 	void Action_SwitchMissionDescription()
