@@ -2604,7 +2604,7 @@ StringTable {
    Target_es_es "Alcance X-Ray, m"
    Target_cs_cz "Dosah X-Ray, m"
    Target_pl_pl "Zasięg X-Ray, m"
-   Target_ru_ru "Дальність X-Ray, м"
+   Target_ru_ru "Дальность X-Ray, м"
    Target_ja_jp "X線範囲、m"
    Target_ko_kr "X-Ray 범위, m"
    Target_pt_br "Alcance X-Ray, m"
