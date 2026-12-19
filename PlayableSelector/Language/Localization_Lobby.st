@@ -2673,6 +2673,69 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
+  CustomStringTableItem "{68B1C2D500000001}" {
+   Id "PS_SpectatorStatus_KilledBy"
+   Target_en_us "Killed by"
+   Target_ru_ru "Убийца"
+   Target_uk_ua "Убивця"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000002}" {
+   Id "PS_SpectatorStatus_KillWeapon"
+   Target_en_us "Weapon"
+   Target_ru_ru "Оружие"
+   Target_uk_ua "Зброя"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000003}" {
+   Id "PS_SpectatorStatus_KillAmmo"
+   Target_en_us "Ammo"
+   Target_ru_ru "Патроны"
+   Target_uk_ua "Набої"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000004}" {
+   Id "PS_SpectatorStatus_KillDistance"
+   Target_en_us "Distance"
+   Target_ru_ru "Дистанция"
+   Target_uk_ua "Дистанція"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000005}" {
+   Id "PS_SpectatorStatus_KillHitZone"
+   Target_en_us "Hit zone"
+   Target_ru_ru "Попадание"
+   Target_uk_ua "Влучання"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000006}" {
+   Id "PS_SpectatorStatus_Suicide"
+   Target_en_us "Suicide"
+   Target_ru_ru "Самоубийство"
+   Target_uk_ua "Самогубство"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000007}" {
+   Id "PS_SpectatorStatus_UnknownKiller"
+   Target_en_us "Unknown"
+   Target_ru_ru "Неизвестно"
+   Target_uk_ua "Невідомо"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
 
   CustomStringTableItem "{68B1C2D500000008}" {
    Id "PS-Description_HeaderSquadRoster"

@@ -1064,6 +1064,246 @@ FrameWidgetClass {
         }
        }
       }
+       HorizontalLayoutWidgetClass "{C55D000000000001}" {
+        Name "PS_StatusKillerRow"
+        "Ignore Cursor" 1
+        Slot LayoutSlot "{C55D000000000002}" {
+         HorizontalAlign 3
+         Padding 0 0 0 5
+        }
+        {
+         SizeLayoutWidgetClass "{C55D000000000003}" {
+          Name "PS_StatusKillerLabelWrap"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000004}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
+          }
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{C55D000000000005}" {
+            Name "PS_StatusKillerLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{C55D000000000006}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#PS_SpectatorStatus_KilledBy"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
+         }
+         TextWidgetClass "{C55D000000000007}" {
+          Name "PS_StatusKillerValue"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000008}" {
+           VerticalAlign 1
+           SizeMode Fill
+           FillWeight 1
+          }
+          Text ""
+          "Font Size" 13
+          "Min Font Size" 12
+          Color 0.94 0.94 0.94 1
+          Wrap 1
+         }
+        }
+       }
+       HorizontalLayoutWidgetClass "{C55D000000000009}" {
+        Name "PS_StatusKillWeaponRow"
+        "Ignore Cursor" 1
+        Slot LayoutSlot "{C55D00000000000A}" {
+         HorizontalAlign 3
+         Padding 0 0 0 5
+        }
+        {
+         SizeLayoutWidgetClass "{C55D00000000000B}" {
+          Name "PS_StatusKillWeaponLabelWrap"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D00000000000C}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
+          }
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{C55D00000000000D}" {
+            Name "PS_StatusKillWeaponLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{C55D00000000000E}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#PS_SpectatorStatus_KillWeapon"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
+         }
+         TextWidgetClass "{C55D00000000000F}" {
+          Name "PS_StatusKillWeaponValue"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000010}" {
+           VerticalAlign 1
+           SizeMode Fill
+           FillWeight 1
+          }
+          Text ""
+          "Font Size" 13
+          "Min Font Size" 12
+          Color 0.94 0.94 0.94 1
+          Wrap 1
+         }
+        }
+       }
+       HorizontalLayoutWidgetClass "{C55D000000000011}" {
+        Name "PS_StatusKillAmmoRow"
+        "Ignore Cursor" 1
+        Slot LayoutSlot "{C55D000000000012}" {
+         HorizontalAlign 3
+         Padding 0 0 0 5
+        }
+        {
+         SizeLayoutWidgetClass "{C55D000000000013}" {
+          Name "PS_StatusKillAmmoLabelWrap"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000014}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
+          }
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{C55D000000000015}" {
+            Name "PS_StatusKillAmmoLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{C55D000000000016}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#PS_SpectatorStatus_KillAmmo"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
+         }
+         TextWidgetClass "{C55D000000000017}" {
+          Name "PS_StatusKillAmmoValue"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000018}" {
+           VerticalAlign 1
+           SizeMode Fill
+           FillWeight 1
+          }
+          Text ""
+          "Font Size" 13
+          "Min Font Size" 12
+          Color 0.94 0.94 0.94 1
+          Wrap 1
+         }
+        }
+       }
+       HorizontalLayoutWidgetClass "{C55D000000000019}" {
+        Name "PS_StatusKillDistanceRow"
+        "Ignore Cursor" 1
+        Slot LayoutSlot "{C55D00000000001A}" {
+         HorizontalAlign 3
+         Padding 0 0 0 5
+        }
+        {
+         SizeLayoutWidgetClass "{C55D00000000001B}" {
+          Name "PS_StatusKillDistanceLabelWrap"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D00000000001C}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
+          }
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{C55D00000000001D}" {
+            Name "PS_StatusKillDistanceLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{C55D00000000001E}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#PS_SpectatorStatus_KillDistance"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
+         }
+         TextWidgetClass "{C55D00000000001F}" {
+          Name "PS_StatusKillDistanceValue"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000020}" {
+           VerticalAlign 1
+           SizeMode Fill
+           FillWeight 1
+          }
+          Text ""
+          "Font Size" 13
+          "Min Font Size" 12
+          Color 0.94 0.94 0.94 1
+          Wrap 1
+         }
+        }
+       }
+       HorizontalLayoutWidgetClass "{C55D000000000021}" {
+        Name "PS_StatusKillHitZoneRow"
+        "Ignore Cursor" 1
+        Slot LayoutSlot "{C55D000000000022}" {
+         HorizontalAlign 3
+         Padding 0 0 0 5
+        }
+        {
+         SizeLayoutWidgetClass "{C55D000000000023}" {
+          Name "PS_StatusKillHitZoneLabelWrap"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000024}" {
+           VerticalAlign 1
+           Padding 0 0 12 0
+          }
+          AllowWidthOverride 1
+          WidthOverride 108
+          {
+           TextWidgetClass "{C55D000000000025}" {
+            Name "PS_StatusKillHitZoneLabel"
+            "Ignore Cursor" 1
+            Slot AlignableSlot "{C55D000000000026}" {
+             HorizontalAlign 0
+             VerticalAlign 1
+            }
+            Text "#PS_SpectatorStatus_KillHitZone"
+            "Font Size" 13
+            "Min Font Size" 12
+            Color 0.88 0.88 0.88 1
+           }
+          }
+         }
+         TextWidgetClass "{C55D000000000027}" {
+          Name "PS_StatusKillHitZoneValue"
+          "Ignore Cursor" 1
+          Slot LayoutSlot "{C55D000000000028}" {
+           VerticalAlign 1
+           SizeMode Fill
+           FillWeight 1
+          }
+          Text ""
+          "Font Size" 13
+          "Min Font Size" 12
+          Color 0.94 0.94 0.94 1
+          Wrap 1
+         }
+        }
+       }
        HorizontalLayoutWidgetClass "{F95073EECB5C4206}" {
         Name "PS_StatusFactionRow"
         "Ignore Cursor" 1

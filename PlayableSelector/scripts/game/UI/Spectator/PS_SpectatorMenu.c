@@ -123,8 +123,20 @@ class PS_SpectatorMenu: MenuBase
 	protected Widget m_wStatusBioBlock;
 	protected TextWidget m_wStatusBioValue;
 	protected Widget m_wStatusIdentityDividerWrap;
+	protected Widget m_wStatusKillerRow;
+	protected TextWidget m_wStatusKillerValue;
+	protected Widget m_wStatusKillWeaponRow;
+	protected TextWidget m_wStatusKillWeaponValue;
+	protected Widget m_wStatusKillAmmoRow;
+	protected TextWidget m_wStatusKillAmmoValue;
+	protected Widget m_wStatusKillDistanceRow;
+	protected TextWidget m_wStatusKillDistanceValue;
+	protected Widget m_wStatusKillHitZoneRow;
+	protected TextWidget m_wStatusKillHitZoneValue;
 	protected bool m_bStatusDetailsFilled = false;
 	protected bool m_bLastTooltipDead = false;
+	protected int m_iLastStatusTooltipMode = -1;
+	protected int m_iLastKillHistoryCount = -1;
 	protected string m_sLastAIStateText;
 
 	// Vehicle hover card + 3D vehicle label icons (client-only).
@@ -471,6 +483,16 @@ class PS_SpectatorMenu: MenuBase
 			m_wStatusConditionsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsRow");
 			m_wStatusConditionsIcons = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsIcons");
 			m_wStatusConditionsText = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsText"));
+			m_wStatusKillerRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillerRow");
+			m_wStatusKillerValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillerValue"));
+			m_wStatusKillWeaponRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillWeaponRow");
+			m_wStatusKillWeaponValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillWeaponValue"));
+			m_wStatusKillAmmoRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillAmmoRow");
+			m_wStatusKillAmmoValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillAmmoValue"));
+			m_wStatusKillDistanceRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillDistanceRow");
+			m_wStatusKillDistanceValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillDistanceValue"));
+			m_wStatusKillHitZoneRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillHitZoneRow");
+			m_wStatusKillHitZoneValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillHitZoneValue"));
 			m_wStatusFactionRow = m_wStatusTooltip.FindAnyWidget("PS_StatusFactionRow");
 			m_wStatusFactionValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusFactionValue"));
 			m_wStatusWeaponsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusWeaponsRow");
@@ -2020,6 +2042,8 @@ class PS_SpectatorMenu: MenuBase
 			m_bLastTooltipUnconscious = false;
 			m_bStatusDetailsFilled = false;
 			m_bLastTooltipDead = false;
+			m_iLastStatusTooltipMode = -1;
+			m_iLastKillHistoryCount = -1;
 			m_sLastAIStateText = string.Empty;
 			m_sLastCallsignText = string.Empty;
 			m_iLastHealthPercent = -1;
@@ -2044,6 +2068,8 @@ class PS_SpectatorMenu: MenuBase
 		m_bLastTooltipUnconscious = false;
 		m_bStatusDetailsFilled = false;
 		m_bLastTooltipDead = false;
+		m_iLastStatusTooltipMode = -1;
+		m_iLastKillHistoryCount = -1;
 		m_sLastAIStateText = string.Empty;
 		m_sLastCallsignText = string.Empty;
 		m_iLastHealthPercent = -1;
@@ -2443,24 +2469,47 @@ class PS_SpectatorMenu: MenuBase
 		if (!character)
 			return;
 
-		// Compact mode keeps only the header (name/callsign) and vitals;
-		// all detail rows stay hidden and are refilled once back in extended.
-		if (PS_SpectatorSettings.Get().StatusTooltipMode < 2)
-		{
-			HideStatusDetailRows_C();
-			m_bStatusDetailsFilled = false;
-			return;
-		}
+		int tooltipMode = PS_SpectatorSettings.Get().StatusTooltipMode;
+		int killHistoryCount = 0;
+		PS_KillListManager killMgr = PS_KillListManager.GetInstance();
+		if (killMgr)
+			killHistoryCount = killMgr.GetKillHistory().Count();
 
-		if (m_bLastTooltipDead != isDead)
+		if (m_bLastTooltipDead != isDead || m_iLastStatusTooltipMode != tooltipMode || (isDead && m_iLastKillHistoryCount != killHistoryCount))
 		{
 			m_bStatusDetailsFilled = false;
 			m_bLastTooltipDead = isDead;
+			m_iLastStatusTooltipMode = tooltipMode;
+			m_iLastKillHistoryCount = killHistoryCount;
+		}
+
+		// Compact mode keeps header, vitals, and killer line for dead units;
+		// extended detail rows stay hidden until StatusTooltipMode >= 2.
+		if (tooltipMode < 2)
+		{
+			HideStatusDetailRows_C();
+			if (isDead && tooltipMode >= 1)
+			{
+				if (!m_bStatusDetailsFilled)
+				{
+					FillStatusKillDetails_C(character, tooltipMode);
+					m_bStatusDetailsFilled = true;
+				}
+			}
+			else
+			{
+				HideStatusKillRows_C();
+			}
+			return;
 		}
 
 		if (!m_bStatusDetailsFilled)
 		{
 			FillStatusStaticDetails_C(character, owner, isDead);
+			if (isDead)
+				FillStatusKillDetails_C(character, tooltipMode);
+			else
+				HideStatusKillRows_C();
 			m_bStatusDetailsFilled = true;
 		}
 
@@ -2472,6 +2521,142 @@ class PS_SpectatorMenu: MenuBase
 		else
 		{
 			UpdateStatusAIState_C(character);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HideStatusKillRows_C()
+	{
+		if (m_wStatusKillerRow)
+			m_wStatusKillerRow.SetVisible(false);
+		if (m_wStatusKillWeaponRow)
+			m_wStatusKillWeaponRow.SetVisible(false);
+		if (m_wStatusKillAmmoRow)
+			m_wStatusKillAmmoRow.SetVisible(false);
+		if (m_wStatusKillDistanceRow)
+			m_wStatusKillDistanceRow.SetVisible(false);
+		if (m_wStatusKillHitZoneRow)
+			m_wStatusKillHitZoneRow.SetVisible(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FillStatusKillDetails_C(SCR_ChimeraCharacter character, int tooltipMode)
+	{
+		HideStatusKillRows_C();
+
+		if (!character || tooltipMode < 1)
+			return;
+
+		int victimPlayerId = 0;
+		PS_PlayableComponent playable = PS_PlayableComponent.Cast(character.FindComponent(PS_PlayableComponent));
+		if (playable && m_PlayableManager)
+		{
+			victimPlayerId = m_PlayableManager.GetPlayerByPlayableRemembered(playable.GetRplId());
+			if (victimPlayerId <= 0)
+				victimPlayerId = m_PlayableManager.GetPlayerByPlayable(playable.GetRplId());
+		}
+		if (victimPlayerId <= 0)
+		{
+			SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(character);
+			if (editable)
+				victimPlayerId = editable.GetPlayerID();
+		}
+		if (victimPlayerId <= 0)
+		{
+			PlayerManager pm = GetGame().GetPlayerManager();
+			if (pm)
+				victimPlayerId = pm.GetPlayerIdFromControlledEntity(character);
+		}
+
+		PS_KillListManager killMgr = PS_KillListManager.GetInstance();
+		if (!killMgr || victimPlayerId <= 0)
+			return;
+
+		PS_KillInfo killInfo = killMgr.GetLatestKillForVictim(victimPlayerId);
+		if (!killInfo)
+			return;
+
+		bool isSelfKill = (killInfo.m_iKillerPlayerId > 0 && killInfo.m_iKillerPlayerId == killInfo.m_iVictimPlayerId);
+		string killerText;
+		Color killerColor = Color.FromRGBA(240, 240, 240, 255);
+
+		if (isSelfKill)
+		{
+			killerText = WidgetManager.Translate("#PS_SpectatorStatus_Suicide");
+		}
+		else if (killInfo.m_iKillerPlayerId > 0)
+		{
+			killerText = killInfo.GetKillerDisplayName();
+			if (!killInfo.m_sKillerFactionKey.IsEmpty() && killInfo.m_sKillerFactionKey != "-")
+			{
+				string killerFaction = killInfo.GetKillerFactionDisplayName();
+				if (!killerFaction.IsEmpty() && killerFaction.Length() > 1)
+					killerText = killerText + " (" + killerFaction + ")";
+			}
+			if (killInfo.m_bIsTeamKill)
+			{
+				killerText = killerText + " [TK]";
+				killerColor = Color.FromRGBA(235, 82, 82, 255);
+			}
+		}
+		else
+		{
+			string cause = killInfo.GetWeaponDisplayName();
+			if (cause != "" && cause != "—")
+				killerText = cause;
+			else
+				killerText = WidgetManager.Translate("#PS_SpectatorStatus_UnknownKiller");
+		}
+
+		if (m_wStatusKillerRow && m_wStatusKillerValue && !killerText.IsEmpty())
+		{
+			m_wStatusKillerValue.SetText(killerText);
+			m_wStatusKillerValue.SetColor(killerColor);
+			m_wStatusKillerRow.SetVisible(true);
+		}
+
+		if (tooltipMode < 2)
+			return;
+
+		string weapon = killInfo.GetWeaponDisplayName();
+		if (m_wStatusKillWeaponRow && m_wStatusKillWeaponValue && weapon != "" && weapon != "—")
+		{
+			m_wStatusKillWeaponValue.SetText(weapon);
+			m_wStatusKillWeaponRow.SetVisible(true);
+		}
+
+		string ammoText = killInfo.GetFormattedCaliber();
+		string ammoType = killInfo.GetAmmoTypeName();
+		if (ammoType != "" && ammoType != "-" && (!ammoType.ToInt() || ammoType == "0"))
+		{
+			if (ammoText != "" && ammoText != "-")
+				ammoText = ammoText + " · " + ammoType;
+			else
+				ammoText = ammoType;
+		}
+		if (m_wStatusKillAmmoRow && m_wStatusKillAmmoValue && ammoText != "" && ammoText != "-" && ammoText != "—")
+		{
+			m_wStatusKillAmmoValue.SetText(ammoText);
+			m_wStatusKillAmmoRow.SetVisible(true);
+		}
+
+		bool hideDistance = (killInfo.m_sWeaponName == "#PS-KillList_CauseFall" || killInfo.m_sWeaponName == "#PS-KillList_CauseBleeding");
+		string distStr = killInfo.GetFormattedDistance();
+		if (!hideDistance && m_wStatusKillDistanceRow && m_wStatusKillDistanceValue && distStr != "" && distStr != "—")
+		{
+			m_wStatusKillDistanceValue.SetText(distStr);
+			m_wStatusKillDistanceRow.SetVisible(true);
+		}
+
+		string hitZone = killInfo.GetLocalizedHitZone();
+		if (m_wStatusKillHitZoneRow && m_wStatusKillHitZoneValue && hitZone != "")
+		{
+			m_wStatusKillHitZoneValue.SetText(hitZone);
+			if (killInfo.m_eLastHitZoneGroup == ECharacterHitZoneGroup.HEAD)
+				m_wStatusKillHitZoneValue.SetColor(Color.FromRGBA(235, 82, 82, 255));
+			else
+				m_wStatusKillHitZoneValue.SetColor(Color.FromRGBA(240, 240, 240, 255));
+			m_wStatusKillHitZoneRow.SetVisible(true);
 		}
 	}
 

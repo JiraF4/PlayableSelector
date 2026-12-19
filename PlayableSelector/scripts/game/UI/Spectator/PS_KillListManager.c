@@ -141,6 +141,20 @@ class PS_KillListManager : ScriptComponent
 		return m_mServerKillLocations.Get(killIndex);
 	}
 
+	PS_KillInfo GetLatestKillForVictim(int playerId)
+	{
+		if (playerId <= 0)
+			return null;
+
+		for (int i = m_aKillHistory.Count() - 1; i >= 0; i--)
+		{
+			PS_KillInfo killInfo = m_aKillHistory[i];
+			if (killInfo && killInfo.m_iVictimPlayerId == playerId)
+				return killInfo;
+		}
+		return null;
+	}
+
 	protected void FillHitZone(IEntity victimEntity, int killerPlayerId, PS_KillInfo killInfo)
 	{
 		SCR_ChimeraCharacter victim = SCR_ChimeraCharacter.Cast(victimEntity);
