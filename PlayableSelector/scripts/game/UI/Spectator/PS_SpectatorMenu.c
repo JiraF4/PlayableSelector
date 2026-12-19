@@ -1101,6 +1101,20 @@ class PS_SpectatorMenu: MenuBase
 			Print("[PS_SpecDiag] UpdateIcons: PS_SpectatorLabelsManager.GetInstance() returned null - skipping");
 			return;
 		}
+
+		bool hideIconsInPip = PS_FirstPersonSpectatorView.IsPipScopeActive();
+		if (m_wIconsFrame)
+		{
+			PS_SpectatorSettings settings = PS_SpectatorSettings.Get();
+			m_wIconsFrame.SetVisible(!hideIconsInPip && (settings.ShowCharacterIcons || settings.ShowVehicleIcons) && IsUIVisible());
+		}
+
+		if (hideIconsInPip)
+		{
+			ClearStatusTooltip_C(null);
+			ClearVehicleTooltip_C(null);
+		}
+
 		foreach (PS_SpectatorLabel spectatorLabel : spectatorLabelsManager.m_aSpectatorLabels)
 		{
 			if (!m_mIconsList.Contains(spectatorLabel))
@@ -1118,7 +1132,8 @@ class PS_SpectatorMenu: MenuBase
 		{
 			if (!spectatorLabel)
 				continue;
-			spectatorLabel.UpdateLabel();
+			if (!hideIconsInPip)
+				spectatorLabel.UpdateLabel();
 			spectatorLabel.UpdateMarker();
 
 			PS_SpectatorLabelIconCharacter charIcon = PS_SpectatorLabelIconCharacter.Cast(spectatorLabel.GetLabelIcon());
@@ -1126,8 +1141,11 @@ class PS_SpectatorMenu: MenuBase
 				charIcon.UpdateMapName(mapEntity, mapFrame);
 		}
 
-		SyncVehicleIcons_C();
-		UpdateVehicleIcons_C();
+		if (!hideIconsInPip)
+		{
+			SyncVehicleIcons_C();
+			UpdateVehicleIcons_C();
+		}
 
 		spectatorLabelsManager.UpdateVehicleMarkers(mapEntity, false);
 	}
@@ -1366,6 +1384,9 @@ class PS_SpectatorMenu: MenuBase
 	{
 		if (PS_FirstPersonSpectatorView.IsSpectateActive())
 		{
+			if (PS_FirstPersonSpectatorView.IsPipScopeActive())
+				return;
+
 			PS_FirstPersonSpectatorView view = PS_FirstPersonSpectatorView.GetInstance();
 			m_SpectatorXRay.Update(view.GetCameraPosition(), view.GetTargetCharacter());
 			return;

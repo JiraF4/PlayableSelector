@@ -399,6 +399,16 @@ class PS_FirstPersonSpectatorView
         return IsSpectateActive() && (s_Instance.m_iFlags & PS_EFirstPersonStateFlags.SCOPE_2D) != 0;
     }
 
+    // True while spectating first person through an active 3D PiP optic (false for 2D scopes and non-PiP sights).
+    static bool IsPipScopeActive()
+    {
+        if (!IsSpectateActive() || !s_Instance.m_SpectatedSights)
+            return false;
+
+        SCR_2DPIPSightsComponent pipSights = SCR_2DPIPSightsComponent.Cast(s_Instance.m_SpectatedSights);
+        return pipSights && pipSights.IsPIPEnabled();
+    }
+
     /*
         Sights ADS events reach remote proxies, so every optic in the session would otherwise announce
         itself - including before the streamed reference FOV exists, which poisons the zoom levels it
