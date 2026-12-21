@@ -1,22 +1,23 @@
 VerticalLayoutWidgetClass {
  Name "SlotSwapContentRoot"
- Slot AlignableSlot "{3CFCDCF02BEA9B59}" {
-  Padding 0 8 0 0
+ Slot LayoutSlot "{3CFCDCF02BEA9B59}" {
+  Padding 0 12 0 4
  }
  {
   ButtonWidgetClass "{B3F64D71D4842C8D}" {
    Name "IgnoreSenderButton"
    Slot LayoutSlot "{494B274064DEC329}" {
    }
-   Color 1 1 1 0
+   Color 0 0 0 0
    components {
     SCR_ButtonBaseComponent "{F40787386EB5BA99}" {
      m_bCanBeToggled 1
-     m_BackgroundDefault 0.08 0.08 0.08 0.65
-     m_BackgroundHovered 0.14 0.14 0.14 0.85
-     m_BackgroundSelected 0.08 0.08 0.08 0.65
-     m_BackgroundSelectedHovered 0.14 0.14 0.14 0.85
-     m_BackgroundClicked 0.2 0.2 0.2 0.9
+     m_BackgroundDefault 0 0 0 0
+     m_BackgroundHovered 1 1 1 0.06
+     m_BackgroundSelected 0 0 0 0
+     m_BackgroundSelectedHovered 1 1 1 0.06
+     m_BackgroundClicked 1 1 1 0.1
+     m_bShowBorderOnFocus 0
     }
    }
    {
@@ -31,47 +32,60 @@ VerticalLayoutWidgetClass {
         HorizontalAlign 3
         VerticalAlign 3
        }
-       Color 0.08 0.08 0.08 0.65
+       Color 0 0 0 0
       }
       HorizontalLayoutWidgetClass "{B61A5A34B4BB283D}" {
        Name "IgnoreRow"
        Slot OverlayWidgetSlot "{9DC42D8DAA1D0EDB}" {
-        HorizontalAlign 3
-        VerticalAlign 3
-        Padding 8 6 8 6
+        HorizontalAlign 0
+        VerticalAlign 1
+        Padding 0 4 4 4
        }
        {
         SizeLayoutWidgetClass "{2D1CDD7BBEF15A51}" {
          Name "CheckBoxSize"
          Slot LayoutSlot "{562FEF9CF8DE5CD9}" {
+          VerticalAlign 1
          }
          AllowWidthOverride 1
-         WidthOverride 20
+         WidthOverride 18
          AllowHeightOverride 1
-         HeightOverride 20
+         HeightOverride 18
          {
           OverlayWidgetClass "{9E21A23BB4470F2A}" {
            Name "CheckBoxFrame"
            Slot LayoutSlot "{238796E713BA2640}" {
            }
            {
+            ImageWidgetClass "{7A91E05D42F8C1B3}" {
+             Name "CheckBoxOutline"
+             Slot OverlayWidgetSlot "{1B4C6D8A9F0E2A77}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             Color 0.45 0.45 0.45 0.9
+            }
             ImageWidgetClass "{4618F6B738AE4A8E}" {
              Name "CheckBoxBoxBg"
              Slot OverlayWidgetSlot "{57025911263163AE}" {
               HorizontalAlign 3
               VerticalAlign 3
+              Padding 1 1 1 1
              }
-             Color 0.22 0.22 0.22 1
+             Color 0.04 0.04 0.04 0.9
             }
             ImageWidgetClass "{1670E8E5077A3B67}" {
              Name "IgnoreSenderCheckMark"
              Slot OverlayWidgetSlot "{C3DFEB8C47013EA9}" {
               HorizontalAlign 3
               VerticalAlign 3
-              Padding 4 4 4 4
+              Padding 1 1 1 1
              }
              "Is Visible" 0
-             Color 0.88 0.45 0.09 1
+             Color 0.89 0.49 0.09 1
+             Texture "{D17288006833490F}UI/Textures/Icons/icons_wrapperUI-32.imageset"
+             Image "check"
+             Size 32 32
             }
            }
           }
@@ -80,11 +94,13 @@ VerticalLayoutWidgetClass {
         TextWidgetClass "{80AF8E526258ED6C}" {
          Name "IgnoreSenderLabel"
          Slot LayoutSlot "{6CE93C3D4570FFA5}" {
-          Padding 10 0 0 0
+          VerticalAlign 1
+          Padding 8 0 0 0
          }
+         Color 0.85 0.85 0.85 1
          Text "#PS-Lobby_SlotSwapIgnoreSender"
-         "Font Size" 18
-         "Min Font Size" 16
+         "Font Size" 15
+         "Min Font Size" 13
          "Vertical Alignment" Center
         }
        }

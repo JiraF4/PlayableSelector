@@ -24,6 +24,7 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 
 	protected SCR_ButtonBaseComponent m_IgnoreButton;
 	protected ImageWidget m_wIgnoreCheckMark;
+	protected ImageWidget m_wIgnoreOutline;
 
 	//------------------------------------------------------------------------------------------------
 	void PS_SlotSwapDialog(int requestId, int senderPlayerId, RplId senderPlayableId, RplId targetPlayableId, bool isLeaderTransfer, int timeoutSec)
@@ -49,7 +50,9 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 		}
 
 		PS_SlotSwapDialog dialog = new PS_SlotSwapDialog(requestId, senderPlayerId, senderPlayableId, targetPlayableId, isLeaderTransfer, timeoutSec);
-		SCR_ConfigurableDialogUi.CreateFromPreset(DIALOGS_CONFIG, PRESET_TAG, dialog);
+		SCR_ConfigurableDialogUi created = SCR_ConfigurableDialogUi.CreateFromPreset(DIALOGS_CONFIG, PRESET_TAG, dialog);
+		if (!created)
+			Print(string.Format("[PS_SlotSwapDialog] CreateFromPreset failed for requestId=%1, sender=%2", requestId, senderPlayerId), LogLevel.ERROR);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -69,6 +72,10 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 	{
 		super.OnMenuOpen(preset);
 		s_ActiveDialog = this;
+
+		// CoopLobby.layout root uses Z Order 9, which otherwise renders on top of ConfigurableDialogProxy (Z Order 0).
+		if (m_ProxyMenu && m_ProxyMenu.GetRootWidget())
+			m_ProxyMenu.GetRootWidget().SetZOrder(100);
 
 		if (m_bIsLeaderTransfer)
 			SetTitle("#PS-Lobby_TransferLeaderTitle");
@@ -152,6 +159,10 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 		if (m_wIgnoreCheckMark)
 			m_wIgnoreCheckMark.SetVisible(false);
 
+		m_wIgnoreOutline = ImageWidget.Cast(contentRoot.FindAnyWidget("CheckBoxOutline"));
+		if (m_wIgnoreOutline)
+			m_wIgnoreOutline.SetColor(Color.FromRGBA(115, 115, 115, 230));
+
 		if (m_IgnoreButton)
 		{
 			m_IgnoreButton.SetToggled(false, false);
@@ -164,6 +175,13 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 	{
 		if (m_wIgnoreCheckMark)
 			m_wIgnoreCheckMark.SetVisible(toggled);
+		if (m_wIgnoreOutline)
+		{
+			if (toggled)
+				m_wIgnoreOutline.SetColor(Color.FromRGBA(227, 125, 23, 255));
+			else
+				m_wIgnoreOutline.SetColor(Color.FromRGBA(115, 115, 115, 230));
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -175,14 +193,26 @@ class PS_SlotSwapDialog : SCR_ConfigurableDialogUi
 		else
 			header = WidgetManager.Translate("#PS-Lobby_SlotSwapOfferHeader", m_sSenderName);
 
-		string msg = header;
+		string details = "";
 		if (m_sSlotName != "")
-			msg = msg + "\n" + WidgetManager.Translate("#PS-Lobby_SlotSwapFieldSlot", m_sSlotName);
+			details = WidgetManager.Translate("#PS-Lobby_SlotSwapFieldSlot", m_sSlotName);
 		if (m_sGroupName != "")
-			msg = msg + "\n" + WidgetManager.Translate("#PS-Lobby_SlotSwapFieldSquad", m_sGroupName);
+		{
+			if (details != "")
+				details = details + "\n";
+			details = details + WidgetManager.Translate("#PS-Lobby_SlotSwapFieldSquad", m_sGroupName);
+		}
 		if (m_bCrossFaction && m_sOppositeFactionName != "")
-			msg = msg + "\n" + WidgetManager.Translate("#PS-Lobby_SlotSwapFieldFaction", m_sOppositeFactionName);
-		msg = msg + "\n" + WidgetManager.Translate("#PS-Lobby_SlotSwapTimeLeft", m_iRemainingSec.ToString());
+		{
+			if (details != "")
+				details = details + "\n";
+			details = details + WidgetManager.Translate("#PS-Lobby_SlotSwapFieldFaction", m_sOppositeFactionName);
+		}
+
+		string msg = header;
+		if (details != "")
+			msg = msg + "\n\n" + details;
+		msg = msg + "\n\n" + WidgetManager.Translate("#PS-Lobby_SlotSwapTimeLeft", m_iRemainingSec.ToString());
 
 		SetMessage(msg);
 	}
