@@ -325,6 +325,10 @@ class PS_PlayerSelector : SCR_ButtonBaseComponent
 			contextMenu.ActionUnmute(m_iPlayerId);
 		else
 			contextMenu.ActionMute(m_iPlayerId);
+
+		bool isLeaderTransfer;
+		if (m_PlayableManager && m_PlayableManager.CanOfferSlotSwap_C(m_iCurrentPlayerId, m_iPlayerId, isLeaderTransfer))
+			contextMenu.ActionSwapSlot(m_iPlayerId, isLeaderTransfer);
 	}
 	void OnContextKick(PS_ContextAction contextAction, PS_ContextActionDataPlayer contextActionDataPlayer)
 	{

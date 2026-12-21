@@ -1508,6 +1508,104 @@ class PS_PlayableControllerComponent : ScriptComponent
 		playableManager.SetPlayerPlayable(playerId, RplId.Invalid());
 	}
 
+	// -------------------- Slot swap & squad leader transfer ---------------------
+	void RequestSlotSwap_C(int targetPlayerId)
+	{
+		Rpc(RpcAsk_RequestSlotSwap, targetPlayerId);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_RequestSlotSwap(int targetPlayerId)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!Replication.IsServer() || !playableManager || !thisPlayerController)
+			return;
+
+		playableManager.RequestSlotSwap_S(thisPlayerController.GetPlayerId(), targetPlayerId);
+	}
+
+	void RespondSlotSwap_C(int requestId, bool accept, bool ignoreSender)
+	{
+		Rpc(RpcAsk_RespondSlotSwap, requestId, accept, ignoreSender);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_RespondSlotSwap(int requestId, bool accept, bool ignoreSender)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
+		if (!Replication.IsServer() || !playableManager || !thisPlayerController)
+			return;
+
+		playableManager.RespondSlotSwap_S(thisPlayerController.GetPlayerId(), requestId, accept, ignoreSender);
+	}
+
+	void SendSlotSwapOfferOwner_S(int requestId, int senderPlayerId, RplId senderPlayableId, RplId targetPlayableId, bool isLeaderTransfer, int timeoutSec)
+	{
+		if (GetGame().GetPlayerController() == GetOwner())
+			RpcDo_ReceiveSlotSwapOffer(requestId, senderPlayerId, senderPlayableId, targetPlayableId, isLeaderTransfer, timeoutSec);
+		else
+			Rpc(RpcDo_ReceiveSlotSwapOffer, requestId, senderPlayerId, senderPlayableId, targetPlayableId, isLeaderTransfer, timeoutSec);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_ReceiveSlotSwapOffer(int requestId, int senderPlayerId, RplId senderPlayableId, RplId targetPlayableId, bool isLeaderTransfer, int timeoutSec)
+	{
+		PS_SlotSwapDialog.OpenOffer(requestId, senderPlayerId, senderPlayableId, targetPlayableId, isLeaderTransfer, timeoutSec);
+	}
+
+	void CloseSlotSwapOfferOwner_S(int requestId, string reasonKey)
+	{
+		if (GetGame().GetPlayerController() == GetOwner())
+			RpcDo_CloseSlotSwapOffer(requestId, reasonKey);
+		else
+			Rpc(RpcDo_CloseSlotSwapOffer, requestId, reasonKey);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_CloseSlotSwapOffer(int requestId, string reasonKey)
+	{
+		PS_SlotSwapDialog.ForceCloseOffer(requestId);
+	}
+
+	void NotifySlotSwapResultOwner_S(string messageKey, int otherPlayerId, int extraInt)
+	{
+		if (GetGame().GetPlayerController() == GetOwner())
+			RpcDo_NotifySlotSwapResult(messageKey, otherPlayerId, extraInt);
+		else
+			Rpc(RpcDo_NotifySlotSwapResult, messageKey, otherPlayerId, extraInt);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_NotifySlotSwapResult(string messageKey, int otherPlayerId, int extraInt)
+	{
+		if (messageKey == "")
+			return;
+
+		SCR_ChatPanelManager chatPanelManager = SCR_ChatPanelManager.GetInstance();
+		if (!chatPanelManager)
+			return;
+		ChatCommandInvoker invoker = chatPanelManager.GetCommandInvoker("lmsg");
+		if (!invoker)
+			return;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		string otherName = "";
+		if (playableManager && otherPlayerId > 0)
+			otherName = PS_PlayersHelper.StripMarkup(playableManager.GetPlayerName(otherPlayerId));
+
+		string formatted;
+		if (messageKey == "#PS-Lobby_SlotSwapCooldown")
+			formatted = WidgetManager.Translate(messageKey, otherName, extraInt.ToString());
+		else if (otherName != "")
+			formatted = WidgetManager.Translate(messageKey, otherName);
+		else
+			formatted = WidgetManager.Translate(messageKey);
+
+		invoker.Invoke(null, formatted);
+	}
+
 	// -------------------- Set ---------------------
 	void SetPlayerState(int playerId, PS_EPlayableControllerState state)
 	{

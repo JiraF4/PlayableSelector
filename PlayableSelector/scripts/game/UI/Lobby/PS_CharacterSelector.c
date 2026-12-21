@@ -572,6 +572,10 @@ class PS_CharacterSelector : SCR_ButtonComponent
 					contextMenu.ActionUnmute(m_iPlayerId);
 				else
 					contextMenu.ActionMute(m_iPlayerId);
+
+				bool isLeaderTransfer;
+				if (m_PlayableManager && m_PlayableManager.CanOfferSlotSwap_C(m_iCurrentPlayerId, m_iPlayerId, isLeaderTransfer))
+					contextMenu.ActionSwapSlot(m_iPlayerId, isLeaderTransfer);
 				
 				bool leaderFreeSlotAllowed = PS_PlayersHelper.IsAdminOrServer() || m_GameModeCoop.CanLeaderReleaseInState(m_GameModeCoop.GetState());
 				if (m_bCanKick && m_iPlayerId >= 0 && m_iPlayerId != m_iCurrentPlayerId

@@ -2811,5 +2811,203 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
- }
+
+  CustomStringTableItem "{68B1C2D600000001}" {
+   Id "PS-ContextAction_SwapSlot"
+   Target_en_us "Offer slot swap"
+   Target_ru_ru "Предложить смену слота"
+   Target_uk_ua "Запропонувати зміну слота"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000002}" {
+   Id "PS-ContextAction_TransferSquadLeader"
+   Target_en_us "Transfer squad leader"
+   Target_ru_ru "Передать КО отделения"
+   Target_uk_ua "Передати КО відділення"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000003}" {
+   Id "PS-Lobby_SlotSwapTitle"
+   Target_en_us "Slot swap offer"
+   Target_ru_ru "Обмен слотами"
+   Target_uk_ua "Обмін слотами"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000004}" {
+   Id "PS-Lobby_TransferLeaderTitle"
+   Target_en_us "Squad leader transfer"
+   Target_ru_ru "Передача командира отделения"
+   Target_uk_ua "Передача командира відділення"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000005}" {
+   Id "PS-Lobby_SlotSwapOfferHeader"
+   Target_en_us "%1 offers to swap slots."
+   Target_ru_ru "%1 предлагает обменяться слотами."
+   Target_uk_ua "%1 пропонує обмінятися слотами."
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000006}" {
+   Id "PS-Lobby_TransferLeaderHeader"
+   Target_en_us "%1 offers to transfer squad leader role by swapping slots."
+   Target_ru_ru "%1 предлагает передать вам роль КО отделения через обмен слотами."
+   Target_uk_ua "%1 пропонує передати вам роль КО відділення через обмін слотами."
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000007}" {
+   Id "PS-Lobby_SlotSwapFieldSlot"
+   Target_en_us "Offered slot: %1"
+   Target_ru_ru "Предлагаемый слот: %1"
+   Target_uk_ua "Пропонований слот: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000008}" {
+   Id "PS-Lobby_SlotSwapFieldSquad"
+   Target_en_us "Squad: %1"
+   Target_ru_ru "Отделение: %1"
+   Target_uk_ua "Відділення: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000009}" {
+   Id "PS-Lobby_SlotSwapFieldFaction"
+   Target_en_us "Faction: %1"
+   Target_ru_ru "Фракция: %1"
+   Target_uk_ua "Фракція: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000A}" {
+   Id "PS-Lobby_SlotSwapTimeLeft"
+   Target_en_us "Time left: %1 s"
+   Target_ru_ru "Осталось: %1 с"
+   Target_uk_ua "Залишилось: %1 с"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000B}" {
+   Id "PS-Lobby_SlotSwapIgnoreSender"
+   Target_en_us "Ignore further requests from this player"
+   Target_ru_ru "Больше не принимать запросы от этого игрока"
+   Target_uk_ua "Більше не приймати запити від цього гравця"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000C}" {
+   Id "PS-Lobby_SlotSwapAccept"
+   Target_en_us "Accept"
+   Target_ru_ru "Принять"
+   Target_uk_ua "Прийняти"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000D}" {
+   Id "PS-Lobby_SlotSwapDecline"
+   Target_en_us "Decline"
+   Target_ru_ru "Отказать"
+   Target_uk_ua "Відмовити"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000E}" {
+   Id "PS-Lobby_SlotSwapSent"
+   Target_en_us "Slot swap offer sent to %1"
+   Target_ru_ru "Запрос на обмен слотами отправлен игроку %1"
+   Target_uk_ua "Запит на обмін слотами надіслано гравцю %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000F}" {
+   Id "PS-Lobby_SlotSwapAccepted"
+   Target_en_us "Slot swap with %1 completed"
+   Target_ru_ru "Обмен слотами с %1 выполнен"
+   Target_uk_ua "Обмін слотами з %1 виконано"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000010}" {
+   Id "PS-Lobby_SlotSwapDeclined"
+   Target_en_us "%1 declined the slot swap offer"
+   Target_ru_ru "%1 отклонил запрос на обмен слотами"
+   Target_uk_ua "%1 відхилив запит на обмін слотами"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000011}" {
+   Id "PS-Lobby_SlotSwapBusy"
+   Target_en_us "Cannot send slot swap offer: active request already exists"
+   Target_ru_ru "Нельзя отправить запрос: уже есть активное предложение"
+   Target_uk_ua "Неможливо надіслати запит: уже є активна пропозиція"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000012}" {
+   Id "PS-Lobby_SlotSwapCooldown"
+   Target_en_us "Wait %2 s before sending another offer to %1"
+   Target_ru_ru "Подождите %2 с перед повторным запросом игроку %1"
+   Target_uk_ua "Зачекайте %2 с перед повторним запитом гравцю %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000013}" {
+   Id "PS-Lobby_SlotSwapBlocked"
+   Target_en_us "%1 blocked slot swap requests from you"
+   Target_ru_ru "%1 запретил приём запросов на обмен от вас"
+   Target_uk_ua "%1 заборонив прийом запитів на обмін від вас"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000014}" {
+   Id "PS-Lobby_SlotSwapTimeout"
+   Target_en_us "Slot swap offer with %1 timed out"
+   Target_ru_ru "Время ожидания обмена слотами с %1 истекло"
+   Target_uk_ua "Час очікування обміну слотами з %1 вийшов"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000015}" {
+   Id "PS-Lobby_SlotSwapCancelled"
+   Target_en_us "Slot swap offer with %1 was cancelled"
+   Target_ru_ru "Запрос на обмен слотами с %1 отменён"
+   Target_uk_ua "Запит на обмін слотами з %1 скасовано"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000016}" {
+   Id "PS-Lobby_SlotSwapInvalid"
+   Target_en_us "Slot swap is no longer valid"
+   Target_ru_ru "Обмен слотами более неактуален"
+   Target_uk_ua "Обмін слотами більше неактуальний"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  } }
 }

@@ -247,6 +247,27 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 			new PS_ContextActionDataPlayer(playerId)
 		).GetOnOnContextAction();
 	}
+
+	void ActionSwapSlot(int playerId, bool isLeaderTransfer)
+	{
+		string name = "#PS-ContextAction_SwapSlot";
+		string quad = "Respawn";
+		if (isLeaderTransfer)
+		{
+			name = "#PS-ContextAction_TransferSquadLeader";
+			quad = "Leader";
+		}
+		AddAction(IMAGESET_PS, quad, name, "",
+			new PS_ContextActionDataPlayer(playerId)
+		).GetOnOnContextAction().Insert(OnActionSwapSlot);
+	}
+	void OnActionSwapSlot(PS_ContextAction contextAction, PS_ContextActionDataPlayer contextActionDataPlayer)
+	{
+		SCR_UISoundEntity.SoundEvent("SOUND_HUD_GADGET_SELECT");
+		PS_PlayableControllerComponent playableController = PS_PlayableManager.GetPlayableController();
+		if (playableController)
+			playableController.RequestSlotSwap_C(contextActionDataPlayer.GetPlayerId());
+	}
 	
 	void ActionDirectMessage(int playerId)
 	{

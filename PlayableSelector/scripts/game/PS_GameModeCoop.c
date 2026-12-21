@@ -1784,6 +1784,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			SCR_EGameModeState expectedTimerState = playableManager.GetStartTimerExpectedState();
 			if (expectedTimerState != SCR_EGameModeState.NULL && state != expectedTimerState)
 				playableManager.CancelStartTimer_S();
+			playableManager.CancelSlotSwapsForState_S(state);
 		}
 		m_OnGameStateChange.Invoke(state);
 		if (Replication.IsServer())

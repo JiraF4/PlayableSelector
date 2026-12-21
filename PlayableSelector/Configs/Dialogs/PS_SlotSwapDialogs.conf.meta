@@ -1,0 +1,15 @@
+MetaFileClass {
+ Name "{E579CDA6D139CA2D}Configs/Dialogs/PS_SlotSwapDialogs.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+  CONFResourceClass XBOX_ONE : PC {
+  }
+  CONFResourceClass XBOX_SERIES : PC {
+  }
+  CONFResourceClass PS4 : PC {
+  }
+  CONFResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -26,6 +26,17 @@ void PS_ScriptInvokerFactionReadyChangeMethod(FactionKey factionKey, int readyVa
 typedef func PS_ScriptInvokerFactionReadyChangeMethod;
 typedef ScriptInvokerBase<PS_ScriptInvokerFactionReadyChangeMethod> PS_ScriptInvokerFactionReadyChangeGroup;
 
+class PS_SlotSwapRequest_S
+{
+	int m_iRequestId;
+	int m_iSenderPlayerId;
+	int m_iTargetPlayerId;
+	RplId m_iSenderPlayableId;
+	RplId m_iTargetPlayableId;
+	bool m_bIsLeaderTransfer;
+	float m_fExpireWorldTime;
+}
+
 [ComponentEditorProps(category: "GameScripted/GameMode/Components", description: "", color: "0 0 255 255", icon: HYBRID_COMPONENT_ICON)]
 class PS_PlayableManagerClass : ScriptComponentClass
 {
@@ -81,6 +92,19 @@ class PS_PlayableManager : ScriptComponent
 	// cannot cancel a specific CallLater(func, arg). Instead, OnPlayerDisconnected flags the
 	// playerId here and RestorePlayerReconnectData checks on entry.
 	protected ref map<int, bool> m_mReconnectCancelled = new map<int, bool>();
+
+	// Server-only slot swap requests, progressive decline cooldowns (5s -> 10s -> 30s) and ignore list.
+	static const int SLOT_SWAP_TIMEOUT_MS = 25000;
+	static const int SLOT_SWAP_COOLDOWN_STEP1_MS = 5000;
+	static const int SLOT_SWAP_COOLDOWN_STEP2_MS = 10000;
+	static const int SLOT_SWAP_COOLDOWN_STEP3_MS = 30000;
+	protected int m_iNextSwapRequestId = 1;
+	protected ref map<int, ref PS_SlotSwapRequest_S> m_mActiveSwapRequests = new map<int, ref PS_SlotSwapRequest_S>();
+	protected ref map<int, int> m_mOutgoingSwapByPlayer = new map<int, int>();
+	protected ref map<int, int> m_mIncomingSwapByPlayer = new map<int, int>();
+	protected ref map<int, ref set<int>> m_mSwapBlockedSenders = new map<int, ref set<int>>();
+	protected ref map<string, int> m_mSwapDeclineCounts = new map<string, int>();
+	protected ref map<string, float> m_mSwapCooldownUntil = new map<string, float>();
 
 	// Invokers
 	ref ScriptInvokerInt m_eOnPlayerConnected = new ScriptInvokerInt();
@@ -276,9 +300,20 @@ class PS_PlayableManager : ScriptComponent
 			m_GameModeCoop.GetOnPlayerRoleChange().Remove(OnPlayerRoleChange);
 		}
 		if (m_CallQueue)
+		{
 			m_CallQueue.Remove(LateInit);
+			m_CallQueue.Remove(ExpireSlotSwap_S);
+		}
 		if (Replication.IsServer())
+		{
 			CancelStartTimer_S();
+			m_mActiveSwapRequests.Clear();
+			m_mOutgoingSwapByPlayer.Clear();
+			m_mIncomingSwapByPlayer.Clear();
+			m_mSwapBlockedSenders.Clear();
+			m_mSwapDeclineCounts.Clear();
+			m_mSwapCooldownUntil.Clear();
+		}
 		if (s_Instance == this)
 			s_Instance = null;
 		super.OnDelete(owner);
@@ -1148,6 +1183,13 @@ class PS_PlayableManager : ScriptComponent
 			ResetCommanderReadyForSlotChange_S(previousPlayable, -1);
 		ResetCommanderReadyForSlotChange_S(playableId, playerId);
 		int previousPlayerId = GetPlayerByPlayable(playableId);
+		if (Replication.IsServer())
+		{
+			if (playerId > 0)
+				CancelSlotSwapsForPlayer_S(playerId, "#PS-Lobby_SlotSwapInvalid");
+			if (previousPlayerId > 0)
+				CancelSlotSwapsForPlayer_S(previousPlayerId, "#PS-Lobby_SlotSwapInvalid");
+		}
 		RPC_SetPlayablePlayer(playableId, playerId);
 		Rpc(RPC_SetPlayablePlayer, playableId, playerId);
 		PS_VoNRoomsManager vonRoomsManager = PS_VoNRoomsManager.GetInstance();
@@ -1229,6 +1271,13 @@ class PS_PlayableManager : ScriptComponent
 			ResetCommanderReadyForSlotChange_S(previousPlayable, -1);
 		ResetCommanderReadyForSlotChange_S(playableId, playerId);
 		int previousPlayerId = GetPlayerByPlayable(playableId);
+		if (Replication.IsServer())
+		{
+			if (playerId > 0 && previousPlayable != playableId)
+				CancelSlotSwapsForPlayer_S(playerId, "#PS-Lobby_SlotSwapInvalid");
+			if (previousPlayerId > 0 && previousPlayerId != playerId)
+				CancelSlotSwapsForPlayer_S(previousPlayerId, "#PS-Lobby_SlotSwapInvalid");
+		}
 		RPC_SetPlayerPlayable(playerId, playableId);
 		Rpc(RPC_SetPlayerPlayable, playerId, playableId);
 		PS_VoNRoomsManager vonRoomsManager = PS_VoNRoomsManager.GetInstance();
@@ -1420,6 +1469,8 @@ class PS_PlayableManager : ScriptComponent
 	// - Execute ONLY on server
 	void SetPlayerPin(int playerId, bool pined)
 	{
+		if (Replication.IsServer() && pined)
+			CancelSlotSwapsForPlayer_S(playerId, "#PS-Lobby_SlotSwapInvalid");
 		string guid = GetPlayerGuid_S(playerId);
 		if (guid != "")
 			m_playersPinByGuid[guid] = pined;
@@ -1521,6 +1572,8 @@ class PS_PlayableManager : ScriptComponent
 	// Manually replicate and invoke player disconnect event on all clients and server
 	protected void OnPlayerDisconnected(int playerId, KickCauseCode cause = KickCauseCode.NONE, int timeout = -1)
 	{
+		if (Replication.IsServer())
+			CleanupSlotSwapOnDisconnect_S(playerId);
 		ResetCommanderReadyForSlotChange_S(GetPlayableByPlayer(playerId), -1);
 		Rpc(RPC_OnPlayerDisconnected, playerId, cause, timeout);
 		RPC_OnPlayerDisconnected(playerId, cause, timeout);
@@ -1835,6 +1888,523 @@ class PS_PlayableManager : ScriptComponent
 		if (GetPlayerFactionKey(playerId) != factionKey)
 			return;
 		commanderIds.Insert(playerId);
+	}
+
+	// --------------------------------------------------------------------------------------------
+	// -------------------------- Slot swap & squad leader transfer -------------------------------
+	// --------------------------------------------------------------------------------------------
+	protected string MakeSwapPairKey_S(int senderId, int targetId)
+	{
+		return senderId.ToString() + "_" + targetId.ToString();
+	}
+
+	protected PS_PlayableControllerComponent GetSlotSwapController_S(int playerId)
+	{
+		if (!m_PlayerManager || playerId <= 0)
+			return null;
+		PlayerController pc = m_PlayerManager.GetPlayerController(playerId);
+		if (!pc)
+			return null;
+		return PS_PlayableControllerComponent.Cast(pc.FindComponent(PS_PlayableControllerComponent));
+	}
+
+	protected bool IsPlayableAlive_S(PS_PlayableContainer playable)
+	{
+		if (!playable || playable.GetDamageState() == EDamageState.DESTROYED)
+			return false;
+		PS_PlayableComponent playableComp = playable.GetPlayableComponent();
+		if (!playableComp)
+			return true;
+		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(playableComp.GetOwner());
+		if (!character)
+			return true;
+		DamageManagerComponent damageManager = character.GetDamageManager();
+		if (damageManager && damageManager.IsDestroyed())
+			return false;
+		return true;
+	}
+
+	protected bool IsSenderBlockedByTarget_S(int senderId, int targetId)
+	{
+		set<int> blocked;
+		if (!m_mSwapBlockedSenders.Find(targetId, blocked) || !blocked)
+			return false;
+		return blocked.Contains(senderId);
+	}
+
+	protected void RemoveSwapRequest_S(PS_SlotSwapRequest_S req)
+	{
+		if (!req)
+			return;
+		m_mActiveSwapRequests.Remove(req.m_iRequestId);
+		int existingOut;
+		if (m_mOutgoingSwapByPlayer.Find(req.m_iSenderPlayerId, existingOut) && existingOut == req.m_iRequestId)
+			m_mOutgoingSwapByPlayer.Remove(req.m_iSenderPlayerId);
+		int existingIn;
+		if (m_mIncomingSwapByPlayer.Find(req.m_iTargetPlayerId, existingIn) && existingIn == req.m_iRequestId)
+			m_mIncomingSwapByPlayer.Remove(req.m_iTargetPlayerId);
+	}
+
+	protected void NotifySwapResult_S(int playerId, string messageKey, int otherPlayerId, int extraInt = 0)
+	{
+		if (!Replication.IsServer() || messageKey == "" || !m_PlayerManager || !m_PlayerManager.IsPlayerConnected(playerId))
+			return;
+		PS_PlayableControllerComponent ctrl = GetSlotSwapController_S(playerId);
+		if (ctrl)
+			ctrl.NotifySlotSwapResultOwner_S(messageKey, otherPlayerId, extraInt);
+	}
+
+	protected void CloseSwapOffer_S(int targetPlayerId, int requestId, string reasonKey)
+	{
+		if (!Replication.IsServer() || !m_PlayerManager || !m_PlayerManager.IsPlayerConnected(targetPlayerId))
+			return;
+		PS_PlayableControllerComponent ctrl = GetSlotSwapController_S(targetPlayerId);
+		if (ctrl)
+			ctrl.CloseSlotSwapOfferOwner_S(requestId, reasonKey);
+	}
+
+	//! Client/UI helper: checks whether senderId can see the slot swap / leader transfer context action for targetId.
+	bool CanOfferSlotSwap_C(int senderId, int targetId, out bool isLeaderTransfer)
+	{
+		isLeaderTransfer = false;
+		if (senderId <= 0 || targetId <= 0 || senderId == targetId)
+			return false;
+		if (!m_PlayerManager || !m_PlayerManager.IsPlayerConnected(senderId) || !m_PlayerManager.IsPlayerConnected(targetId))
+			return false;
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!gameMode)
+			return false;
+		SCR_EGameModeState gameState = gameMode.GetState();
+		if (gameState != SCR_EGameModeState.SLOTSELECTION && gameState != SCR_EGameModeState.BRIEFING)
+			return false;
+
+		if (GetPlayerPin(senderId) || GetPlayerPin(targetId))
+			return false;
+
+		RplId senderPlayableId = GetPlayableByPlayer(senderId);
+		RplId targetPlayableId = GetPlayableByPlayer(targetId);
+		if (senderPlayableId == RplId.Invalid() || targetPlayableId == RplId.Invalid() || senderPlayableId == targetPlayableId)
+			return false;
+
+		PS_PlayableContainer senderPlayable = GetPlayableById(senderPlayableId);
+		PS_PlayableContainer targetPlayable = GetPlayableById(targetPlayableId);
+		if (!senderPlayable || !targetPlayable)
+			return false;
+		if (senderPlayable.GetDamageState() == EDamageState.DESTROYED || targetPlayable.GetDamageState() == EDamageState.DESTROYED)
+			return false;
+
+		FactionKey senderFaction = senderPlayable.GetFactionKey();
+		FactionKey targetFaction = targetPlayable.GetFactionKey();
+		if (senderFaction == "" || targetFaction == "")
+			return false;
+		if (gameState == SCR_EGameModeState.BRIEFING && senderFaction != targetFaction)
+			return false;
+
+		SCR_AIGroup senderGroup = GetPlayerGroupByPlayable(senderPlayableId);
+		SCR_AIGroup targetGroup = GetPlayerGroupByPlayable(targetPlayableId);
+		isLeaderTransfer = IsPlayerGroupLeader(senderId)
+			&& senderFaction == targetFaction
+			&& senderGroup
+			&& targetGroup
+			&& senderGroup.GetGroupID() == targetGroup.GetGroupID();
+
+		return true;
+	}
+
+	//! Server-authoritative validation for slot swap and squad leader transfer offers.
+	bool ValidateSlotSwap_S(int senderId, int targetId, bool checkAntiSpam, out string errorKey, out int errorExtraInt, out bool isLeaderTransfer)
+	{
+		errorKey = "#PS-Lobby_SlotSwapInvalid";
+		errorExtraInt = 0;
+		isLeaderTransfer = false;
+
+		if (!Replication.IsServer())
+			return false;
+		if (senderId <= 0 || targetId <= 0 || senderId == targetId)
+			return false;
+		if (!m_PlayerManager || !m_PlayerManager.IsPlayerConnected(senderId) || !m_PlayerManager.IsPlayerConnected(targetId))
+			return false;
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!gameMode)
+			return false;
+		SCR_EGameModeState gameState = gameMode.GetState();
+		if (gameState != SCR_EGameModeState.SLOTSELECTION && gameState != SCR_EGameModeState.BRIEFING)
+			return false;
+
+		if (checkAntiSpam)
+		{
+			if (IsSenderBlockedByTarget_S(senderId, targetId))
+			{
+				errorKey = "#PS-Lobby_SlotSwapBlocked";
+				return false;
+			}
+			string pairKey = MakeSwapPairKey_S(senderId, targetId);
+			float cooldownUntil;
+			float nowMs = GetGame().GetWorld().GetWorldTime();
+			if (m_mSwapCooldownUntil.Find(pairKey, cooldownUntil) && cooldownUntil > nowMs)
+			{
+				errorKey = "#PS-Lobby_SlotSwapCooldown";
+				errorExtraInt = Math.Ceil((cooldownUntil - nowMs) / 1000.0);
+				if (errorExtraInt < 1)
+					errorExtraInt = 1;
+				return false;
+			}
+		}
+
+		RplId senderPlayableId = GetPlayableByPlayer(senderId);
+		RplId targetPlayableId = GetPlayableByPlayer(targetId);
+		if (senderPlayableId == RplId.Invalid() || targetPlayableId == RplId.Invalid() || senderPlayableId == targetPlayableId)
+			return false;
+
+		PS_PlayableContainer senderPlayable = GetPlayableById(senderPlayableId);
+		PS_PlayableContainer targetPlayable = GetPlayableById(targetPlayableId);
+		if (!senderPlayable || !targetPlayable)
+			return false;
+		if (GetPlayerByPlayable(senderPlayableId) != senderId || GetPlayerByPlayable(targetPlayableId) != targetId)
+			return false;
+		if (!IsPlayableAlive_S(senderPlayable) || !IsPlayableAlive_S(targetPlayable))
+			return false;
+		if (GetPlayerPin(senderId) || GetPlayerPin(targetId))
+			return false;
+
+		FactionKey senderFaction = senderPlayable.GetFactionKey();
+		FactionKey targetFaction = targetPlayable.GetFactionKey();
+		if (senderFaction == "" || targetFaction == "")
+			return false;
+		if (gameState == SCR_EGameModeState.BRIEFING && senderFaction != targetFaction)
+			return false;
+
+		if (!SCR_Global.IsAdmin(senderId) && !gameMode.PS_DefenseRotationAllowsJoin_S(senderId, targetFaction))
+		{
+			errorKey = "#PS-Lobby_DefenseRotationLocked";
+			return false;
+		}
+		if (!SCR_Global.IsAdmin(targetId) && !gameMode.PS_DefenseRotationAllowsJoin_S(targetId, senderFaction))
+		{
+			errorKey = "#PS-Lobby_DefenseRotationLocked";
+			return false;
+		}
+
+		SCR_AIGroup senderGroup = GetPlayerGroupByPlayable(senderPlayableId);
+		SCR_AIGroup targetGroup = GetPlayerGroupByPlayable(targetPlayableId);
+		isLeaderTransfer = IsPlayerGroupLeader(senderId)
+			&& senderFaction == targetFaction
+			&& senderGroup
+			&& targetGroup
+			&& senderGroup.GetGroupID() == targetGroup.GetGroupID();
+
+		return true;
+	}
+
+	void RequestSlotSwap_S(int senderId, int targetId)
+	{
+		if (!Replication.IsServer() || senderId <= 0 || targetId <= 0 || senderId == targetId)
+			return;
+
+		if (m_mOutgoingSwapByPlayer.Contains(senderId)
+			|| m_mIncomingSwapByPlayer.Contains(senderId)
+			|| m_mOutgoingSwapByPlayer.Contains(targetId)
+			|| m_mIncomingSwapByPlayer.Contains(targetId))
+		{
+			NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapBusy", targetId);
+			return;
+		}
+
+		string errorKey;
+		int errorExtraInt;
+		bool isLeaderTransfer;
+		if (!ValidateSlotSwap_S(senderId, targetId, true, errorKey, errorExtraInt, isLeaderTransfer))
+		{
+			NotifySwapResult_S(senderId, errorKey, targetId, errorExtraInt);
+			return;
+		}
+
+		PS_PlayableControllerComponent targetCtrl = GetSlotSwapController_S(targetId);
+		if (!targetCtrl)
+		{
+			NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapInvalid", targetId);
+			return;
+		}
+
+		PS_SlotSwapRequest_S req = new PS_SlotSwapRequest_S();
+		req.m_iRequestId = m_iNextSwapRequestId;
+		m_iNextSwapRequestId++;
+		req.m_iSenderPlayerId = senderId;
+		req.m_iTargetPlayerId = targetId;
+		req.m_iSenderPlayableId = GetPlayableByPlayer(senderId);
+		req.m_iTargetPlayableId = GetPlayableByPlayer(targetId);
+		req.m_bIsLeaderTransfer = isLeaderTransfer;
+		req.m_fExpireWorldTime = GetGame().GetWorld().GetWorldTime() + SLOT_SWAP_TIMEOUT_MS;
+
+		m_mActiveSwapRequests.Set(req.m_iRequestId, req);
+		m_mOutgoingSwapByPlayer.Set(senderId, req.m_iRequestId);
+		m_mIncomingSwapByPlayer.Set(targetId, req.m_iRequestId);
+
+		m_CallQueue.CallLater(ExpireSlotSwap_S, SLOT_SWAP_TIMEOUT_MS, false, req.m_iRequestId);
+
+		int timeoutSec = SLOT_SWAP_TIMEOUT_MS / 1000;
+		targetCtrl.SendSlotSwapOfferOwner_S(req.m_iRequestId, senderId, req.m_iSenderPlayableId, req.m_iTargetPlayableId, isLeaderTransfer, timeoutSec);
+		NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapSent", targetId);
+	}
+
+	void RespondSlotSwap_S(int responderId, int requestId, bool accept, bool ignoreSender)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		PS_SlotSwapRequest_S req;
+		if (!m_mActiveSwapRequests.Find(requestId, req) || !req)
+			return;
+		if (req.m_iTargetPlayerId != responderId)
+			return;
+
+		int senderId = req.m_iSenderPlayerId;
+		int targetId = req.m_iTargetPlayerId;
+		RplId expectedSenderPlayable = req.m_iSenderPlayableId;
+		RplId expectedTargetPlayable = req.m_iTargetPlayableId;
+		RemoveSwapRequest_S(req);
+
+		string pairKey = MakeSwapPairKey_S(senderId, targetId);
+
+		if (!accept)
+		{
+			if (ignoreSender)
+			{
+				set<int> blocked;
+				if (!m_mSwapBlockedSenders.Find(targetId, blocked) || !blocked)
+				{
+					blocked = new set<int>();
+					m_mSwapBlockedSenders.Set(targetId, blocked);
+				}
+				blocked.Insert(senderId);
+				m_mSwapDeclineCounts.Remove(pairKey);
+				m_mSwapCooldownUntil.Remove(pairKey);
+			}
+			else
+			{
+				int count = 0;
+				m_mSwapDeclineCounts.Find(pairKey, count);
+				count++;
+				m_mSwapDeclineCounts.Set(pairKey, count);
+
+				int cooldownMs = SLOT_SWAP_COOLDOWN_STEP1_MS;
+				if (count == 2)
+					cooldownMs = SLOT_SWAP_COOLDOWN_STEP2_MS;
+				else if (count >= 3)
+					cooldownMs = SLOT_SWAP_COOLDOWN_STEP3_MS;
+				m_mSwapCooldownUntil.Set(pairKey, GetGame().GetWorld().GetWorldTime() + cooldownMs);
+			}
+
+			NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapDeclined", targetId);
+			return;
+		}
+
+		string errorKey;
+		int errorExtraInt;
+		bool isLeaderTransfer;
+		bool slotsUnchanged = GetPlayableByPlayer(senderId) == expectedSenderPlayable
+			&& GetPlayableByPlayer(targetId) == expectedTargetPlayable;
+		if (!slotsUnchanged || !ValidateSlotSwap_S(senderId, targetId, false, errorKey, errorExtraInt, isLeaderTransfer))
+		{
+			NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapInvalid", targetId);
+			NotifySwapResult_S(targetId, "#PS-Lobby_SlotSwapInvalid", senderId);
+			return;
+		}
+
+		m_mSwapDeclineCounts.Remove(pairKey);
+		m_mSwapCooldownUntil.Remove(pairKey);
+
+		SwapPlayerPlayables_S(senderId, targetId);
+		NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapAccepted", targetId);
+		NotifySwapResult_S(targetId, "#PS-Lobby_SlotSwapAccepted", senderId);
+	}
+
+	protected void ExpireSlotSwap_S(int requestId)
+	{
+		if (!Replication.IsServer())
+			return;
+		PS_SlotSwapRequest_S req;
+		if (!m_mActiveSwapRequests.Find(requestId, req) || !req)
+			return;
+
+		RemoveSwapRequest_S(req);
+		CloseSwapOffer_S(req.m_iTargetPlayerId, req.m_iRequestId, "#PS-Lobby_SlotSwapTimeout");
+		NotifySwapResult_S(req.m_iSenderPlayerId, "#PS-Lobby_SlotSwapTimeout", req.m_iTargetPlayerId);
+	}
+
+	void CancelSlotSwapsForPlayer_S(int playerId, string reasonKey)
+	{
+		if (!Replication.IsServer() || playerId <= 0)
+			return;
+
+		int requestId;
+		if (m_mOutgoingSwapByPlayer.Find(playerId, requestId))
+		{
+			PS_SlotSwapRequest_S outReq;
+			if (m_mActiveSwapRequests.Find(requestId, outReq) && outReq)
+			{
+				RemoveSwapRequest_S(outReq);
+				CloseSwapOffer_S(outReq.m_iTargetPlayerId, outReq.m_iRequestId, reasonKey);
+				NotifySwapResult_S(outReq.m_iTargetPlayerId, reasonKey, outReq.m_iSenderPlayerId);
+			}
+			else
+			{
+				m_mOutgoingSwapByPlayer.Remove(playerId);
+			}
+		}
+
+		if (m_mIncomingSwapByPlayer.Find(playerId, requestId))
+		{
+			PS_SlotSwapRequest_S inReq;
+			if (m_mActiveSwapRequests.Find(requestId, inReq) && inReq)
+			{
+				RemoveSwapRequest_S(inReq);
+				CloseSwapOffer_S(inReq.m_iTargetPlayerId, inReq.m_iRequestId, reasonKey);
+				NotifySwapResult_S(inReq.m_iSenderPlayerId, reasonKey, inReq.m_iTargetPlayerId);
+			}
+			else
+			{
+				m_mIncomingSwapByPlayer.Remove(playerId);
+			}
+		}
+	}
+
+	void CancelSlotSwapsForState_S(SCR_EGameModeState newState)
+	{
+		if (!Replication.IsServer() || newState == SCR_EGameModeState.SLOTSELECTION)
+			return;
+
+		array<ref PS_SlotSwapRequest_S> toCancel = {};
+		foreach (int requestId, PS_SlotSwapRequest_S req : m_mActiveSwapRequests)
+		{
+			if (!req)
+				continue;
+			if (newState == SCR_EGameModeState.BRIEFING)
+			{
+				PS_PlayableContainer senderPlayable = GetPlayableById(req.m_iSenderPlayableId);
+				PS_PlayableContainer targetPlayable = GetPlayableById(req.m_iTargetPlayableId);
+				if (senderPlayable && targetPlayable
+					&& senderPlayable.GetFactionKey() != ""
+					&& senderPlayable.GetFactionKey() == targetPlayable.GetFactionKey())
+				{
+					continue;
+				}
+			}
+			toCancel.Insert(req);
+		}
+
+		foreach (PS_SlotSwapRequest_S req : toCancel)
+		{
+			RemoveSwapRequest_S(req);
+			CloseSwapOffer_S(req.m_iTargetPlayerId, req.m_iRequestId, "#PS-Lobby_SlotSwapCancelled");
+			NotifySwapResult_S(req.m_iSenderPlayerId, "#PS-Lobby_SlotSwapCancelled", req.m_iTargetPlayerId);
+		}
+	}
+
+	protected void CleanupSlotSwapOnDisconnect_S(int playerId)
+	{
+		if (!Replication.IsServer() || playerId <= 0)
+			return;
+
+		CancelSlotSwapsForPlayer_S(playerId, "#PS-Lobby_SlotSwapCancelled");
+		m_mSwapBlockedSenders.Remove(playerId);
+		foreach (int targetId, set<int> blocked : m_mSwapBlockedSenders)
+		{
+			if (blocked)
+				blocked.RemoveItem(playerId);
+		}
+
+		string prefix = playerId.ToString() + "_";
+		string suffix = "_" + playerId.ToString();
+		array<string> keysToRemove = {};
+		foreach (string pairKey, int unusedCount : m_mSwapDeclineCounts)
+		{
+			if (pairKey.StartsWith(prefix) || pairKey.EndsWith(suffix))
+				keysToRemove.Insert(pairKey);
+		}
+		foreach (string pairKey : keysToRemove)
+			m_mSwapDeclineCounts.Remove(pairKey);
+
+		keysToRemove.Clear();
+		foreach (string pairKey, float unusedUntil : m_mSwapCooldownUntil)
+		{
+			if (pairKey.StartsWith(prefix) || pairKey.EndsWith(suffix))
+				keysToRemove.Insert(pairKey);
+		}
+		foreach (string pairKey : keysToRemove)
+			m_mSwapCooldownUntil.Remove(pairKey);
+	}
+
+	//! Atomically swaps two occupied lobby slots on server and clients without passing through RplId.Invalid().
+	protected void SwapPlayerPlayables_S(int playerA, int playerB)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		RplId oldPlayableA = GetPlayableByPlayer(playerA);
+		RplId oldPlayableB = GetPlayableByPlayer(playerB);
+		if (oldPlayableA == RplId.Invalid() || oldPlayableB == RplId.Invalid() || oldPlayableA == oldPlayableB)
+			return;
+
+		RplId newPlayableA = oldPlayableB;
+		RplId newPlayableB = oldPlayableA;
+
+		string guidA = GetPlayerGuid_S(playerA);
+		if (guidA != "")
+			m_playersPlayableByGuid[guidA] = newPlayableA;
+		string guidB = GetPlayerGuid_S(playerB);
+		if (guidB != "")
+			m_playersPlayableByGuid[guidB] = newPlayableB;
+
+		ResetCommanderReadyForSlotChange_S(oldPlayableA, playerB);
+		ResetCommanderReadyForSlotChange_S(oldPlayableB, playerA);
+
+		if (GetPlayerState(playerA) == PS_EPlayableControllerState.Ready)
+			SetPlayerState(playerA, PS_EPlayableControllerState.NotReady);
+		if (GetPlayerState(playerB) == PS_EPlayableControllerState.Ready)
+			SetPlayerState(playerB, PS_EPlayableControllerState.NotReady);
+
+		RPC_SwapPlayerPlayables(playerA, newPlayableA, playerB, newPlayableB);
+		Rpc(RPC_SwapPlayerPlayables, playerA, newPlayableA, playerB, newPlayableB);
+
+		FactionKey factionA = GetSlotFactionForPlayer(playerA);
+		FactionKey factionB = GetSlotFactionForPlayer(playerB);
+		if (factionA != "" && GetPlayerFactionKey(playerA) != factionA)
+			SetPlayerFactionKey(playerA, factionA);
+		if (factionB != "" && GetPlayerFactionKey(playerB) != factionB)
+			SetPlayerFactionKey(playerB, factionB);
+
+		PS_VoNRoomsManager vonRoomsManager = PS_VoNRoomsManager.GetInstance();
+		if (vonRoomsManager)
+		{
+			vonRoomsManager.QueueSlotChannelUpdate_S(playerA);
+			vonRoomsManager.QueueSlotChannelUpdate_S(playerB);
+		}
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RPC_SwapPlayerPlayables(int playerA, RplId playableA, int playerB, RplId playableB)
+	{
+		m_playersPlayable[playerA] = playableA;
+		m_playersPlayable[playerB] = playableB;
+		m_playablePlayers[playableA] = playerA;
+		m_playablePlayers[playableB] = playerB;
+		m_playablePlayersRemembered[playerA] = playableA;
+		m_playablePlayersRemembered[playerB] = playableB;
+		m_playersPlayableRemembered[playableA] = playerA;
+		m_playersPlayableRemembered[playableB] = playerB;
+
+		PS_PlayableContainer containerA = m_aPlayables.Get(playableA);
+		if (containerA)
+			containerA.InvokeOnPlayerChanged(playerB, playerA);
+		PS_PlayableContainer containerB = m_aPlayables.Get(playableB);
+		if (containerB)
+			containerB.InvokeOnPlayerChanged(playerA, playerB);
+
+		m_eOnPlayerPlayableChange.Invoke(playerA, playableA);
+		m_eOnPlayerPlayableChange.Invoke(playerB, playableB);
 	}
 
 	// --------------------------------------------------------------------------------------------
