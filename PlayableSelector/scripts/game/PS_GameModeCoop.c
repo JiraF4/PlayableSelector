@@ -53,11 +53,23 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Remove default markers on squad leaders.", category: "Reforger Lobby")]
 	protected bool m_bRemoveSquadMarkers;
 
+	[Attribute("1", UIWidgets.CheckBox, "Add a generated Squad Roster briefing page with squad composition and clickable map links.", category: "Reforger Lobby")]
+	protected bool m_bBriefingSquadRosterPage;
+
+	[Attribute("160", UIWidgets.EditBox, "Sort order of the generated Squad Roster briefing page.", category: "Reforger Lobby")]
+	protected int m_iSquadRosterPageOrder;
+
+	[Attribute("", UIWidgets.ComboBox, "Game mode states in which the generated Squad Roster briefing page is hidden.", "", ParamEnumArray.FromEnum(SCR_EGameModeState), category: "Reforger Lobby")]
+	protected ref array<SCR_EGameModeState> m_aHideSquadRosterOnStates;
+
 	[Attribute("1", UIWidgets.CheckBox, "Add a generated Uniforms Preview briefing page showing 3D character previews for allied and enemy factions.", category: "Reforger Lobby")]
 	protected bool m_bBriefingUniformsPage;
 
 	[Attribute("170", UIWidgets.EditBox, "Sort order of the generated Uniforms Preview briefing page.", category: "Reforger Lobby")]
 	protected int m_iUniformsPageOrder;
+
+	[Attribute("", UIWidgets.ComboBox, "Game mode states in which the generated Uniforms Preview briefing page is hidden.", "", ParamEnumArray.FromEnum(SCR_EGameModeState), category: "Reforger Lobby")]
+	protected ref array<SCR_EGameModeState> m_aHideUniformsOnStates;
 
 	[Attribute("60000", UIWidgets.EditBox, "Time in milliseconds before restriction zones are removed.", category: "Reforger Lobby")]
 	int m_iFreezeTime;
@@ -2501,9 +2513,41 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_bRemoveSquadMarkers = disableLeaderSquadMarkers;
 	}
 
+	bool IsBriefingSquadRosterEnabled()
+	{
+		return m_bBriefingSquadRosterPage;
+	}
+
+	bool IsBriefingSquadRosterVisible()
+	{
+		if (!m_bBriefingSquadRosterPage)
+			return false;
+
+		if (m_aHideSquadRosterOnStates && m_aHideSquadRosterOnStates.Contains(GetState()))
+			return false;
+
+		return true;
+	}
+
+	int GetSquadRosterPageOrder()
+	{
+		return m_iSquadRosterPageOrder;
+	}
+
 	bool IsBriefingUniformsEnabled()
 	{
 		return m_bBriefingUniformsPage;
+	}
+
+	bool IsBriefingUniformsVisible()
+	{
+		if (!m_bBriefingUniformsPage)
+			return false;
+
+		if (m_aHideUniformsOnStates && m_aHideUniformsOnStates.Contains(GetState()))
+			return false;
+
+		return true;
 	}
 
 	int GetUniformsPageOrder()

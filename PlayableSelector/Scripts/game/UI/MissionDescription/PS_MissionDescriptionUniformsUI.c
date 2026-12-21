@@ -67,7 +67,7 @@ class PS_MissionDescriptionUniformsUI : PS_MissionDescriptionContentUI
 	static bool HasAnyCards(FactionKey viewerFactionKey)
 	{
 		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		if (mode && !mode.IsBriefingUniformsEnabled())
+		if (mode && !mode.IsBriefingUniformsVisible())
 			return false;
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();

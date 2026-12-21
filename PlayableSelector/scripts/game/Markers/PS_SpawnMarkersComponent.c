@@ -76,14 +76,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	[Attribute("1", UIWidgets.CheckBox, "Hide vehicle spawn markers after freeze time ends in GAME state.", category: "Spawn Markers - Vehicles")]
 	protected bool m_bHideVehiclesAfterFreeze;
 
-	[Attribute("1", UIWidgets.CheckBox, "Add a generated Squad Roster briefing page with squad composition and clickable map links.", category: "Spawn Markers - Briefing Roster")]
-	protected bool m_bBriefingSquadRosterPage;
-
 	[Attribute("2", UIWidgets.ComboBox, "Which factions' squads appear in the generated Squad Roster page.", "", ParamEnumArray.FromEnum(PS_ESpawnMarkerAudience), category: "Spawn Markers - Briefing Roster")]
 	protected PS_ESpawnMarkerAudience m_eRosterAudience;
-
-	[Attribute("160", UIWidgets.EditBox, "Sort order of the generated Squad Roster briefing page.", category: "Spawn Markers - Briefing Roster")]
-	protected int m_iRosterPageOrder;
 
 	protected const ResourceName MARKER_LAYOUT = "{52CA8FF5F56C6F31}UI/Map/ManualMapMarkerBase.layout";
 	protected const ResourceName DESCRIPTION_PREFAB = "{3136BE42592F3B1B}PrefabsEditable/MissionDescription/EditableMissionDescription.et";
@@ -180,7 +174,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected void EnsureBriefingRosterPage_S()
 	{
-		if (!m_bBriefingSquadRosterPage || !Replication.IsServer() || m_RosterPage)
+		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!mode || !mode.IsBriefingSquadRosterEnabled() || !Replication.IsServer() || m_RosterPage)
 			return;
 
 		Resource descResource = Resource.Load(DESCRIPTION_PREFAB);
@@ -195,7 +190,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		m_RosterPage.SetShowForAnyFaction(true);
 		m_RosterPage.SetVisibleForEmptyFaction(true);
 		m_RosterPage.SetAutoSquadRosterPage(true);
-		m_RosterPage.SetOrder(m_iRosterPageOrder);
+		m_RosterPage.SetOrder(mode.GetSquadRosterPageOrder());
 		m_RosterPage.RegisterToDescriptionManager();
 	}
 
@@ -1347,7 +1342,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 	//! @brief Builds rich-text squad roster with clickable map links for the briefing description tab.
 	string BuildBriefingRosterMarkup(FactionKey viewerFactionKey)
 	{
-		if (!m_bBriefingSquadRosterPage)
+		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!mode || !mode.IsBriefingSquadRosterVisible())
 			return "";
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
