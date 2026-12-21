@@ -46,6 +46,7 @@ class PS_PlayersList : ScriptedWidgetComponent
 		// The same invoker also fires on a name (re)bind (RPC_SetPlayerName re-invokes it), so one
 		// subscription covers late joins and renames; the player id argument is unused by the sort itself.
 		m_PlayableManager.GetOnPlayerConnected().Insert(OnPlayersOrderDirty);
+		m_PlayableManager.GetOnPlayerPlayableChange().Insert(OnPlayerPlayableChanged);
 	}
 	
 	override void HandlerDeattached(Widget w)
@@ -56,6 +57,7 @@ class PS_PlayersList : ScriptedWidgetComponent
 		{
 			m_PlayableManager.GetOnPlayerConnected().Remove(AddPlayer);
 			m_PlayableManager.GetOnPlayerConnected().Remove(OnPlayersOrderDirty);
+			m_PlayableManager.GetOnPlayerPlayableChange().Remove(OnPlayerPlayableChanged);
 		}
 	}
 	
@@ -134,11 +136,17 @@ class PS_PlayersList : ScriptedWidgetComponent
 		}
 	}
 	
-	// Unit-tagged names first, then alphabetical ignoring case; identical names fall back to the
-	// player id so every client reaches the same order. The tag rule runs on the markup-stripped
-	// name, because "[" (ASCII 91) sorts after upper-case and before lower-case letters.
+	// Players without a slot first, then unit-tagged names, then alphabetical ignoring case;
+	// identical names fall back to the player id so every client reaches the same order.
+	// The tag rule runs on the markup-stripped name, because "[" (ASCII 91) sorts after
+	// upper-case and before lower-case letters.
 	protected static bool OrderedBefore(PS_PlayerSelector a, PS_PlayerSelector b)
 	{
+		bool hasSlotA = a.HasSlot();
+		bool hasSlotB = b.HasSlot();
+		if (hasSlotA != hasSlotB)
+			return !hasSlotA;
+
 		bool unitA = a.HasUnitTag();
 		bool unitB = b.HasUnitTag();
 		if (unitA != unitB)
@@ -162,6 +170,20 @@ class PS_PlayersList : ScriptedWidgetComponent
 		if (row)
 			row.UpdatePlayerName(playerId);
 		SortPlayers();
+	}
+
+	// Refresh the cached slot state on the affected row first so SortPlayers() sees the updated
+	// state regardless of ScriptInvoker listener order; re-sort only when occupancy changes.
+	protected void OnPlayerPlayableChanged(int playerId, RplId playableId)
+	{
+		PS_PlayerSelector row = m_mPlayers.Get(playerId);
+		if (!row)
+			return;
+
+		bool hadSlot = row.HasSlot();
+		row.UpdatePlayerPlayable(playerId, playableId);
+		if (hadSlot != row.HasSlot())
+			SortPlayers();
 	}
 	
 	void SetSelectedPlayer(int playerId)

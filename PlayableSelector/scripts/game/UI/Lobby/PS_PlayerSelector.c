@@ -47,6 +47,7 @@ class PS_PlayerSelector : SCR_ButtonBaseComponent
 	protected bool m_bButtonClickSkip;
 	protected string m_sSortName;
 	protected bool m_bHasUnitTag;
+	protected bool m_bHasSlot;
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -174,6 +175,11 @@ class PS_PlayerSelector : SCR_ButtonBaseComponent
 	{
 		return m_bHasUnitTag;
 	}
+
+	bool HasSlot()
+	{
+		return m_bHasSlot;
+	}
 	
 	void UpdatePlayerFaction(int playerId, FactionKey factionKey, FactionKey factionKeyOld)
 	{
@@ -221,6 +227,8 @@ class PS_PlayerSelector : SCR_ButtonBaseComponent
 	{
 		if (playerId != m_iPlayerId)
 			return;
+		
+		m_bHasSlot = playableId != RplId.Invalid();
 		
 		PS_PlayableContainer playableComponent = m_PlayableManager.GetPlayableById(playableId);
 		SCR_AIGroup group = m_PlayableManager.GetPlayerGroupByPlayable(playableId);
