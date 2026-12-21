@@ -21,10 +21,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	protected bool m_bEnabled;
 	protected int m_iCooldownMs;
 
-	// Server-only truth; each locked client receives it through an owner RPC instead of replication.
-	protected FactionKey m_sFactionKey;
-
-	// Server-only roster: identity GUID of every player slotted in the last snapshot faction.
+	// Server-only roster of identity GUIDs slotted in the last round's defending faction.
 	protected ref map<string, bool> m_mGuids = new map<string, bool>();
 
 	protected PS_GameModeCoop m_GameModeCoop;
@@ -52,12 +49,6 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	int GetCooldownMs()
 	{
 		return m_iCooldownMs;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	FactionKey GetFactionKey()
-	{
-		return m_sFactionKey;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -131,7 +122,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			{
 				CancelTimer();
 				PushUnlockToPlayers();
-				PrintFormat("[PS_DefenseRotation] DISABLED live faction=%1", m_sFactionKey);
+				Print("[PS_DefenseRotation] DISABLED live");
 			}
 			return;
 		}
@@ -145,7 +136,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 				ArmCooldown_S();
 			else
 				PushToPlayers();
-			PrintFormat("[PS_DefenseRotation] ENABLED live faction=%1 locked=%2", m_sFactionKey, m_mGuids.Count());
+			PrintFormat("[PS_DefenseRotation] ENABLED live locked=%1", m_mGuids.Count());
 			return;
 		}
 
@@ -192,7 +183,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			if (!playableController)
 				continue;
 
-			playableController.SetDefenseRotationState_S(playerId, false, m_sFactionKey);
+			playableController.SetDefenseRotationState_S(playerId, false);
 		}
 	}
 
@@ -225,7 +216,6 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		if (counts.Count() < 2)
 		{
-			m_sFactionKey = "";
 			m_mGuids.Clear();
 			Save();
 			PushToPlayers();
@@ -250,7 +240,6 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		if (tie)
 		{
-			m_sFactionKey = "";
 			m_mGuids.Clear();
 			Save();
 			PushToPlayers();
@@ -258,7 +247,6 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 		}
 
-		m_sFactionKey = minorityKey;
 		m_mGuids.Clear();
 		foreach (PS_PlayableContainer playable : playableComponents)
 		{
@@ -275,7 +263,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		Save();
 		PushToPlayers();
-		PrintFormat("[PS_DefenseRotation] SNAPSHOT faction=%1 locked=%2", minorityKey, m_mGuids.Count());
+		PrintFormat("[PS_DefenseRotation] SNAPSHOT locked=%1", m_mGuids.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -301,7 +289,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		}
 
 		PushToPlayers();
-		PrintFormat("[PS_DefenseRotation] ARM cooldown=%1ms faction=%2", m_iCooldownMs, m_sFactionKey);
+		PrintFormat("[PS_DefenseRotation] ARM cooldown=%1ms locked=%2", m_iCooldownMs, m_mGuids.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -313,7 +301,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		m_bUnlocked = true;
 		Replication.BumpMe();
 		PushToPlayers();
-		PrintFormat("[PS_DefenseRotation] UNLOCK after %1ms faction=%2", m_iCooldownMs, m_sFactionKey);
+		PrintFormat("[PS_DefenseRotation] UNLOCK after %1ms", m_iCooldownMs);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -347,9 +335,9 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
 			return true;
-		if (m_bUnlocked || m_sFactionKey == "")
+		if (m_bUnlocked)
 			return true;
-		if (factionKey != m_sFactionKey)
+		if (factionKey == "")
 			return true;
 
 		string playerKey = GetPlayerKey_S(playerId);
@@ -395,21 +383,20 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 
 		bool locked = false;
-		if (!m_bUnlocked && m_sFactionKey != "")
+		if (!m_bUnlocked)
 		{
 			string playerKey = GetPlayerKey_S(playerId);
 			if (playerKey != "" && m_mGuids.Contains(playerKey))
 				locked = true;
 		}
 
-		playableController.SetDefenseRotationState_S(playerId, locked, m_sFactionKey);
+		playableController.SetDefenseRotationState_S(playerId, locked);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void Load()
 	{
 		m_mGuids.Clear();
-		m_sFactionKey = "";
 
 		PS_DefenseRotationConfig data = new PS_DefenseRotationConfig();
 		JsonLoadContext loadContext = new JsonLoadContext();
@@ -424,18 +411,16 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 		}
 
-		m_sFactionKey = data.FACTION;
 		foreach (string guid : data.GUIDS)
 			m_mGuids[guid] = true;
 
-		PrintFormat("[PS_DefenseRotation] LOADED faction=%1 locked=%2", m_sFactionKey, m_mGuids.Count());
+		PrintFormat("[PS_DefenseRotation] LOADED locked=%1", m_mGuids.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void Save()
 	{
 		PS_DefenseRotationConfig data = new PS_DefenseRotationConfig();
-		data.FACTION = m_sFactionKey;
 		foreach (string guid, bool _ : m_mGuids)
 			data.GUIDS.Insert(guid);
 
@@ -449,12 +434,10 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 class PS_DefenseRotationConfig: JsonApiStruct
 {
 	ref array<string> GUIDS = new array<string>;
-	string FACTION;
 
-	// BUG-112: the constructor must match the class name, otherwise RegV never runs and both fields drop out.
+	// BUG-112: the constructor must match the class name, otherwise RegV never runs and the field drops out.
 	void PS_DefenseRotationConfig()
 	{
 		RegV("GUIDS");
-		RegV("FACTION");
 	}
 }

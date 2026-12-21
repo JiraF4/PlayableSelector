@@ -1470,15 +1470,6 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		return manager.IsUnlocked();
 	}
 
-	FactionKey GetDefenseRotationFactionKey()
-	{
-		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
-		if (!manager)
-			return "";
-
-		return manager.GetFactionKey();
-	}
-
 	void PS_DefenseRotationInit_S()
 	{
 		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();

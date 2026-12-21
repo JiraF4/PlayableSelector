@@ -488,7 +488,7 @@ class PS_CharacterSelector : SCR_ButtonComponent
 		{
 			// Defense Rotation gets its own message; the balance branch below would say "Где баланс?".
 			if (!PS_PlayersHelper.IsAdminOrServer() && m_GameModeCoop && !m_GameModeCoop.IsDefenseRotationUnlocked() &&
-				m_PlayableControllerComponent.IsLocalPlayerDefenseRotationLocked(m_sFactionKey))
+				m_PlayableControllerComponent.IsLocalPlayerDefenseRotationLocked())
 			{
 				SCR_ChatPanelManager rotationChatManager = SCR_ChatPanelManager.GetInstance();
 				ChatCommandInvoker rotationInvoker = rotationChatManager.GetCommandInvoker("lmsg");
