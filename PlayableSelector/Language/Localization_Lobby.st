@@ -2824,8 +2824,8 @@ StringTable {
   CustomStringTableItem "{68B1C2D600000002}" {
    Id "PS-ContextAction_TransferSquadLeader"
    Target_en_us "Transfer squad leader"
-   Target_ru_ru "Передать КО отделения"
-   Target_uk_ua "Передати КО відділення"
+   Target_ru_ru "Передать командира отделения"
+   Target_uk_ua "Передати командира відділення"
    Modified 1797610000
    Author "Qualia"
    LastChanged "Qualia"
@@ -2859,9 +2859,9 @@ StringTable {
   }
   CustomStringTableItem "{68B1C2D600000006}" {
    Id "PS-Lobby_TransferLeaderHeader"
-   Target_en_us "%1 offers to transfer squad leader role by swapping slots."
-   Target_ru_ru "%1 предлагает передать вам роль КО отделения через обмен слотами."
-   Target_uk_ua "%1 пропонує передати вам роль КО відділення через обмін слотами."
+   Target_en_us "%1 offers to transfer squad leadership to you."
+   Target_ru_ru "%1 предлагает передать вам командование отделением."
+   Target_uk_ua "%1 пропонує передати вам командування відділенням."
    Modified 1797610000
    Author "Qualia"
    LastChanged "Qualia"
@@ -2904,9 +2904,9 @@ StringTable {
   }
   CustomStringTableItem "{68B1C2D60000000B}" {
    Id "PS-Lobby_SlotSwapIgnoreSender"
-   Target_en_us "Ignore further requests from this player"
-   Target_ru_ru "Больше не принимать запросы от этого игрока"
-   Target_uk_ua "Більше не приймати запити від цього гравця"
+   Target_en_us "Ignore requests from this player"
+   Target_ru_ru "Не принимать запросы от этого игрока"
+   Target_uk_ua "Не приймати запити від цього гравця"
    Modified 1797610000
    Author "Qualia"
    LastChanged "Qualia"
@@ -2923,8 +2923,8 @@ StringTable {
   CustomStringTableItem "{68B1C2D60000000D}" {
    Id "PS-Lobby_SlotSwapDecline"
    Target_en_us "Decline"
-   Target_ru_ru "Отказать"
-   Target_uk_ua "Відмовити"
+   Target_ru_ru "Отклонить"
+   Target_uk_ua "Відхилити"
    Modified 1797610000
    Author "Qualia"
    LastChanged "Qualia"
