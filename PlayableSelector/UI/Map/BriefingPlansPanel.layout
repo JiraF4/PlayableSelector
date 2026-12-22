@@ -1,0 +1,918 @@
+FrameWidgetClass {
+ Name "BriefingPlansRoot"
+ Slot FrameWidgetSlot "{6E4A7B2010000001}" {
+  Anchor 1 1 1 1
+  PositionX -490
+  OffsetLeft -490
+  PositionY -218
+  OffsetTop -218
+  SizeX 480
+  OffsetRight 10
+  SizeY 212
+  OffsetBottom 6
+ }
+ "Z Order" 60
+ "Ignore Cursor" 1
+ components {
+  PS_BriefingPlansPanel "{6E4A7B2010000002}" {
+  }
+ }
+ {
+  FrameWidgetClass "{6E4A7B2010000010}" {
+   Name "PlansWindow"
+   Slot FrameWidgetSlot "{6E4A7B2010000011}" {
+    Anchor 1 1 1 1
+    PositionX -480
+    OffsetLeft -480
+    PositionY -212
+    OffsetTop -212
+    SizeX 480
+    OffsetRight 0
+    SizeY 172
+    OffsetBottom 40
+   }
+   "Ignore Cursor" 0
+   {
+    BlurWidgetClass "{6E4A7B2010000012}" {
+     Name "WindowBlur"
+     Slot FrameWidgetSlot "{6E4A7B2010000013}" {
+      Anchor 0 0 1 1
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     "Ignore Cursor" 1
+     Intensity 0.3
+    }
+    ImageWidgetClass "{6E4A7B2010000014}" {
+     Name "WindowBackground"
+     Slot FrameWidgetSlot "{6E4A7B2010000015}" {
+      Anchor 0 0 1 1
+      OffsetLeft 0
+      OffsetTop 0
+      OffsetRight 0
+      OffsetBottom 0
+     }
+     Opacity 0.9
+     Color 0.007 0.012 0.014 0.9
+     "Ignore Cursor" 0
+    }
+    ImageWidgetClass "{6E4A7B2010000190}" {
+     Name "HeaderBackground"
+     Slot FrameWidgetSlot "{6E4A7B2010000191}" {
+      Anchor 0 0 1 0
+      PositionY 0
+      OffsetTop 0
+      SizeY 30
+      OffsetBottom -30
+     }
+     Color 0.007 0.012 0.014 1
+     "Ignore Cursor" 1
+    }
+    VerticalLayoutWidgetClass "{6E4A7B2010000016}" {
+     Name "WindowVLayout"
+     Slot FrameWidgetSlot "{6E4A7B2010000017}" {
+      Anchor 0 0 1 1
+      OffsetLeft 10
+      OffsetTop 6
+      OffsetRight 10
+      OffsetBottom 6
+     }
+     {
+      HorizontalLayoutWidgetClass "{6E4A7B2010000018}" {
+       Name "HeaderRow"
+       Slot LayoutSlot "{6E4A7B2010000019}" {
+        HorizontalAlign 3
+        Padding 0 0 0 3
+       }
+       {
+        TextWidgetClass "{6E4A7B201000001A}" {
+         Name "HeaderTitle"
+         Slot LayoutSlot "{6E4A7B201000001B}" {
+          HorizontalAlign 0
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+         }
+         Color 1 1 1 1
+         Text "#PS-Briefing_PlansHeader"
+         "Font Size" 17
+         "Min Font Size" 14
+         "Vertical Alignment" Center
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000102}" {
+         Name "CloseWindowSize"
+         Slot LayoutSlot "{6E4A7B201000001E}" {
+          VerticalAlign 1
+         }
+         AllowWidthOverride 1
+         WidthOverride 22
+         AllowHeightOverride 1
+         HeightOverride 22
+         {
+          ButtonWidgetClass "{6E4A7B201000001D}" {
+           Name "CloseWindowButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000103}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000101}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansClose"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000104}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000105}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000106}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000107}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000108}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000109}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "cancel"
+               Size 14 14
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      OverlayWidgetClass "{6E4A7B2010000021}" {
+       Name "ListContainer"
+       Slot LayoutSlot "{6E4A7B2010000022}" {
+        HorizontalAlign 3
+        SizeMode Fill
+        FillWeight 1
+        Padding 0 0 0 4
+       }
+       {
+        ImageWidgetClass "{6E4A7B2010000023}" {
+         Name "ListBackground"
+         Slot OverlayWidgetSlot "{6E4A7B2010000024}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+         }
+         Color 0 0 0 0.18
+        }
+        ScrollLayoutWidgetClass "{6E4A7B2010000025}" {
+         Name "PlansScroll"
+         Slot OverlayWidgetSlot "{6E4A7B2010000026}" {
+          HorizontalAlign 3
+          VerticalAlign 3
+          Padding 3 3 3 3
+         }
+         {
+          VerticalLayoutWidgetClass "{6E4A7B2010000027}" {
+           Name "PlansList"
+           Slot AlignableSlot "{6E4A7B2010000028}" {
+            HorizontalAlign 0
+            VerticalAlign 0
+           }
+          }
+         }
+        }
+        TextWidgetClass "{6E4A7B2010000029}" {
+         Name "EmptyListText"
+         Slot OverlayWidgetSlot "{6E4A7B201000002A}" {
+          HorizontalAlign 1
+          VerticalAlign 1
+         }
+         Color 0.65 0.68 0.72 1
+         Text "#PS-Briefing_PlansEmpty"
+         "Font Size" 13
+         "Min Font Size" 11
+         "Horizontal Alignment" Center
+         "Vertical Alignment" Center
+        }
+       }
+      }
+      HorizontalLayoutWidgetClass "{6E4A7B2010000040}" {
+       Name "ActionRow"
+       Slot LayoutSlot "{6E4A7B2010000041}" {
+        HorizontalAlign 3
+        Padding 0 0 0 3
+       }
+       {
+        ButtonWidgetClass "{6E4A7B2010000030}" : "{0022F0B45ADBC5AC}UI/layouts/WidgetLibrary/EditBox/WLib_EditBox.layout" {
+         Name "PlanNameEditBox"
+         Slot LayoutSlot "{6E4A7B2010000031}" {
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+          Padding 0 0 6 0
+         }
+         components {
+          SCR_EditBoxComponent "{547290FFBD5B33E9}" {
+           m_bUseLabel 0
+           m_fSizeWithoutLabel 28
+           m_bShowWriteIcon 1
+          }
+         }
+         {
+          VerticalLayoutWidgetClass "{5AA4D27F39EB2514}" {
+           Prefab "{5AA4D27F39EB2514}"
+           {
+            SizeLayoutWidgetClass "{5538C205B27B0F5D}" {
+             Prefab "{5538C205B27B0F5D}"
+             AllowHeightOverride 1
+             HeightOverride 28
+             {
+              OverlayWidgetClass "{55367D8E531FD623}" {
+               Prefab "{55367D8E531FD623}"
+               {
+                HorizontalLayoutWidgetClass "{55367D8E4592BC6E}" {
+                 Prefab "{55367D8E4592BC6E}"
+                 {
+                  OverlayWidgetClass "{5538C2059A570E94}" {
+                   Prefab "{5538C2059A570E94}"
+                   {
+                    HorizontalLayoutWidgetClass "{58D095EE846E2B93}" {
+                     Prefab "{58D095EE846E2B93}"
+                     {
+                      EditBoxWidgetClass "{5538C2058B18F877}" {
+                       Prefab "{5538C2058B18F877}"
+                       components {
+                        EditBoxFilterComponent "{5538D70DF38310BC}" {
+                         m_iCharacterLimit 48
+                        }
+                       }
+                       "Font Size" 14
+                       "Use placeholder text" 1
+                       "Placeholder color" 0.784 0.784 0.784 0.45
+                       "Placeholder text" "#PS-Briefing_PlansNamePlaceholder"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000112}" {
+         Name "SaveNewSize"
+         Slot LayoutSlot "{6E4A7B2010000043}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000042}" {
+           Name "SaveNewButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000113}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000111}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansSaveNew"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000114}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000115}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000116}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000117}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000118}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000119}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "save"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000122}" {
+         Name "OverwriteSize"
+         Slot LayoutSlot "{6E4A7B2010000045}" {
+          VerticalAlign 1
+          Padding 0 0 8 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000044}" {
+           Name "OverwriteButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000123}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000121}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansOverwrite"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000124}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000125}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000126}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000127}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000128}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000129}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "update"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000162}" {
+         Name "LoadLocalSize"
+         Slot LayoutSlot "{6E4A7B2010000053}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000052}" {
+           Name "LoadLocalButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000163}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000161}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansLoadLocal"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000164}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000165}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000166}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000167}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000168}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000169}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "getInCommand"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000172}" {
+         Name "PublishNetworkSize"
+         Slot LayoutSlot "{6E4A7B2010000055}" {
+          VerticalAlign 1
+          Padding 0 0 8 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000054}" {
+           Name "PublishNetworkButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000173}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000171}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansPublish"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000174}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000175}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000176}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000177}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000178}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000179}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "getOutCommand"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000132}" {
+         Name "CopyPlanSize"
+         Slot LayoutSlot "{6E4A7B2010000063}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000062}" {
+           Name "CopyPlanButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000133}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000131}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansCopy"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000134}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000135}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000136}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000137}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000138}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000139}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "copy"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000182}" {
+         Name "PastePlanSize"
+         Slot LayoutSlot "{6E4A7B2010000065}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000064}" {
+           Name "PastePlanButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000183}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000181}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.898 0.502 0.141 0.35
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.898 0.502 0.141 0.55
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansPaste"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000184}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000185}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000186}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000187}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000188}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000189}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "news"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+        SizeLayoutWidgetClass "{6E4A7B2010000142}" {
+         Name "DeletePlanSize"
+         Slot LayoutSlot "{6E4A7B2010000067}" {
+          VerticalAlign 1
+         }
+         AllowWidthOverride 1
+         WidthOverride 28
+         AllowHeightOverride 1
+         HeightOverride 28
+         {
+          ButtonWidgetClass "{6E4A7B2010000066}" {
+           Name "DeletePlanButton"
+           Slot SizeLayoutSlot "{6E4A7B2010000143}" {
+            HorizontalAlign 3
+            VerticalAlign 3
+           }
+           "Ignore Cursor" 0
+           Color 0 0 0 0
+           components {
+            PS_BriefingPlanIconButton "{6E4A7B2010000141}" {
+             m_BackgroundDefault 0 0 0 0
+             m_BackgroundHovered 0.82 0.22 0.22 0.45
+             m_BackgroundSelected 0 0 0 0
+             m_BackgroundClicked 0.82 0.22 0.22 0.65
+             m_bShowBorderOnFocus 0
+             m_sTooltipKey "#PS-Briefing_PlansDelete"
+            }
+           }
+           {
+            OverlayWidgetClass "{6E4A7B2010000144}" {
+             Slot ButtonWidgetSlot "{6E4A7B2010000145}" {
+              HorizontalAlign 3
+              VerticalAlign 3
+             }
+             "Ignore Cursor" 1
+             {
+              ImageWidgetClass "{6E4A7B2010000146}" {
+               Name "Background"
+               Slot OverlayWidgetSlot "{6E4A7B2010000147}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               "Ignore Cursor" 1
+               Color 0 0 0 0
+              }
+              ImageWidgetClass "{6E4A7B2010000148}" {
+               Name "Icon"
+               Slot OverlayWidgetSlot "{6E4A7B2010000149}" {
+                HorizontalAlign 1
+                VerticalAlign 1
+               }
+               "Ignore Cursor" 1
+               Color 0.94 0.94 0.94 1
+               Texture "{FDD5423E69D007F8}UI/Textures/Icons/icons_wrapperUI-128.imageset"
+               Image "trash"
+               Size 18 18
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+      TextWidgetClass "{6E4A7B2010000070}" {
+       Name "StatusText"
+       Slot LayoutSlot "{6E4A7B2010000071}" {
+        HorizontalAlign 3
+       }
+       Color 0.85 0.85 0.85 1
+       Text ""
+       "Font Size" 12
+       "Min Font Size" 11
+       "Vertical Alignment" Center
+       FontProperties FontProperties "{6E4A7B2010000072}" {
+        Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+       }
+      }
+     }
+    }
+   }
+  }
+  ButtonWidgetClass "{6E4A7B2010000080}" {
+   Name "PlansDockButton"
+   Slot FrameWidgetSlot "{6E4A7B2010000081}" {
+    Anchor 1 1 1 1
+    PositionX -240
+    OffsetLeft -240
+    PositionY -36
+    OffsetTop -36
+    SizeX 240
+    OffsetRight 0
+    SizeY 36
+    OffsetBottom 0
+   }
+   "Ignore Cursor" 0
+   Color 0 0 0 0
+   components {
+    SCR_ButtonBaseComponent "{6E4A7B2010000082}" {
+     m_BackgroundDefault 0 0 0 0
+     m_BackgroundHovered 1 1 1 0.08
+     m_BackgroundSelected 0 0 0 0
+     m_BackgroundClicked 1 1 1 0.14
+     m_bShowBorderOnFocus 0
+    }
+   }
+   {
+    OverlayWidgetClass "{6E4A7B2010000083}" {
+     Name "DockOverlay"
+     Slot ButtonWidgetSlot "{6E4A7B2010000084}" {
+      HorizontalAlign 3
+      VerticalAlign 3
+     }
+     "Ignore Cursor" 1
+     {
+      ImageWidgetClass "{6E4A7B2010000085}" {
+       Name "DockBackground"
+       Slot OverlayWidgetSlot "{6E4A7B2010000086}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       "Ignore Cursor" 1
+       Color 0.007 0.012 0.014 1
+      }
+      ImageWidgetClass "{6E4A7B2010000091}" {
+       Name "Background"
+       Slot OverlayWidgetSlot "{6E4A7B2010000092}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       "Ignore Cursor" 1
+       Color 0 0 0 0
+      }
+      HorizontalLayoutWidgetClass "{6E4A7B2010000089}" {
+       Name "DockHLayout"
+       Slot OverlayWidgetSlot "{6E4A7B201000008A}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+        Padding 10 0 10 0
+       }
+       "Ignore Cursor" 1
+       {
+        ImageWidgetClass "{6E4A7B201000008B}" {
+         Name "DockIcon"
+         Slot LayoutSlot "{6E4A7B201000008C}" {
+          VerticalAlign 1
+          Padding 0 0 8 0
+         }
+         "Ignore Cursor" 1
+         Color 0.9 0.9 0.9 1
+         Texture "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset"
+         Image "Map"
+         Size 18 18
+        }
+        TextWidgetClass "{6E4A7B201000008D}" {
+         Name "DockLabel"
+         Slot LayoutSlot "{6E4A7B201000008E}" {
+          VerticalAlign 1
+          SizeMode Fill
+          FillWeight 1
+         }
+         "Ignore Cursor" 1
+         Color 1 1 1 1
+         Text "#PS-Briefing_PlansButton"
+         "Font Size" 17
+         "Min Font Size" 14
+         "Vertical Alignment" Center
+        }
+        ImageWidgetClass "{6E4A7B201000008F}" {
+         Name "DockArrow"
+         Slot LayoutSlot "{6E4A7B2010000090}" {
+          VerticalAlign 1
+          Padding 6 0 0 0
+         }
+         "Ignore Cursor" 1
+         Color 0.85 0.85 0.85 1
+         Texture "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset"
+         Image "Unfold"
+         Size 16 16
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+  FrameWidgetClass "{6E4A7B2010000150}" {
+   Name "ButtonTooltip"
+   Slot FrameWidgetSlot "{6E4A7B2010000151}" {
+    Anchor 0 0 0 0
+    PositionX 0
+    PositionY 0
+    SizeX 160
+    SizeY 24
+    SizeToContent 1
+   }
+   "Z Order" 100
+   "Ignore Cursor" 1
+   {
+    OverlayWidgetClass "{6E4A7B2010000152}" {
+     Name "ButtonTooltipOverlay"
+     Slot FrameWidgetSlot "{6E4A7B2010000153}" {
+      SizeToContent 1
+     }
+     "Ignore Cursor" 1
+     {
+      ImageWidgetClass "{6E4A7B2010000154}" {
+       Name "ButtonTooltipBg"
+       Slot OverlayWidgetSlot "{6E4A7B2010000155}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.02 0.028 0.036 0.96
+       "Ignore Cursor" 1
+      }
+      ImageWidgetClass "{6E4A7B2010000159}" {
+       Name "ButtonTooltipAccent"
+       Slot OverlayWidgetSlot "{6E4A7B201000015A}" {
+        HorizontalAlign 3
+        VerticalAlign 0
+       }
+       Color 0.898 0.502 0.141 1
+       Size 24 2
+       "Ignore Cursor" 1
+      }
+      TextWidgetClass "{6E4A7B2010000156}" {
+       Name "ButtonTooltipText"
+       Slot OverlayWidgetSlot "{6E4A7B2010000157}" {
+        HorizontalAlign 1
+        VerticalAlign 1
+        Padding 8 5 8 4
+       }
+       Color 0.95 0.95 0.95 1
+       Text ""
+       "Font Size" 13
+       "Min Font Size" 12
+       "Ignore Cursor" 1
+       FontProperties FontProperties "{6E4A7B2010000158}" {
+        Font "{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

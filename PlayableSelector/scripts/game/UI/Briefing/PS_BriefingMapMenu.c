@@ -10,6 +10,7 @@ modded enum ChimeraMenuPreset : ScriptMenuPresetEnum
 class PS_BriefingMapMenu: ChimeraMenuBase
 {	
 	protected ResourceName m_rCurrentPlayableMapMarker = "{52CA8FF5F56C6F31}UI/Map/ManualMapMarkerBase.layout";
+	protected ResourceName m_rBriefingPlansLayout = "{6E4A7B2010000000}UI/Map/BriefingPlansPanel.layout";
 	PS_ManualMarkerComponent m_hPlayableMarkerComponent;
 	protected float m_fPlayerMarkerSize = 15;
 	
@@ -26,6 +27,8 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 	protected PS_GameModeHeader m_hGameModeHeader;
 	
 	protected Widget m_wSteps;
+	protected Widget m_wPlansPanel;
+	protected PS_BriefingPlansPanel m_hPlansPanel;
 	
 	// Faction-ready countdown (3-2-1), created programmatically during briefing
 	protected OverlayWidget m_wCountdownOverlay;
@@ -90,6 +93,10 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 		// Show current value if countdown already running
 		if (playableManager.m_iStartTimerCounter > 0)
 			OnStartTimerCounterChanged(playableManager.m_iStartTimerCounter);
+		
+		m_wPlansPanel = workspace.CreateWidgets(m_rBriefingPlansLayout, GetRootWidget());
+		if (m_wPlansPanel)
+			m_hPlansPanel = PS_BriefingPlansPanel.Cast(m_wPlansPanel.FindHandler(PS_BriefingPlansPanel));
 		
 		GetGame().GetCallqueue().CallLater(UpdateCycle, 0);
 	}
@@ -216,6 +223,17 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 		if (m_wCountdownOverlay)
 			m_wCountdownOverlay.RemoveFromHierarchy();
 		
+		if (m_hPlansPanel)
+		{
+			m_hPlansPanel.Destroy();
+			m_hPlansPanel = null;
+		}
+		if (m_wPlansPanel)
+		{
+			m_wPlansPanel.RemoveFromHierarchy();
+			m_wPlansPanel = null;
+		}
+		
 		if (m_MapEntity)
 			m_MapEntity.CloseMap();
 		
@@ -233,6 +251,9 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 	
 	void Update()
 	{
+		if (m_hPlansPanel)
+			m_hPlansPanel.RefreshAccess();
+
 		if (!m_hGameModeHeader)
 			return;
 
@@ -243,6 +264,8 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 	void Action_OnChatToggleAction()
 	{
 		if (!m_ChatPanel)
+			return;
+		if (m_hPlansPanel && m_hPlansPanel.IsTextInputFocused())
 			return;
 		
 		// Frame delay
@@ -257,6 +280,11 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 
 	void Action_Exit()
 	{
+		if (m_hPlansPanel && m_hPlansPanel.IsWindowOpen())
+		{
+			m_hPlansPanel.CloseWindow();
+			return;
+		}
 		// For some strange reason players all the time accidentally exit game, maybe jus open pause menu
 		//GameStateTransitions.RequestGameplayEndTransition();  
 		//Close();
@@ -269,6 +297,8 @@ class PS_BriefingMapMenu: ChimeraMenuBase
 	
 	void Action_SwitchVoiceChat()
 	{
+		if (m_hPlansPanel && m_hPlansPanel.IsTextInputFocused())
+			return;
 		m_wVoiceChatList.SetVisible(!m_wVoiceChatList.IsVisible());
 	}
 };

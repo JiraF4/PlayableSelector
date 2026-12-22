@@ -43,7 +43,7 @@ modded class SCR_MapMarkersUI
 
 	override void OnInputQuickMarkerMenu(float value, EActionTrigger reason)
 	{
-		if (!PS_CanLocalPlayerPlaceMarkers()) return;
+		if (!PS_CanLocalPlayerPlaceMarkers() || PS_BriefingPlansPanel.IsCursorOverActivePanel()) return;
 		SCR_MapEntity mapEntity = SCR_MapEntity.GetMapInstance(); if (!mapEntity) return;
 		mapEntity.GetMapCursorWorldPosition(m_fQuickMarkerWorldX, m_fQuickMarkerWorldY); m_bHasQuickMarkerPos = true;
 		SCR_MapMarkerMenuEntry entry = new SCR_MapMarkerMenuEntry(); entry.SetMarkerType(SCR_EMapMarkerType.PLACED_CUSTOM); PS_OnEntryPerformed(entry);
@@ -81,7 +81,7 @@ modded class SCR_MapMarkersUI
 
 	override void OnInputMapSelect(float value, EActionTrigger reason)
 	{
-		if (!PS_CanLocalPlayerPlaceMarkers() || (m_CursorModule && (m_CursorModule.GetCursorState() & SCR_MapCursorModule.STATE_POPUP_RESTRICTED) != 0) || m_EditBoxComp) return;
+		if (!PS_CanLocalPlayerPlaceMarkers() || PS_BriefingPlansPanel.IsCursorOverActivePanel() || (m_CursorModule && (m_CursorModule.GetCursorState() & SCR_MapCursorModule.STATE_POPUP_RESTRICTED) != 0) || m_EditBoxComp) return;
 		array<Widget> widgets = SCR_MapCursorModule.GetMapWidgetsUnderCursor();
 		if (widgets) foreach (Widget widget : widgets) { if (widget && SCR_MapMarkerWidgetComponent.Cast(widget.FindHandler(SCR_MapMarkerWidgetComponent))) { m_fLastClickTime = -float.MAX; super.OnInputMapSelect(value, reason); return; } }
 		if (!RegisterClickAndCheckDouble()) return;

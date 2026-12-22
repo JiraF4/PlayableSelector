@@ -1,0 +1,99 @@
+ButtonWidgetClass {
+ Name "PlanRowButton"
+ Slot LayoutSlot "{6E4A7B2020000001}" {
+  HorizontalAlign 0
+  Padding 0 0 0 2
+ }
+ Color 0 0 0 0
+ components {
+  PS_BriefingPlanRow "{6E4A7B2020000002}" {
+   m_BackgroundDefault 0 0 0 0
+   m_BackgroundHovered 1 1 1 0.08
+   m_BackgroundSelected 0.898 0.502 0.141 0.25
+   m_BackgroundSelectedHovered 0.898 0.502 0.141 0.35
+   m_BackgroundClicked 1 1 1 0.14
+   m_bShowBorderOnFocus 0
+  }
+ }
+ {
+  FrameWidgetClass "{6E4A7B2020000003}" {
+   Name "RowFrame"
+   Slot ButtonWidgetSlot "{6E4A7B2020000004}" {
+    HorizontalAlign 3
+    VerticalAlign 3
+   }
+   "Ignore Cursor" 1
+   {
+    ImageWidgetClass "{6E4A7B202000000F}" {
+     Name "Background"
+     Slot FrameWidgetSlot "{6E4A7B2020000010}" {
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 454
+      OffsetRight -454
+      SizeY 26
+      OffsetBottom -26
+     }
+     "Ignore Cursor" 1
+     Color 0 0 0 0
+    }
+    ImageWidgetClass "{6E4A7B2020000007}" {
+     Name "SelectionStripe"
+     Slot FrameWidgetSlot "{6E4A7B2020000008}" {
+      PositionX 0
+      OffsetLeft 0
+      PositionY 0
+      OffsetTop 0
+      SizeX 3
+      OffsetRight -3
+      SizeY 26
+      OffsetBottom -26
+     }
+     "Ignore Cursor" 1
+     Color 0.898 0.502 0.141 1
+    }
+    TextWidgetClass "{6E4A7B202000000B}" {
+     Name "PlanNameText"
+     Slot FrameWidgetSlot "{6E4A7B202000000C}" {
+      PositionX 12
+      OffsetLeft 12
+      PositionY 0
+      OffsetTop 0
+      SizeX 352
+      OffsetRight -364
+      SizeY 26
+      OffsetBottom -26
+     }
+     "Ignore Cursor" 1
+     Color 0.92 0.92 0.92 1
+     Text "Plan"
+     "Font Size" 14
+     "Min Font Size" 12
+     "Vertical Alignment" Center
+    }
+    TextWidgetClass "{6E4A7B202000000D}" {
+     Name "PlanCountsText"
+     Slot FrameWidgetSlot "{6E4A7B202000000E}" {
+      PositionX 372
+      OffsetLeft 372
+      PositionY 0
+      OffsetTop 0
+      SizeX 64
+      OffsetRight -436
+      SizeY 26
+      OffsetBottom -26
+     }
+     "Ignore Cursor" 1
+     Color 0.72 0.75 0.78 1
+     Text "0 / 0"
+     "Font Size" 13
+     "Min Font Size" 11
+     "Horizontal Alignment" Right
+     "Vertical Alignment" Center
+    }
+   }
+  }
+ }
+}

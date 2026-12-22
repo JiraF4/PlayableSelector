@@ -3009,5 +3009,275 @@ StringTable {
    Modified 1797610000
    Author "Qualia"
    LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000001}" {
+   Id "PS-Briefing_PlansButton"
+   Target_en_us "Saved plans"
+   Target_ru_ru "Сохранённые планы"
+   Target_uk_ua "Збережені плани"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000002}" {
+   Id "PS-Briefing_PlansHeader"
+   Target_en_us "Mission plans"
+   Target_ru_ru "Планы миссии"
+   Target_uk_ua "Плани місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000003}" {
+   Id "PS-Briefing_PlansEmpty"
+   Target_en_us "No saved plans for this mission"
+   Target_ru_ru "Нет сохранённых планов для этой миссии"
+   Target_uk_ua "Немає збережених планів для цієї місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000004}" {
+   Id "PS-Briefing_PlansNamePlaceholder"
+   Target_en_us "Plan name..."
+   Target_ru_ru "Название плана..."
+   Target_uk_ua "Назва плану..."
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000005}" {
+   Id "PS-Briefing_PlansDefaultName"
+   Target_en_us "Plan"
+   Target_ru_ru "План"
+   Target_uk_ua "План"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000006}" {
+   Id "PS-Briefing_PlansSaveNew"
+   Target_en_us "Save new"
+   Target_ru_ru "Сохранить новый"
+   Target_uk_ua "Зберегти новий"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000007}" {
+   Id "PS-Briefing_PlansOverwrite"
+   Target_en_us "Overwrite"
+   Target_ru_ru "Перезаписать"
+   Target_uk_ua "Перезаписати"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000008}" {
+   Id "PS-Briefing_PlansLoadLocal"
+   Target_en_us "Load locally"
+   Target_ru_ru "Загрузить локально"
+   Target_uk_ua "Завантажити локально"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000009}" {
+   Id "PS-Briefing_PlansPublish"
+   Target_en_us "Publish to network"
+   Target_ru_ru "Отправить в сеть"
+   Target_uk_ua "Надіслати в мережу"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000A}" {
+   Id "PS-Briefing_PlansCopy"
+   Target_en_us "Copy"
+   Target_ru_ru "Копировать"
+   Target_uk_ua "Копіювати"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000B}" {
+   Id "PS-Briefing_PlansPaste"
+   Target_en_us "Paste"
+   Target_ru_ru "Вставить"
+   Target_uk_ua "Вставити"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000C}" {
+   Id "PS-Briefing_PlansDelete"
+   Target_en_us "Delete"
+   Target_ru_ru "Удалить"
+   Target_uk_ua "Видалити"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000D}" {
+   Id "PS-Briefing_PlansStatusSaved"
+   Target_en_us "Saved: %1 markers, %2 lines"
+   Target_ru_ru "Сохранено: меток %1, линий %2"
+   Target_uk_ua "Збережено: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000E}" {
+   Id "PS-Briefing_PlansStatusDeleted"
+   Target_en_us "Plan deleted"
+   Target_ru_ru "План удалён"
+   Target_uk_ua "План видалено"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000F}" {
+   Id "PS-Briefing_PlansStatusLoadedLocal"
+   Target_en_us "Loaded locally: %1 markers, %2 lines"
+   Target_ru_ru "Загружено локально: меток %1, линий %2"
+   Target_uk_ua "Завантажено локально: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000010}" {
+   Id "PS-Briefing_PlansStatusPublished"
+   Target_en_us "Published: %1 markers, %2 lines"
+   Target_ru_ru "Отправлено: меток %1, линий %2"
+   Target_uk_ua "Надіслано: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000011}" {
+   Id "PS-Briefing_PlansStatusPublishedSkipped"
+   Target_en_us "Published: %1 markers, %2 lines (%3 skipped)"
+   Target_ru_ru "Отправлено: меток %1, линий %2 (пропущено %3)"
+   Target_uk_ua "Надіслано: міток %1, ліній %2 (пропущено %3)"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000012}" {
+   Id "PS-Briefing_PlansPublishProgress"
+   Target_en_us "Sending lines: %1 / %2..."
+   Target_ru_ru "Отправка линий: %1 / %2..."
+   Target_uk_ua "Надсилання ліній: %1 / %2..."
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000013}" {
+   Id "PS-Briefing_PlansStatusCopied"
+   Target_en_us "Plan copied to clipboard"
+   Target_ru_ru "План скопирован в буфер обмена"
+   Target_uk_ua "План скопійовано до буфера обміну"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000014}" {
+   Id "PS-Briefing_PlansStatusImported"
+   Target_en_us "Imported plan: %1"
+   Target_ru_ru "Импортирован план: %1"
+   Target_uk_ua "Імпортовано план: %1"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000015}" {
+   Id "PS-Briefing_PlansErrorNothingToSave"
+   Target_en_us "No own markers or lines to save"
+   Target_ru_ru "Нет своих меток или линий для сохранения"
+   Target_uk_ua "Немає власних міток або ліній для збереження"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000016}" {
+   Id "PS-Briefing_PlansErrorNoPermission"
+   Target_en_us "Only squad leaders and commanders can publish"
+   Target_ru_ru "Публиковать могут только КО и КС"
+   Target_uk_ua "Публікувати можуть лише КО та КС"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000017}" {
+   Id "PS-Briefing_PlansErrorNoFaction"
+   Target_en_us "Select a faction before publishing"
+   Target_ru_ru "Сначала выберите сторону"
+   Target_uk_ua "Спочатку оберіть сторону"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000018}" {
+   Id "PS-Briefing_PlansErrorMarkerLimit"
+   Target_en_us "Marker limit: %1 free, %2 in plan"
+   Target_ru_ru "Лимит меток: свободно %1, в плане %2"
+   Target_uk_ua "Ліміт міток: вільно %1, у плані %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000019}" {
+   Id "PS-Briefing_PlansErrorLineLimit"
+   Target_en_us "Line limit: %1 free, %2 in plan"
+   Target_ru_ru "Лимит линий: свободно %1, в плане %2"
+   Target_uk_ua "Ліміт ліній: вільно %1, у плані %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001A}" {
+   Id "PS-Briefing_PlansErrorClipboardEmpty"
+   Target_en_us "Clipboard is empty"
+   Target_ru_ru "Буфер обмена пуст"
+   Target_uk_ua "Буфер обміну порожній"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001B}" {
+   Id "PS-Briefing_PlansErrorInvalidJson"
+   Target_en_us "Invalid plan JSON in clipboard"
+   Target_ru_ru "Некорректный JSON плана в буфере"
+   Target_uk_ua "Некоректний JSON плану в буфері"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001C}" {
+   Id "PS-Briefing_PlansErrorWrongMission"
+   Target_en_us "Plan belongs to a different mission"
+   Target_ru_ru "План создан для другой миссии"
+   Target_uk_ua "План створено для іншої місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001D}" {
+   Id "PS-Briefing_PlansErrorEmptyPlan"
+   Target_en_us "Imported plan contains no markers or lines"
+   Target_ru_ru "В плане нет меток и линий"
+   Target_uk_ua "У плані немає міток та ліній"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
   } }
+  CustomStringTableItem "{6E4A7B203000001E}" {
+   Id "PS-Briefing_PlansClose"
+   Target_en_us "Close"
+   Target_ru_ru "Закрыть"
+   Target_uk_ua "Закрити"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
 }
