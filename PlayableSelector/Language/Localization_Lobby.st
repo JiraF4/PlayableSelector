@@ -3270,6 +3270,24 @@ StringTable {
    Modified 1797900000
    Author "Qualia"
    LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000017}" {
+   Id "PS-Lobby_SlotSwapChat"
+   Target_en_us "Slot swap: %1 with %2 -> %3"
+   Target_ru_ru "Обмен слотом: %1 с %2 на %3"
+   Target_uk_ua "Обмін слотом: %1 з %2 на %3"
+   Modified 1798000000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000018}" {
+   Id "PS-Lobby_SlotSwapChatFaction"
+   Target_en_us "Slot swap (%1): %2 with %3 -> %4"
+   Target_ru_ru "Обмен слотом (%1): %2 с %3 на %4"
+   Target_uk_ua "Обмін слотом (%1): %2 з %3 на %4"
+   Modified 1798000000
+   Author "Qualia"
+   LastChanged "Qualia"
   } }
   CustomStringTableItem "{6E4A7B203000001E}" {
    Id "PS-Briefing_PlansClose"

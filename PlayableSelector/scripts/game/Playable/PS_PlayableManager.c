@@ -2219,6 +2219,10 @@ class PS_PlayableManager : ScriptComponent
 		SwapPlayerPlayables_S(senderId, targetId);
 		NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapAccepted", targetId);
 		NotifySwapResult_S(targetId, "#PS-Lobby_SlotSwapAccepted", senderId);
+
+		PS_PlayableControllerComponent senderCtrl = GetSlotSwapController_S(senderId);
+		if (senderCtrl)
+			senderCtrl.SendSlotSwapChatAnnouncementOwner_S(targetId, expectedSenderPlayable, expectedTargetPlayable);
 	}
 
 	protected void ExpireSlotSwap_S(int requestId)

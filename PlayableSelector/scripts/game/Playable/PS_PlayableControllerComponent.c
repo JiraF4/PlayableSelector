@@ -1606,6 +1606,126 @@ class PS_PlayableControllerComponent : ScriptComponent
 		invoker.Invoke(null, formatted);
 	}
 
+	void SendSlotSwapChatAnnouncementOwner_S(int targetPlayerId, RplId oldSenderPlayableId, RplId newSenderPlayableId)
+	{
+		if (GetGame().GetPlayerController() == GetOwner())
+			RpcDo_SendSlotSwapChatAnnouncement(targetPlayerId, oldSenderPlayableId, newSenderPlayableId);
+		else
+			Rpc(RpcDo_SendSlotSwapChatAnnouncement, targetPlayerId, oldSenderPlayableId, newSenderPlayableId);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Owner)]
+	protected void RpcDo_SendSlotSwapChatAnnouncement(int targetPlayerId, RplId oldSenderPlayableId, RplId newSenderPlayableId)
+	{
+		PlayerController pc = PlayerController.Cast(GetOwner());
+		if (!pc)
+			pc = GetGame().GetPlayerController();
+		if (!pc)
+			return;
+
+		SCR_ChatComponent chatComp = SCR_ChatComponent.Cast(pc.FindComponent(SCR_ChatComponent));
+		if (!chatComp)
+			return;
+
+		int globalChannelId = FindGlobalChatChannelId(chatComp);
+		if (globalChannelId < 0)
+			return;
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return;
+
+		PS_PlayableContainer oldPlayable = playableManager.GetPlayableById(oldSenderPlayableId);
+		PS_PlayableContainer newPlayable = playableManager.GetPlayableById(newSenderPlayableId);
+		if (!oldPlayable || !newPlayable)
+			return;
+
+		string targetName = "";
+		if (targetPlayerId > 0)
+		{
+			targetName = PS_PlayersHelper.StripMarkup(playableManager.GetPlayerName(targetPlayerId));
+			if (targetName == "" && GetGame().GetPlayerManager())
+				targetName = PS_PlayersHelper.StripMarkup(GetGame().GetPlayerManager().GetPlayerName(targetPlayerId));
+		}
+		if (targetName == "")
+			targetName = targetPlayerId.ToString();
+
+		string oldSide = FormatSlotSwapChatSide(playableManager, oldSenderPlayableId, oldPlayable);
+		string newSide = FormatSlotSwapChatSide(playableManager, newSenderPlayableId, newPlayable);
+
+		FactionKey oldFactionKey = oldPlayable.GetFactionKey();
+		FactionKey newFactionKey = newPlayable.GetFactionKey();
+
+		string message;
+		if (oldFactionKey != "" && newFactionKey != "" && oldFactionKey != newFactionKey)
+		{
+			string factionName = newFactionKey;
+			SCR_Faction newFaction = newPlayable.GetFaction();
+			if (newFaction && newFaction.GetFactionName() != "")
+				factionName = WidgetManager.Translate(newFaction.GetFactionName());
+
+			message = WidgetManager.Translate("#PS-Lobby_SlotSwapChatFaction", factionName, oldSide, targetName, newSide);
+		}
+		else
+		{
+			message = WidgetManager.Translate("#PS-Lobby_SlotSwapChat", oldSide, targetName, newSide);
+		}
+
+		if (message != "")
+			chatComp.SendMessage(message, globalChannelId);
+	}
+
+	protected string FormatSlotSwapChatSide(PS_PlayableManager playableManager, RplId playableId, PS_PlayableContainer playable)
+	{
+		string slotName = "";
+		if (playable)
+		{
+			string rawSlotName = playable.GetName();
+			if (rawSlotName != "")
+				slotName = WidgetManager.Translate(rawSlotName);
+		}
+		if (slotName == "")
+		{
+			string roleName = playableManager.GetPlayableRoleName(playableId);
+			if (roleName != "")
+				slotName = WidgetManager.Translate(roleName);
+		}
+
+		string groupName = "";
+		SCR_AIGroup group = playableManager.GetPlayerGroupByPlayable(playableId);
+		if (group)
+			groupName = PS_GroupHelper.GetGroupFullName(group);
+
+		if (groupName != "" && slotName != "")
+			return groupName + " - " + slotName;
+		if (groupName != "")
+			return groupName;
+		return slotName;
+	}
+
+	protected int FindGlobalChatChannelId(SCR_ChatComponent chatComp)
+	{
+		ScriptedChatEntity chatEntity = ScriptedChatEntity.Cast(GetGame().GetChat());
+		if (!chatEntity)
+			return -1;
+
+		int fallbackId = -1;
+		int channelCount = chatEntity.GetChannelsCount();
+		for (int i = 0; i < channelCount; i++)
+		{
+			BaseChatChannel channel = chatEntity.GetChannel(i);
+			if (!channel || channel.Type() != BaseChatChannel || !channel.IsAvailable(chatComp))
+				continue;
+
+			int channelId = chatEntity.GetChannelId(channel);
+			if (channel.GetName() == "Global")
+				return channelId;
+			if (fallbackId < 0)
+				fallbackId = channelId;
+		}
+		return fallbackId;
+	}
+
 	// -------------------- Set ---------------------
 	void SetPlayerState(int playerId, PS_EPlayableControllerState state)
 	{
