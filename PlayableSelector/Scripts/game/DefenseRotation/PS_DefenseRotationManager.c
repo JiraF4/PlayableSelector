@@ -188,7 +188,25 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// Round end (BRIEFING -> GAME): the faction with strictly fewest slotted players becomes the locked one.
+	// Group factions by configured alliance when ready, falling back to individual FactionKey.
+	protected string PS_ResolveSideKey_S(FactionKey factionKey)
+	{
+		if (factionKey == "")
+			return "";
+
+		PS_AllianceManagerComponent allianceMgr = PS_AllianceManagerComponent.GetInstance();
+		if (allianceMgr && allianceMgr.IsReady())
+		{
+			string allianceId = allianceMgr.GetAllianceId(factionKey);
+			if (allianceId != "")
+				return "alliance:" + allianceId;
+		}
+
+		return "faction:" + factionKey;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	// Round end (BRIEFING -> GAME): the side (alliance or faction) with strictly fewest slotted players becomes the locked one.
 	void Snapshot_S()
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
@@ -199,19 +217,19 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 
 		array<PS_PlayableContainer> playableComponents = playableManager.GetPlayablesSorted();
-		map<FactionKey, int> counts = new map<FactionKey, int>();
+		map<string, int> counts = new map<string, int>();
 		foreach (PS_PlayableContainer playable : playableComponents)
 		{
 			if (playableManager.GetPlayerByPlayable(playable.GetRplId()) <= 0)
 				continue;
 
-			FactionKey factionKey = playable.GetFactionKey();
-			if (factionKey == "")
+			string sideKey = PS_ResolveSideKey_S(playable.GetFactionKey());
+			if (sideKey == "")
 				continue;
 
-			if (!counts.Contains(factionKey))
-				counts[factionKey] = 0;
-			counts[factionKey] = counts[factionKey] + 1;
+			if (!counts.Contains(sideKey))
+				counts[sideKey] = 0;
+			counts[sideKey] = counts[sideKey] + 1;
 		}
 
 		if (counts.Count() < 2)
@@ -219,19 +237,19 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			m_mGuids.Clear();
 			Save();
 			PushToPlayers();
-			PrintFormat("[PS_DefenseRotation] SNAPSHOT cleared: %1 playing faction(s)", counts.Count());
+			PrintFormat("[PS_DefenseRotation] SNAPSHOT cleared: %1 playing side(s)", counts.Count());
 			return;
 		}
 
 		int lowest = -1;
-		FactionKey minorityKey = "";
+		string minoritySideKey = "";
 		bool tie = false;
-		foreach (FactionKey factionKey, int count : counts)
+		foreach (string candidateSide, int count : counts)
 		{
 			if (lowest < 0 || count < lowest)
 			{
 				lowest = count;
-				minorityKey = factionKey;
+				minoritySideKey = candidateSide;
 				tie = false;
 			}
 			else if (count == lowest)
@@ -243,7 +261,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			m_mGuids.Clear();
 			Save();
 			PushToPlayers();
-			Print("[PS_DefenseRotation] SNAPSHOT cleared: factions tied by player count");
+			Print("[PS_DefenseRotation] SNAPSHOT cleared: sides tied by player count");
 			return;
 		}
 
@@ -251,7 +269,10 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		foreach (PS_PlayableContainer playable : playableComponents)
 		{
 			int playerId = playableManager.GetPlayerByPlayable(playable.GetRplId());
-			if (playerId <= 0 || playable.GetFactionKey() != minorityKey)
+			if (playerId <= 0)
+				continue;
+
+			if (PS_ResolveSideKey_S(playable.GetFactionKey()) != minoritySideKey)
 				continue;
 
 			string playerKey = GetPlayerKey_S(playerId);
@@ -263,7 +284,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 		Save();
 		PushToPlayers();
-		PrintFormat("[PS_DefenseRotation] SNAPSHOT locked=%1", m_mGuids.Count());
+		PrintFormat("[PS_DefenseRotation] SNAPSHOT minoritySide=%1 locked=%2", minoritySideKey, m_mGuids.Count());
 	}
 
 	//------------------------------------------------------------------------------------------------
