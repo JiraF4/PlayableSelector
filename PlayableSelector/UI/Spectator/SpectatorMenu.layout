@@ -622,6 +622,18 @@ FrameWidgetClass {
         }
        }
       }
+      ButtonWidgetClass "{7F3A9C1E4B820D11}" : "{08CF3B69CB1ACBC4}UI/layouts/WidgetLibrary/Buttons/WLib_NavigationButton.layout" {
+       Name "NavigationResetCamera"
+       Slot LayoutSlot "{7F3A9C1E4B820D12}" {
+        Padding 20 0 0 0
+       }
+       components {
+        SCR_InputButtonComponent "{5D346C3DD81D95CD}" {
+         m_sActionName "SpectatorResetCamera"
+         m_sLabel "#PS-Spectator_ResetCamera"
+        }
+       }
+      }
      }
     }
    }
@@ -1060,6 +1072,56 @@ FrameWidgetClass {
          "Font Size" 13
          "Min Font Size" 12
          Color 1 0.85 0.35 1
+         Wrap 1
+        }
+       }
+      }
+      HorizontalLayoutWidgetClass "{68B1C2D800000001}" {
+       Name "PS_StatusBodyPartsRow"
+       "Ignore Cursor" 1
+       Slot LayoutSlot "{68B1C2D800000002}" {
+        HorizontalAlign 3
+        Padding 0 0 0 5
+       }
+       {
+        SizeLayoutWidgetClass "{68B1C2D800000003}" {
+         Name "PS_StatusBodyPartsLabelWrap"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D800000004}" {
+          VerticalAlign 0
+          Padding 0 0 12 0
+         }
+         AllowWidthOverride 1
+         WidthOverride 108
+         Clipping True
+         {
+          TextWidgetClass "{68B1C2D800000005}" {
+           Name "PS_StatusBodyPartsLabel"
+           "Ignore Cursor" 1
+           Slot AlignableSlot "{68B1C2D800000006}" {
+            HorizontalAlign 0
+            VerticalAlign 0
+           }
+           Text "#PS_SpectatorStatus_BodyParts"
+           "Font Size" 13
+           "Min Font Size" 12
+           Color 0.88 0.88 0.88 1
+          }
+         }
+        }
+        RichTextWidgetClass "{68B1C2D800000007}" {
+         Name "PS_StatusBodyPartsValue"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D800000008}" {
+          VerticalAlign 0
+          SizeMode Fill
+          FillWeight 1
+         }
+         Text ""
+         "Font Size" 13
+         "Min Font Size" 12
+         "Line Spacing" 0.35
+         Color 0.94 0.94 0.94 1
          Wrap 1
         }
        }
@@ -2024,6 +2086,220 @@ FrameWidgetClass {
              "Font Size" 13
              "Min Font Size" 12
              Color 0.886 0.655 0.255 1
+            }
+           }
+          }
+         }
+        }
+        HorizontalLayoutWidgetClass "{68B1C2D900000001}" {
+         Name "PS_VehiclePartsRow"
+         "Ignore Cursor" 1
+         Slot LayoutSlot "{68B1C2D900000002}" {
+          HorizontalAlign 3
+          Padding 0 0 0 8
+         }
+         {
+          SizeLayoutWidgetClass "{68B1C2D900000003}" {
+           Name "PS_VehiclePartsLabelWrap"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{68B1C2D900000004}" {
+            VerticalAlign 1
+            Padding 0 0 12 0
+           }
+           AllowWidthOverride 1
+           WidthOverride 108
+           Clipping True
+           {
+            TextWidgetClass "{68B1C2D900000005}" {
+             Name "PS_VehiclePartsLabel"
+             "Ignore Cursor" 1
+             Slot AlignableSlot "{68B1C2D900000006}" {
+              HorizontalAlign 0
+              VerticalAlign 1
+             }
+             Text "#PS_SpectatorStatus_VehicleParts"
+             "Font Size" 13
+             "Min Font Size" 12
+             Color 0.88 0.88 0.88 1
+            }
+           }
+          }
+          HorizontalLayoutWidgetClass "{68B1C2D900000007}" {
+           Name "PS_VehiclePartsIcons"
+           "Ignore Cursor" 1
+           Slot LayoutSlot "{68B1C2D900000008}" {
+            VerticalAlign 1
+            SizeMode Fill
+            FillWeight 1
+           }
+           {
+            SizeLayoutWidgetClass "{68B1C2D900000010}" {
+             Name "PS_VehiclePartEngineWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000011}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000012}" {
+               Name "PS_VehiclePartEngine"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000013}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_engine_damage"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000020}" {
+             Name "PS_VehiclePartGearboxWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000021}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000022}" {
+               Name "PS_VehiclePartGearbox"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000023}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_gearbox"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000030}" {
+             Name "PS_VehiclePartWheelsWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000031}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000032}" {
+               Name "PS_VehiclePartWheels"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000033}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_wheel"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000040}" {
+             Name "PS_VehiclePartFuelWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000041}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000042}" {
+               Name "PS_VehiclePartFuel"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000043}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_fuel"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000050}" {
+             Name "PS_VehiclePartRotorMainWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000051}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000052}" {
+               Name "PS_VehiclePartRotorMain"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000053}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_rotor_main"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000060}" {
+             Name "PS_VehiclePartRotorRearWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000061}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000062}" {
+               Name "PS_VehiclePartRotorRear"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000063}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset"
+               Image "veh_rotor_rear"
+              }
+             }
+            }
+            SizeLayoutWidgetClass "{68B1C2D900000070}" {
+             Name "PS_VehiclePartFireWrap"
+             "Ignore Cursor" 1
+             Slot LayoutSlot "{68B1C2D900000071}" {
+              VerticalAlign 1
+              Padding 0 0 6 0
+             }
+             AllowWidthOverride 1
+             WidthOverride 22
+             AllowHeightOverride 1
+             HeightOverride 22
+             {
+              ImageWidgetClass "{68B1C2D900000072}" {
+               Name "PS_VehiclePartFire"
+               "Ignore Cursor" 1
+               Slot AlignableSlot "{68B1C2D900000073}" {
+                HorizontalAlign 3
+                VerticalAlign 3
+               }
+               Texture "{B9199157B90D6216}UI/Textures/InventoryIcons/Medical/Medical-icons.imageset"
+               Image "Wound-Fire_UI"
+              }
+             }
             }
            }
           }

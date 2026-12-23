@@ -3298,4 +3298,131 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+  CustomStringTableItem "{68B1C2D700000001}" {
+   Id "PS_SpectatorStatus_Fracture"
+   Target_en_us "Fracture"
+   Target_ru_ru "Перелом"
+   Target_uk_ua "Перелом"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000002}" {
+   Id "PS_SpectatorStatus_BodyParts"
+   Target_en_us "Injuries"
+   Target_ru_ru "Травмы"
+   Target_uk_ua "Травми"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000003}" {
+   Id "PS_SpectatorStatus_VehicleParts"
+   Target_en_us "Parts"
+   Target_ru_ru "Узлы"
+   Target_uk_ua "Вузли"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000004}" {
+   Id "PS_SpectatorStatus_BleedingShort"
+   Target_en_us "bleeding"
+   Target_ru_ru "кровь"
+   Target_uk_ua "кров"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000005}" {
+   Id "PS_SpectatorStatus_TourniquetShort"
+   Target_en_us "TQ"
+   Target_ru_ru "жгут"
+   Target_uk_ua "джгут"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000006}" {
+   Id "PS_SpectatorStatus_Head"
+   Target_en_us "Head"
+   Target_ru_ru "Голова"
+   Target_uk_ua "Голова"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000007}" {
+   Id "PS_SpectatorStatus_UpperTorso"
+   Target_en_us "Upper torso"
+   Target_ru_ru "Грудь"
+   Target_uk_ua "Груди"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000008}" {
+   Id "PS_SpectatorStatus_LowerTorso"
+   Target_en_us "Lower torso"
+   Target_ru_ru "Живот"
+   Target_uk_ua "Живіт"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D700000009}" {
+   Id "PS_SpectatorStatus_LeftArm"
+   Target_en_us "Left arm"
+   Target_ru_ru "Левая рука"
+   Target_uk_ua "Ліва рука"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D70000000A}" {
+   Id "PS_SpectatorStatus_RightArm"
+   Target_en_us "Right arm"
+   Target_ru_ru "Правая рука"
+   Target_uk_ua "Права рука"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D70000000B}" {
+   Id "PS_SpectatorStatus_LeftLeg"
+   Target_en_us "Left leg"
+   Target_ru_ru "Левая нога"
+   Target_uk_ua "Ліва нога"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D70000000C}" {
+   Id "PS_SpectatorStatus_RightLeg"
+   Target_en_us "Right leg"
+   Target_ru_ru "Правая нога"
+   Target_uk_ua "Права нога"
+   Modified 1798100000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{7F3A9C1E4B820D13}" {
+   Id "PS-Spectator_ResetCamera"
+   Target_en_us "Reset camera"
+   Target_fr_fr "Réinit. caméra"
+   Target_it_it "Ripristina camera"
+   Target_de_de "Kamera zurücksetzen"
+   Target_es_es "Restablecer cámara"
+   Target_cs_cz "Resetovat kameru"
+   Target_pl_pl "Resetuj kamerę"
+   Target_ru_ru "Сброс настр. камеры"
+   Target_ja_jp "カメラをリセット"
+   Target_ko_kr "카메라 초기화"
+   Target_pt_br "Redefinir câmera"
+   Target_zh_cn "重置相机"
+   Target_uk_ua "Скинути налашт. камери"
+   Modified 1798200000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
 }

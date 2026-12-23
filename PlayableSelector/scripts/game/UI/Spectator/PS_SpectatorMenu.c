@@ -9,6 +9,8 @@ class PS_SpectatorMenu: MenuBase
 	static const ResourceName SPECTATOR_PING_SOUND = "{C64C37176ED1AD1D}Sounds/Spectator/HonkSounds.acp";
 	protected static const ResourceName DAMAGE_STATE_ICON_LAYOUT = "{19A8157C2CA02EFB}UI/layouts/Damage/DamageStateIcon.layout";
 	protected static const ResourceName DAMAGE_STATE_CONFIG_PATH = "{01E150D909447632}Configs/Damage/DamageStateConfig.conf";
+	protected static const ResourceName VEHICLE_WRAPPER_IMAGESET = "{3262679C50EF4F01}UI/Textures/Icons/icons_wrapperUI.imageset";
+	protected static const ResourceName MEDICAL_ICONS_IMAGESET = "{B9199157B90D6216}UI/Textures/InventoryIcons/Medical/Medical-icons.imageset";
 	protected static const float STATUS_CONDITION_ICON_SIZE = 24.0;
 	protected static const float STATUS_TOOLTIP_OFFSET_X = 18.0;
 	protected static const float STATUS_TOOLTIP_OFFSET_Y = 8.0;
@@ -54,6 +56,7 @@ class PS_SpectatorMenu: MenuBase
 	
 	SCR_InputButtonComponent m_bNavigationSwitchSpectatorUI;
 	SCR_InputButtonComponent m_bNavigationSpectatorSettings;
+	SCR_InputButtonComponent m_bNavigationResetCamera;
 
 	protected ResourceName m_rPlayableIconPath = "{EE28CD1CBCAED99D}UI/Spectator/SpectatorPlayableIcon.layout";
 	protected FrameWidget m_wIconsFrame;
@@ -103,11 +106,16 @@ class PS_SpectatorMenu: MenuBase
 	protected Widget m_wStatusConditionsRow;
 	protected Widget m_wStatusConditionsIcons;
 	protected TextWidget m_wStatusConditionsText;
+	protected Widget m_wStatusBodyPartsRow;
+	protected RichTextWidget m_wStatusBodyPartsValue;
 	protected PS_SpectatorLabelIconCharacter m_StatusTooltipOwner;
 	protected ref array<ref SCR_DamageStateInfo> m_aDamageStateUiInfo = {};
 	protected ref array<EDamageType> m_aLastActiveDamageTypes = {};
 	protected int m_iLastConditionMode = -1;
 	protected bool m_bLastTooltipUnconscious = false;
+	protected bool m_bLastTooltipFractured = false;
+	protected string m_sLastStatusBodyPartsText;
+	protected int m_iLastStatusBodyPartsVisible = -1;
 	protected Widget m_wStatusFactionRow;
 	protected TextWidget m_wStatusFactionValue;
 	protected Widget m_wStatusWeaponsRow;
@@ -163,6 +171,21 @@ class PS_SpectatorMenu: MenuBase
 	protected TextWidget m_wVehicleFuelValue;
 	protected Widget m_wVehicleFuelFill;
 	protected Widget m_wVehicleFuelEmpty;
+	protected Widget m_wVehiclePartsRow;
+	protected Widget m_wVehiclePartEngineWrap;
+	protected ImageWidget m_wVehiclePartEngine;
+	protected Widget m_wVehiclePartGearboxWrap;
+	protected ImageWidget m_wVehiclePartGearbox;
+	protected Widget m_wVehiclePartWheelsWrap;
+	protected ImageWidget m_wVehiclePartWheels;
+	protected Widget m_wVehiclePartFuelWrap;
+	protected ImageWidget m_wVehiclePartFuel;
+	protected Widget m_wVehiclePartRotorMainWrap;
+	protected ImageWidget m_wVehiclePartRotorMain;
+	protected Widget m_wVehiclePartRotorRearWrap;
+	protected ImageWidget m_wVehiclePartRotorRear;
+	protected Widget m_wVehiclePartFireWrap;
+	protected ImageWidget m_wVehiclePartFire;
 	protected Widget m_wVehicleSuppliesRow;
 	protected TextWidget m_wVehicleSuppliesValue;
 	protected Widget m_wVehicleDriverRow;
@@ -194,6 +217,15 @@ class PS_SpectatorMenu: MenuBase
 	protected int m_iLastVehicleHeaderDestroyed = -1;
 	protected int m_iLastVehicleArmorPercent = -2;
 	protected int m_iLastVehicleFuelPercent = -2;
+	protected int m_iLastVehiclePartsVisible = -1;
+	protected int m_iLastVehiclePartEngine = -1;
+	protected int m_iLastVehiclePartGearbox = -1;
+	protected int m_iLastVehiclePartWheels = -1;
+	protected int m_iLastVehiclePartFuel = -1;
+	protected int m_iLastVehiclePartRotorMain = -1;
+	protected int m_iLastVehiclePartRotorRear = -1;
+	protected int m_iLastVehiclePartFire = -1;
+	protected int m_iLastVehicleGearboxHeli = -1;
 	protected string m_sLastVehicleSuppliesText;
 	protected int m_iLastVehicleSuppliesVisible = -1;
 	protected string m_sLastVehicleDriverText;
@@ -524,6 +556,8 @@ class PS_SpectatorMenu: MenuBase
 			m_wStatusConditionsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsRow");
 			m_wStatusConditionsIcons = m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsIcons");
 			m_wStatusConditionsText = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusConditionsText"));
+			m_wStatusBodyPartsRow = m_wStatusTooltip.FindAnyWidget("PS_StatusBodyPartsRow");
+			m_wStatusBodyPartsValue = RichTextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusBodyPartsValue"));
 			m_wStatusKillerRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillerRow");
 			m_wStatusKillerValue = TextWidget.Cast(m_wStatusTooltip.FindAnyWidget("PS_StatusKillerValue"));
 			m_wStatusKillWeaponRow = m_wStatusTooltip.FindAnyWidget("PS_StatusKillWeaponRow");
@@ -569,6 +603,21 @@ class PS_SpectatorMenu: MenuBase
 			m_wVehicleFuelValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelValue"));
 			m_wVehicleFuelFill = m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelFill");
 			m_wVehicleFuelEmpty = m_wVehicleTooltip.FindAnyWidget("PS_VehicleFuelEmpty");
+			m_wVehiclePartsRow = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartsRow");
+			m_wVehiclePartEngineWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartEngineWrap");
+			m_wVehiclePartEngine = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartEngine"));
+			m_wVehiclePartGearboxWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartGearboxWrap");
+			m_wVehiclePartGearbox = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartGearbox"));
+			m_wVehiclePartWheelsWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartWheelsWrap");
+			m_wVehiclePartWheels = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartWheels"));
+			m_wVehiclePartFuelWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartFuelWrap");
+			m_wVehiclePartFuel = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartFuel"));
+			m_wVehiclePartRotorMainWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartRotorMainWrap");
+			m_wVehiclePartRotorMain = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartRotorMain"));
+			m_wVehiclePartRotorRearWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartRotorRearWrap");
+			m_wVehiclePartRotorRear = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartRotorRear"));
+			m_wVehiclePartFireWrap = m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartFireWrap");
+			m_wVehiclePartFire = ImageWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehiclePartFire"));
 			m_wVehicleSuppliesRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleSuppliesRow");
 			m_wVehicleSuppliesValue = TextWidget.Cast(m_wVehicleTooltip.FindAnyWidget("PS_VehicleSuppliesValue"));
 			m_wVehicleDriverRow = m_wVehicleTooltip.FindAnyWidget("PS_VehicleDriverRow");
@@ -594,6 +643,14 @@ class PS_SpectatorMenu: MenuBase
 			m_bNavigationSpectatorSettings = SCR_InputButtonComponent.Cast(settingsNavButton.FindHandler(SCR_InputButtonComponent));
 			if (m_bNavigationSpectatorSettings)
 				m_bNavigationSpectatorSettings.m_OnClicked.Insert(Action_ToggleSpectatorSettings);
+		}
+
+		Widget resetCameraNavButton = GetRootWidget().FindAnyWidget("NavigationResetCamera");
+		if (resetCameraNavButton)
+		{
+			m_bNavigationResetCamera = SCR_InputButtonComponent.Cast(resetCameraNavButton.FindHandler(SCR_InputButtonComponent));
+			if (m_bNavigationResetCamera)
+				m_bNavigationResetCamera.m_OnClicked.Insert(Action_ResetCamera);
 		}
 
 		// by handler and not by name: embedding the panel in this layout renames its root
@@ -1098,6 +1155,8 @@ class PS_SpectatorMenu: MenuBase
 			m_hAlivePlayerList.GetOnShowDead().Remove(OnShowDeadChanged);
 		if (m_bNavigationSpectatorSettings)
 			m_bNavigationSpectatorSettings.m_OnClicked.Remove(Action_ToggleSpectatorSettings);
+		if (m_bNavigationResetCamera)
+			m_bNavigationResetCamera.m_OnClicked.Remove(Action_ResetCamera);
 
 		super.OnMenuClose();
 		
@@ -2191,6 +2250,9 @@ class PS_SpectatorMenu: MenuBase
 			m_aLastActiveDamageTypes.Clear();
 			m_iLastConditionMode = -1;
 			m_bLastTooltipUnconscious = false;
+			m_bLastTooltipFractured = false;
+			m_sLastStatusBodyPartsText = string.Empty;
+			m_iLastStatusBodyPartsVisible = -1;
 			m_bStatusDetailsFilled = false;
 			m_bLastTooltipDead = false;
 			m_iLastStatusTooltipMode = -1;
@@ -2224,6 +2286,9 @@ class PS_SpectatorMenu: MenuBase
 		m_aLastActiveDamageTypes.Clear();
 		m_iLastConditionMode = -1;
 		m_bLastTooltipUnconscious = false;
+		m_bLastTooltipFractured = false;
+		m_sLastStatusBodyPartsText = string.Empty;
+		m_iLastStatusBodyPartsVisible = -1;
 		m_bStatusDetailsFilled = false;
 		m_bLastTooltipDead = false;
 		m_iLastStatusTooltipMode = -1;
@@ -2278,6 +2343,46 @@ class PS_SpectatorMenu: MenuBase
 
 		stateUI.SetSize(STATUS_CONDITION_ICON_SIZE);
 		stateUI.SetVisuals(uiInfo);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddStatusFractureIcon_C()
+	{
+		if (m_DamageStateConfig && m_DamageStateConfig.GetFracturedStateUiInfo())
+		{
+			AddStatusConditionIcon_C(m_DamageStateConfig.GetFracturedStateUiInfo());
+			return;
+		}
+
+		if (!m_wStatusConditionsIcons)
+			return;
+
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		if (!ws)
+			return;
+
+		Widget iconWidget = ws.CreateWidgets(DAMAGE_STATE_ICON_LAYOUT, m_wStatusConditionsIcons);
+		if (!iconWidget)
+			return;
+
+		iconWidget.SetFlags(WidgetFlags.IGNORE_CURSOR);
+		SCR_DamageStateUIComponent stateUI = SCR_DamageStateUIComponent.Cast(iconWidget.FindHandler(SCR_DamageStateUIComponent));
+		if (stateUI)
+			stateUI.SetSize(STATUS_CONDITION_ICON_SIZE);
+
+		ImageWidget icon = ImageWidget.Cast(iconWidget.FindAnyWidget("Icon"));
+		if (icon)
+		{
+			icon.LoadImageFromSet(0, MEDICAL_ICONS_IMAGESET, "Bone-Fracture_UI");
+			icon.SetColor(Color.FromRGBA(226, 167, 65, 255));
+			icon.SetVisible(true);
+		}
+		ImageWidget outline = ImageWidget.Cast(iconWidget.FindAnyWidget("Outline"));
+		if (outline)
+			outline.SetColor(Color.FromRGBA(226, 167, 65, 255));
+		ImageWidget bg = ImageWidget.Cast(iconWidget.FindAnyWidget("Background"));
+		if (bg)
+			bg.SetColor(Color.FromRGBA(16, 12, 6, 255));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -2388,6 +2493,7 @@ class PS_SpectatorMenu: MenuBase
 		}
 
 		UpdateStatusConditions_C(damageManager, charDamageManager, controller, isDead);
+		UpdateStatusBodyParts_C(damageManager, charDamageManager, isDead);
 		UpdateStatusDetails_C(character, m_StatusTooltipOwner, isDead);
 
 		if (!m_wStatusTooltip.IsVisible())
@@ -2540,6 +2646,7 @@ class PS_SpectatorMenu: MenuBase
 			{
 				m_iLastConditionMode = 2;
 				m_bLastTooltipUnconscious = false;
+				m_bLastTooltipFractured = false;
 				m_aLastActiveDamageTypes.Clear();
 				ClearStatusConditionIcons_C();
 				AddStatusConditionIcon_C(deathUiInfo);
@@ -2559,6 +2666,7 @@ class PS_SpectatorMenu: MenuBase
 		}
 
 		bool isUnconscious = controller && controller.GetLifeState() == ECharacterLifeState.INCAPACITATED;
+		bool isFractured = charDamageManager && (charDamageManager.GetMovementDamage() > 0 || charDamageManager.GetAimingDamage() > 0);
 		array<EDamageType> activeTypes = {};
 		array<string> conditionLabels = {};
 
@@ -2568,6 +2676,14 @@ class PS_SpectatorMenu: MenuBase
 			if (m_DamageStateConfig && m_DamageStateConfig.GetUnconciousStateUiInfo() && !m_DamageStateConfig.GetUnconciousStateUiInfo().GetName().IsEmpty())
 				unconLabel = m_DamageStateConfig.GetUnconciousStateUiInfo().GetName();
 			conditionLabels.Insert(WidgetManager.Translate(unconLabel));
+		}
+
+		if (isFractured)
+		{
+			string fracLabel = "#PS_SpectatorStatus_Fracture";
+			if (m_DamageStateConfig && m_DamageStateConfig.GetFracturedStateUiInfo() && !m_DamageStateConfig.GetFracturedStateUiInfo().GetName().IsEmpty())
+				fracLabel = m_DamageStateConfig.GetFracturedStateUiInfo().GetName();
+			conditionLabels.Insert(WidgetManager.Translate(fracLabel));
 		}
 
 		if (damageManager)
@@ -2601,12 +2717,13 @@ class PS_SpectatorMenu: MenuBase
 			}
 		}
 
-		if (!isUnconscious && activeTypes.IsEmpty())
+		if (!isUnconscious && !isFractured && activeTypes.IsEmpty())
 		{
 			if (m_iLastConditionMode != 0)
 			{
 				m_iLastConditionMode = 0;
 				m_bLastTooltipUnconscious = false;
+				m_bLastTooltipFractured = false;
 				m_aLastActiveDamageTypes.Clear();
 				ClearStatusConditionIcons_C();
 			}
@@ -2614,7 +2731,7 @@ class PS_SpectatorMenu: MenuBase
 			return;
 		}
 
-		bool changed = (m_iLastConditionMode != 1) || (m_bLastTooltipUnconscious != isUnconscious) || (activeTypes.Count() != m_aLastActiveDamageTypes.Count());
+		bool changed = (m_iLastConditionMode != 1) || (m_bLastTooltipUnconscious != isUnconscious) || (m_bLastTooltipFractured != isFractured) || (activeTypes.Count() != m_aLastActiveDamageTypes.Count());
 		if (!changed)
 		{
 			for (int i = 0; i < activeTypes.Count(); i++)
@@ -2634,11 +2751,14 @@ class PS_SpectatorMenu: MenuBase
 			{
 				if (isUnconscious)
 					AddStatusConditionIcon_C(m_DamageStateConfig.GetUnconciousStateUiInfo());
+				if (isFractured)
+					AddStatusFractureIcon_C();
 				foreach (EDamageType dmgType : activeTypes)
 					AddStatusConditionIcon_C(m_DamageStateConfig.GetUiInfo(dmgType));
 			}
 			m_iLastConditionMode = 1;
 			m_bLastTooltipUnconscious = isUnconscious;
+			m_bLastTooltipFractured = isFractured;
 			m_aLastActiveDamageTypes.Copy(activeTypes);
 		}
 
@@ -2658,6 +2778,130 @@ class PS_SpectatorMenu: MenuBase
 			}
 		}
 		m_wStatusConditionsRow.SetVisible(true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string GetCharacterHitZoneGroupName_C(ECharacterHitZoneGroup group)
+	{
+		switch (group)
+		{
+			case ECharacterHitZoneGroup.HEAD: return WidgetManager.Translate("#PS_SpectatorStatus_Head");
+			case ECharacterHitZoneGroup.UPPERTORSO: return WidgetManager.Translate("#PS_SpectatorStatus_UpperTorso");
+			case ECharacterHitZoneGroup.LOWERTORSO: return WidgetManager.Translate("#PS_SpectatorStatus_LowerTorso");
+			case ECharacterHitZoneGroup.LEFTARM: return WidgetManager.Translate("#PS_SpectatorStatus_LeftArm");
+			case ECharacterHitZoneGroup.RIGHTARM: return WidgetManager.Translate("#PS_SpectatorStatus_RightArm");
+			case ECharacterHitZoneGroup.LEFTLEG: return WidgetManager.Translate("#PS_SpectatorStatus_LeftLeg");
+			case ECharacterHitZoneGroup.RIGHTLEG: return WidgetManager.Translate("#PS_SpectatorStatus_RightLeg");
+		}
+		return string.Empty;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateStatusBodyParts_C(DamageManagerComponent damageManager, SCR_CharacterDamageManagerComponent charDamageManager, bool isDead)
+	{
+		if (!m_wStatusBodyPartsRow)
+			return;
+
+		if (isDead || !damageManager)
+		{
+			if (m_iLastStatusBodyPartsVisible != 0)
+			{
+				m_iLastStatusBodyPartsVisible = 0;
+				m_wStatusBodyPartsRow.SetVisible(false);
+			}
+			return;
+		}
+
+		array<ECharacterHitZoneGroup> groups = {
+			ECharacterHitZoneGroup.HEAD,
+			ECharacterHitZoneGroup.UPPERTORSO,
+			ECharacterHitZoneGroup.LOWERTORSO,
+			ECharacterHitZoneGroup.LEFTARM,
+			ECharacterHitZoneGroup.RIGHTARM,
+			ECharacterHitZoneGroup.LEFTLEG,
+			ECharacterHitZoneGroup.RIGHTLEG
+		};
+
+		array<int> sev = {0, 0, 0, 0, 0, 0, 0};
+		array<bool> bleeding = {false, false, false, false, false, false, false};
+		array<bool> tourniquet = {false, false, false, false, false, false, false};
+
+		array<HitZone> hitZones = {};
+		damageManager.GetAllHitZones(hitZones);
+		foreach (HitZone hz : hitZones)
+		{
+			SCR_CharacterHitZone charHZ = SCR_CharacterHitZone.Cast(hz);
+			if (!charHZ)
+				continue;
+
+			int idx = groups.Find(charHZ.GetHitZoneGroup());
+			if (idx < 0)
+				continue;
+
+			EDamageState state = charHZ.GetDamageState();
+			if (state == EDamageState.DESTROYED)
+				sev[idx] = 2;
+			else if (state > EDamageState.DESTROYED && sev[idx] < 1)
+				sev[idx] = 1;
+
+			if (charHZ.GetDamageOverTime(EDamageType.BLEEDING) > 0)
+				bleeding[idx] = true;
+		}
+
+		string partsText;
+		for (int i = 0; i < 7; i++)
+		{
+			if (charDamageManager && charDamageManager.GetGroupTourniquetted(groups[i]))
+				tourniquet[i] = true;
+
+			if (sev[i] == 0 && !bleeding[i] && !tourniquet[i])
+				continue;
+
+			string partName = GetCharacterHitZoneGroupName_C(groups[i]);
+			if (partName.IsEmpty())
+				continue;
+
+			string tags;
+			if (bleeding[i])
+				tags = WidgetManager.Translate("#PS_SpectatorStatus_BleedingShort");
+			if (tourniquet[i])
+			{
+				string tqLabel = WidgetManager.Translate("#PS_SpectatorStatus_TourniquetShort");
+				if (tags.IsEmpty())
+					tags = tqLabel;
+				else
+					tags += ", " + tqLabel;
+			}
+			if (!tags.IsEmpty())
+				partName += " (" + tags + ")";
+
+			string colorTag;
+			if (sev[i] >= 2 || bleeding[i])
+				colorTag = "<color rgba=\"217,56,46,255\">";
+			else
+				colorTag = "<color rgba=\"226,167,65,255\">";
+
+			if (!partsText.IsEmpty())
+				partsText += ", ";
+			partsText += colorTag + partName + "</color>";
+		}
+
+		bool show = !partsText.IsEmpty();
+		int showInt = 0;
+		if (show)
+			showInt = 1;
+
+		if (m_iLastStatusBodyPartsVisible != showInt)
+		{
+			m_iLastStatusBodyPartsVisible = showInt;
+			m_wStatusBodyPartsRow.SetVisible(show);
+		}
+
+		if (show && m_wStatusBodyPartsValue && partsText != m_sLastStatusBodyPartsText)
+		{
+			m_sLastStatusBodyPartsText = partsText;
+			m_wStatusBodyPartsValue.SetText(partsText);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -2939,6 +3183,9 @@ class PS_SpectatorMenu: MenuBase
 			m_wStatusWeaponsRow.SetVisible(true);
 		}
 
+		if (!PS_SpectatorSettings.Get().ShowStatusTooltipBio)
+			return;
+
 		SCR_IdentityManagerComponent identityManager = SCR_IdentityManagerComponent.GetInstance();
 		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.GetEditableEntity(character);
 		int playerId = 0;
@@ -3016,7 +3263,7 @@ class PS_SpectatorMenu: MenuBase
 		}
 
 		// Bio
-		if (PS_SpectatorSettings.Get().ShowStatusTooltipBio && extIdentityComponent && m_wStatusBioBlock && m_wStatusBioValue)
+		if (extIdentityComponent && m_wStatusBioBlock && m_wStatusBioValue)
 		{
 			SCR_IdentityBio bio = extIdentityComponent.GetIdentityBio();
 			if (bio && !bio.GetBioText().IsEmpty())
@@ -3138,6 +3385,15 @@ class PS_SpectatorMenu: MenuBase
 		m_iLastVehicleHeaderDestroyed = -1;
 		m_iLastVehicleArmorPercent = -2;
 		m_iLastVehicleFuelPercent = -2;
+		m_iLastVehiclePartsVisible = -1;
+		m_iLastVehiclePartEngine = -1;
+		m_iLastVehiclePartGearbox = -1;
+		m_iLastVehiclePartWheels = -1;
+		m_iLastVehiclePartFuel = -1;
+		m_iLastVehiclePartRotorMain = -1;
+		m_iLastVehiclePartRotorRear = -1;
+		m_iLastVehiclePartFire = -1;
+		m_iLastVehicleGearboxHeli = -1;
 		m_sLastVehicleSuppliesText = string.Empty;
 		m_iLastVehicleSuppliesVisible = -1;
 		m_sLastVehicleDriverText = string.Empty;
@@ -3303,6 +3559,8 @@ class PS_SpectatorMenu: MenuBase
 				}
 			}
 
+			UpdateVehicleParts_C(vehicle, damageManager, isDestroyed);
+
 			// Compact mode shows vitals only (name + armor/fuel bars); supplies
 			// and compartments are extended-only.
 			bool extended = tooltipMode >= 2;
@@ -3412,6 +3670,151 @@ class PS_SpectatorMenu: MenuBase
 		if (!m_wVehicleTooltip.IsVisible())
 			m_wVehicleTooltip.SetVisible(true);
 		PositionVehicleTooltip_C(iconScreenPos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ApplyVehiclePartIcon_C(Widget wrap, ImageWidget icon, int newState, inout int cachedState)
+	{
+		if (newState == cachedState)
+			return;
+
+		cachedState = newState;
+		if (wrap)
+			wrap.SetVisible(newState > 0);
+		if (!icon || newState <= 0)
+			return;
+
+		if (newState >= 2)
+			icon.SetColor(Color.FromRGBA(217, 56, 46, 255));
+		else
+			icon.SetColor(Color.FromRGBA(226, 167, 65, 255));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateVehicleParts_C(Vehicle vehicle, DamageManagerComponent damageManager, bool isDestroyed)
+	{
+		if (!m_wVehiclePartsRow)
+			return;
+
+		int engineState = 0;
+		int gearboxState = 0;
+		int wheelsState = 0;
+		int fuelState = 0;
+		int rotorMainState = 0;
+		int rotorRearState = 0;
+		int fireState = 0;
+
+		if (!isDestroyed && vehicle && damageManager)
+		{
+			bool isHeli = SCR_HelicopterControllerComponent.Cast(vehicle.FindComponent(SCR_HelicopterControllerComponent)) != null;
+			int isHeliInt = 0;
+			if (isHeli)
+				isHeliInt = 1;
+			if (m_wVehiclePartGearbox && m_iLastVehicleGearboxHeli != isHeliInt)
+			{
+				m_iLastVehicleGearboxHeli = isHeliInt;
+				if (isHeli)
+					m_wVehiclePartGearbox.LoadImageFromSet(0, VEHICLE_WRAPPER_IMAGESET, "veh_gearbox_helicopter");
+				else
+					m_wVehiclePartGearbox.LoadImageFromSet(0, VEHICLE_WRAPPER_IMAGESET, "veh_gearbox");
+			}
+
+			if (damageManager.IsDamagedOverTime(EDamageType.FIRE))
+				fireState = 2;
+
+			SCR_VehicleDamageManagerComponent vehDmgMgr = SCR_VehicleDamageManagerComponent.Cast(damageManager);
+			if (vehDmgMgr && (vehDmgMgr.m_eVehicleFireState != SCR_ESecondaryExplosionScale.NONE || vehDmgMgr.m_eFuelTankFireState != SCR_ESecondaryExplosionScale.NONE || vehDmgMgr.m_eSuppliesFireState != SCR_ESecondaryExplosionScale.NONE))
+				fireState = 2;
+
+			CarControllerComponent carCtrl = CarControllerComponent.Cast(vehicle.FindComponent(CarControllerComponent));
+			if (carCtrl && carCtrl.GetEngineDrowned())
+				engineState = 2;
+
+			array<HitZone> hitZones = {};
+			damageManager.GetAllHitZonesInHierarchy(hitZones);
+			foreach (HitZone hz : hitZones)
+			{
+				if (!hz)
+					continue;
+
+				SCR_WheelHitZone wheelHZ = SCR_WheelHitZone.Cast(hz);
+				if (wheelHZ && wheelHZ.GetWheelIndex() < 0)
+					continue;
+
+				int hzState = 0;
+				if (hz.GetDamageOverTime(EDamageType.FIRE) > 0)
+				{
+					hzState = 2;
+					fireState = 2;
+				}
+				else
+				{
+					EDamageState dmgState = hz.GetDamageState();
+					if (dmgState == EDamageState.DESTROYED)
+						hzState = 2;
+					else if (dmgState > EDamageState.DESTROYED)
+						hzState = 1;
+				}
+
+				if (hzState == 0)
+					continue;
+
+				EHitZoneGroup group = EHitZoneGroup.VIRTUAL;
+				SCR_HitZone scrHZ = SCR_HitZone.Cast(hz);
+				if (scrHZ)
+					group = scrHZ.GetHitZoneGroup();
+
+				if (SCR_EngineHitZone.Cast(hz) || group == EVehicleHitZoneGroup.ENGINE)
+				{
+					if (hzState > engineState)
+						engineState = hzState;
+				}
+				else if (SCR_GearboxHitZone.Cast(hz) || group == EVehicleHitZoneGroup.DRIVE_TRAIN)
+				{
+					if (hzState > gearboxState)
+						gearboxState = hzState;
+				}
+				else if (wheelHZ || group == EVehicleHitZoneGroup.WHEELS)
+				{
+					if (hzState > wheelsState)
+						wheelsState = hzState;
+				}
+				else if (SCR_FuelHitZone.Cast(hz) || group == EVehicleHitZoneGroup.FUEL_TANKS)
+				{
+					if (hzState > fuelState)
+						fuelState = hzState;
+				}
+				else if (group == EVehicleHitZoneGroup.TAIL_ROTOR)
+				{
+					if (hzState > rotorRearState)
+						rotorRearState = hzState;
+				}
+				else if (SCR_RotorHitZone.Cast(hz) || group == EVehicleHitZoneGroup.ROTOR_ASSEMBLY)
+				{
+					if (hzState > rotorMainState)
+						rotorMainState = hzState;
+				}
+			}
+		}
+
+		bool showRow = (engineState > 0) || (gearboxState > 0) || (wheelsState > 0) || (fuelState > 0) || (rotorMainState > 0) || (rotorRearState > 0) || (fireState > 0);
+		int showRowInt = 0;
+		if (showRow)
+			showRowInt = 1;
+
+		if (m_iLastVehiclePartsVisible != showRowInt)
+		{
+			m_iLastVehiclePartsVisible = showRowInt;
+			m_wVehiclePartsRow.SetVisible(showRow);
+		}
+
+		ApplyVehiclePartIcon_C(m_wVehiclePartEngineWrap, m_wVehiclePartEngine, engineState, m_iLastVehiclePartEngine);
+		ApplyVehiclePartIcon_C(m_wVehiclePartGearboxWrap, m_wVehiclePartGearbox, gearboxState, m_iLastVehiclePartGearbox);
+		ApplyVehiclePartIcon_C(m_wVehiclePartWheelsWrap, m_wVehiclePartWheels, wheelsState, m_iLastVehiclePartWheels);
+		ApplyVehiclePartIcon_C(m_wVehiclePartFuelWrap, m_wVehiclePartFuel, fuelState, m_iLastVehiclePartFuel);
+		ApplyVehiclePartIcon_C(m_wVehiclePartRotorMainWrap, m_wVehiclePartRotorMain, rotorMainState, m_iLastVehiclePartRotorMain);
+		ApplyVehiclePartIcon_C(m_wVehiclePartRotorRearWrap, m_wVehiclePartRotorRear, rotorRearState, m_iLastVehiclePartRotorRear);
+		ApplyVehiclePartIcon_C(m_wVehiclePartFireWrap, m_wVehiclePartFire, fireState, m_iLastVehiclePartFire);
 	}
 
 	//------------------------------------------------------------------------------------------------
