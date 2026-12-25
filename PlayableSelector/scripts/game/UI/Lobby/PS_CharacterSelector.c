@@ -20,6 +20,9 @@ class PS_CharacterSelector : SCR_ButtonComponent
 	// Const
 	protected ResourceName m_sUIWrapper = "{2EFEA2AF1F38E7F0}UI/Textures/Icons/icons_wrapperUI-64.imageset";
 	const static ResourceName IMAGESET_PS = "{F3A9B47F55BE8D2B}UI/Textures/Icons/PS_Atlas_x64.imageset";
+	protected static const int PS_LOBBY_WARNING_COOLDOWN_MS = 3000;
+	protected static bool s_bHasLobbyWarningTick;
+	protected static int s_iLastLobbyWarningTickMs;
 	
 	protected ref Color m_DefaultColor = Color.White;
 	protected ref Color m_AdminColor = Color.FromInt(0xfff2a34b);
@@ -490,8 +493,6 @@ class PS_CharacterSelector : SCR_ButtonComponent
 			if (!PS_PlayersHelper.IsAdminOrServer() && m_GameModeCoop && !m_GameModeCoop.IsDefenseRotationUnlocked() &&
 				m_PlayableControllerComponent.IsLocalPlayerDefenseRotationLocked())
 			{
-				SCR_ChatPanelManager rotationChatManager = SCR_ChatPanelManager.GetInstance();
-				ChatCommandInvoker rotationInvoker = rotationChatManager.GetCommandInvoker("lmsg");
 				int cooldownMs = m_GameModeCoop.GetDefenseRotationCooldownMs();
 				string rotationMsg;
 				if (cooldownMs > 0)
@@ -503,7 +504,7 @@ class PS_CharacterSelector : SCR_ButtonComponent
 				{
 					rotationMsg = "#PS-Lobby_DefenseRotationLocked";
 				}
-				rotationInvoker.Invoke(null, rotationMsg);
+				PS_ShowLobbyWarning_C(rotationMsg);
 				SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FAIL");
 				m_CoopLobby.SetPreviewPlayable(m_iPlayableId, true);
 				return;
@@ -511,9 +512,7 @@ class PS_CharacterSelector : SCR_ButtonComponent
 
 			if (!CanJoinFaction())
 			{
-				SCR_ChatPanelManager chatPanelManager = SCR_ChatPanelManager.GetInstance();
-				ChatCommandInvoker invoker = chatPanelManager.GetCommandInvoker("lmsg");
-				invoker.Invoke(null, "Где баланс?");
+				PS_ShowLobbyWarning_C("Где баланс?");
 				m_CoopLobby.SetPreviewPlayable(m_iPlayableId, true);
 				return;
 			}
@@ -683,6 +682,29 @@ class PS_CharacterSelector : SCR_ButtonComponent
 		}
 	}
 	
+	// --------------------------------------------------------------------------------------------------------------------------------
+	static void PS_ShowLobbyWarning_C(string message, int cooldownMs = PS_LOBBY_WARNING_COOLDOWN_MS)
+	{
+		if (message == "")
+			return;
+
+		int now = System.GetTickCount();
+		if (s_bHasLobbyWarningTick && (now - s_iLastLobbyWarningTickMs) < cooldownMs)
+			return;
+
+		SCR_ChatPanelManager chatPanelManager = SCR_ChatPanelManager.GetInstance();
+		if (!chatPanelManager)
+			return;
+
+		ChatCommandInvoker invoker = chatPanelManager.GetCommandInvoker("lmsg");
+		if (!invoker)
+			return;
+
+		s_bHasLobbyWarningTick = true;
+		s_iLastLobbyWarningTickMs = now;
+		invoker.Invoke(null, message);
+	}
+
 	// --------------------------------------------------------------------------------------------------------------------------------
 	bool CanJoinFaction()
 	{
