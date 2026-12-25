@@ -32,6 +32,14 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("1", uiwidget: UIWidgets.CheckBox, "Additionally allow squad-leader slot kick during the Briefing stage.", category: "Reforger Lobby")]
 	protected bool m_bSquadLeaderKickSlotOnBriefing;
 
+	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Announce completed lobby slot swaps in global text chat.", category: "Reforger Lobby")]
+	protected bool m_bAnnounceSlotSwapInChat;
+
+	bool GetAnnounceSlotSwapInChat()
+	{
+		return m_bAnnounceSlotSwapInChat;
+	}
+
 	//! May a squad leader kick a squadmate's slot in the given lobby phase under current game-mode settings?
 	bool CanLeaderReleaseInState(SCR_EGameModeState state)
 	{
@@ -534,6 +542,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		invoker.Insert(StageTimerPause_Callback);
 		invoker = chatPanelManager.GetCommandInvoker("timer");
 		invoker.Insert(StageTimerSet_Callback);
+		invoker = chatPanelManager.GetCommandInvoker("drclear");
+		invoker.Insert(DefenseRotationClear_Callback);
 	}
 	
 	
@@ -724,6 +734,20 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
 		if (playableController)
 			playableController.StageTimerStart();
+	}
+
+	void DefenseRotationClear_Callback(SCR_ChatPanel panel, string data)
+	{
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playerController)
+			return;
+
+		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
+		if (playableController)
+			playableController.ClearDefenseRotation();
 	}
 
 	void StageTimerPause_Callback(SCR_ChatPanel panel, string data)
@@ -2099,6 +2123,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				StartGame();
 				break;
 			case SCR_EGameModeState.GAME:
+				if (m_bDefenseRotation)
+					PS_DefenseRotationSnapshot_S();
 				SetGameModeState(SCR_EGameModeState.DEBRIEFING);
 				break;
 			case SCR_EGameModeState.DEBRIEFING:
@@ -2115,9 +2141,6 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_iReconnectTime = m_iReconnectTimeAfterBriefing;
 		if (m_bReserveSlots)
 			ReserveSlots();
-
-		if (m_bDefenseRotation)
-			PS_DefenseRotationSnapshot_S();
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		// Delete admin-closed (-2) characters and locked vehicles IMMEDIATELY at the

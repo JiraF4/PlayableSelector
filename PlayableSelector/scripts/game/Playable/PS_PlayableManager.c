@@ -2220,9 +2220,13 @@ class PS_PlayableManager : ScriptComponent
 		NotifySwapResult_S(senderId, "#PS-Lobby_SlotSwapAccepted", targetId);
 		NotifySwapResult_S(targetId, "#PS-Lobby_SlotSwapAccepted", senderId);
 
-		PS_PlayableControllerComponent senderCtrl = GetSlotSwapController_S(senderId);
-		if (senderCtrl)
-			senderCtrl.SendSlotSwapChatAnnouncementOwner_S(targetId, expectedSenderPlayable, expectedTargetPlayable);
+		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (gameMode && gameMode.GetAnnounceSlotSwapInChat())
+		{
+			PS_PlayableControllerComponent senderCtrl = GetSlotSwapController_S(senderId);
+			if (senderCtrl)
+				senderCtrl.SendSlotSwapChatAnnouncementOwner_S(targetId, expectedSenderPlayable, expectedTargetPlayable);
+		}
 	}
 
 	protected void ExpireSlotSwap_S(int requestId)
