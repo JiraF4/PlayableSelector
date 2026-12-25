@@ -336,6 +336,27 @@ class PS_PlayableControllerComponent : ScriptComponent
 			stageTimer.Start_S();
 	}
 
+	void ClearDefenseRotation()
+	{
+		Rpc(RpcAsk_ClearDefenseRotation);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	void RpcAsk_ClearDefenseRotation()
+	{
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=ClearDefenseRotation", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()));
+			return;
+		}
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.Clear_S();
+	}
+
 	void StageTimerSet(int seconds, bool isRelative)
 	{
 		Rpc(RpcAsk_StageTimerSet, seconds, isRelative);
