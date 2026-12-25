@@ -12,6 +12,8 @@ class PS_DefenseRotationManagerClass : SCR_BaseGameModeComponentClass
 class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 {
 	static const string PS_DEFENSE_ROTATION_FILE = "$profile:PS_DefenseRotation.json";
+	// Logical game day rolls over at 06:00 server local time so late-night rounds stay linked while the next day starts clean.
+	static const int PS_DEFENSE_ROTATION_RESET_HOUR = 6;
 
 	// True once the cooldown elapsed; stays false permanently when m_iCooldownMs <= 0.
 	// The deadline itself is never replicated: GetGame().GetTime() is per-machine (why QTvT's cooldown died).
@@ -206,7 +208,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// Round end (BRIEFING -> GAME): the side (alliance or faction) with strictly fewest slotted players becomes the locked one.
+	// Round end (GAME -> DEBRIEFING): the side (alliance or faction) with strictly fewest slotted players becomes the locked one.
 	void Snapshot_S()
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
@@ -326,6 +328,21 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	void Clear_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		CancelTimer();
+		m_mGuids.Clear();
+		m_bUnlocked = false;
+		Replication.BumpMe();
+		Save();
+		PushUnlockToPlayers();
+		Print("[PS_DefenseRotation] CLEARED manually by admin");
+	}
+
+	//------------------------------------------------------------------------------------------------
 	// FIX (TIMER LEAK): the callqueue survives the game mode entity, so the pending unlock must be dropped.
 	void CancelTimer()
 	{
@@ -415,6 +432,32 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	// Returns the logical game day as YYYYMMDD, treating hours before PS_DEFENSE_ROTATION_RESET_HOUR as the previous day.
+	protected int GetCurrentGameDay_S()
+	{
+		int year, month, day, hour, minute, second;
+		System.GetYearMonthDay(year, month, day);
+		System.GetHourMinuteSecond(hour, minute, second);
+
+		if (hour < PS_DEFENSE_ROTATION_RESET_HOUR)
+		{
+			day = day - 1;
+			if (day < 1)
+			{
+				month = month - 1;
+				if (month < 1)
+				{
+					month = 12;
+					year = year - 1;
+				}
+				day = SCR_DateTimeHelper.GetMaxDayFromMonth(month, year);
+			}
+		}
+
+		return year * 10000 + month * 100 + day;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void Load()
 	{
 		m_mGuids.Clear();
@@ -432,16 +475,26 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			return;
 		}
 
+		int currentGameDay = GetCurrentGameDay_S();
+		if (data.GAME_DAY != currentGameDay)
+		{
+			PrintFormat("[PS_DefenseRotation] saved list expired (savedDay=%1 currentDay=%2), starting fresh",
+				data.GAME_DAY, currentGameDay);
+			Save();
+			return;
+		}
+
 		foreach (string guid : data.GUIDS)
 			m_mGuids[guid] = true;
 
-		PrintFormat("[PS_DefenseRotation] LOADED locked=%1", m_mGuids.Count());
+		PrintFormat("[PS_DefenseRotation] LOADED locked=%1 gameDay=%2", m_mGuids.Count(), currentGameDay);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	void Save()
 	{
 		PS_DefenseRotationConfig data = new PS_DefenseRotationConfig();
+		data.GAME_DAY = GetCurrentGameDay_S();
 		foreach (string guid, bool _ : m_mGuids)
 			data.GUIDS.Insert(guid);
 
@@ -454,11 +507,13 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 class PS_DefenseRotationConfig: JsonApiStruct
 {
+	int GAME_DAY = 0;
 	ref array<string> GUIDS = new array<string>;
 
 	// BUG-112: the constructor must match the class name, otherwise RegV never runs and the field drops out.
 	void PS_DefenseRotationConfig()
 	{
+		RegV("GAME_DAY");
 		RegV("GUIDS");
 	}
 }
