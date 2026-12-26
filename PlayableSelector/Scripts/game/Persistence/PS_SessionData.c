@@ -184,7 +184,7 @@ class PS_SessionSerializer : ScriptedStateSerializer
 			if (!playerGroup)
 				continue;
 
-			SCR_AIGroup playableGroup = playerGroup.GetSlave();
+			SCR_AIGroup playableGroup = playerGroup.m_BotsGroup;
 			if (!playableGroup)
 				continue;
 

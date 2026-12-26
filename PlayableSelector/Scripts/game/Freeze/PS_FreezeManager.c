@@ -249,6 +249,9 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 		if (Replication.IsServer())
 			ResolveEffectiveShootingForbidden_S();
 
+		if (!System.IsConsoleApp())
+			GetGame().GetCallqueue().Call(UpdateHUD_C);
+
 		SetEventMask(owner, EntityEvent.FRAME);
 	}
 
@@ -294,6 +297,15 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 		if (Replication.IsServer() && m_VehicleHold && (m_bHardFreeze || m_VehicleHold.HasPinnedVehicles()))
 		{
 			m_VehicleHold.Tick_S();
+		}
+
+		if (!System.IsConsoleApp())
+		{
+			if (m_bHardFreeze || (m_eFreezePhase != PS_EFreezePhase.FINISHED && m_eFreezePhase != PS_EFreezePhase.NOT_STARTED))
+			{
+				if (!m_hFreezeTimeCounter || !m_hFreezeTimeCounter.GetRootWidget())
+					UpdateHUD_C();
+			}
 		}
 	}
 
@@ -967,6 +979,10 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 		if (System.IsConsoleApp())
 			return;
 
+		WorkspaceWidget workspace = GetGame().GetWorkspace();
+		if (!workspace)
+			return;
+
 		if (!m_bHardFreeze && (m_eFreezePhase == PS_EFreezePhase.FINISHED || m_eFreezePhase == PS_EFreezePhase.NOT_STARTED))
 		{
 			if (m_hFreezeTimeCounter)
@@ -981,7 +997,7 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 
 		if (!m_hFreezeTimeCounter || !m_hFreezeTimeCounter.GetRootWidget())
 		{
-			Widget widget = GetGame().GetWorkspace().CreateWidgets("{EC8A548C3F53BE4F}UI/layouts/FreezeTime/FreezeTimeCounter.layout");
+			Widget widget = workspace.CreateWidgets("{EC8A548C3F53BE4F}UI/layouts/FreezeTime/FreezeTimeCounter.layout");
 			if (widget)
 				m_hFreezeTimeCounter = PS_FreezeTimeCounter.Cast(widget.FindHandler(PS_FreezeTimeCounter));
 		}

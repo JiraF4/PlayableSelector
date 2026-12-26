@@ -2,6 +2,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 {
 	protected TextWidget m_wFreezeTimeCounterText;
 	protected TextWidget m_wFreezeTimeText;
+	protected SizeLayoutWidget m_wSizeLayout;
 	
 	protected ImageWidget m_wFill;
 	protected ImageWidget m_wEmpty;
@@ -10,6 +11,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 	protected float m_fLastServerRemaining = -1.0;
 	protected int m_iLastDisplayedSecond = -1;
 	protected bool m_bLastHardFreeze = false;
+	protected bool m_bLastResumeHoldLayout = false;
 	protected PS_EFreezePhase m_eLastFreezePhase = PS_EFreezePhase.NOT_STARTED;
 	protected string m_sLastTitleText = "";
 	protected ref Color m_ColorOrange;
@@ -20,6 +22,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		m_wRoot = w;
 		m_wFreezeTimeCounterText = TextWidget.Cast(w.FindAnyWidget("FreezeTimeCounterText"));
 		m_wFreezeTimeText = TextWidget.Cast(w.FindAnyWidget("FreezeTimeText"));
+		m_wSizeLayout = SizeLayoutWidget.Cast(w.FindAnyWidget("SizeLayout0"));
 		
 		m_wEmpty = ImageWidget.Cast(w.FindAnyWidget("Fill"));
 		m_wFill = ImageWidget.Cast(w.FindAnyWidget("Empty"));
@@ -47,8 +50,37 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		m_fLastServerRemaining = -1.0;
 		m_iLastDisplayedSecond = -1;
 		m_bLastHardFreeze = false;
+		m_bLastResumeHoldLayout = false;
 		m_eLastFreezePhase = PS_EFreezePhase.NOT_STARTED;
 		m_sLastTitleText = "";
+	}
+
+	protected void ApplyLayoutMode(bool resumeHold)
+	{
+		if (m_bLastResumeHoldLayout == resumeHold)
+			return;
+		m_bLastResumeHoldLayout = resumeHold;
+
+		if (resumeHold)
+		{
+			if (m_wSizeLayout)
+			{
+				m_wSizeLayout.SetWidthOverride(700);
+				m_wSizeLayout.SetHeightOverride(128);
+			}
+			if (m_wFreezeTimeCounterText)
+				m_wFreezeTimeCounterText.SetExactFontSize(22);
+		}
+		else
+		{
+			if (m_wSizeLayout)
+			{
+				m_wSizeLayout.SetWidthOverride(240);
+				m_wSizeLayout.SetHeightOverride(114);
+			}
+			if (m_wFreezeTimeCounterText)
+				m_wFreezeTimeCounterText.SetExactFontSize(48);
+		}
 	}
 	
 	protected void UpdateDisplay()
@@ -73,6 +105,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 
 			if (remSec < 0)
 			{
+				ApplyLayoutMode(true);
 				if (!m_bLastHardFreeze || m_eLastFreezePhase != phase)
 				{
 					m_bLastHardFreeze = true;
@@ -113,7 +146,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 					pm.GetResumeReturnProgress(returnedCount, totalCount);
 
 				if (m_wFreezeTimeCounterText)
-					m_wFreezeTimeCounterText.SetTextFormat("#PS-Resume_HoldBody", snapTimeStr, returnedCount, totalCount);
+					m_wFreezeTimeCounterText.SetText(WidgetManager.Translate("#PS-Resume_HoldBody", snapTimeStr, returnedCount, totalCount) + "\n" + WidgetManager.Translate("#PS-Resume_HoldLimits"));
 
 				if (m_wEmpty && m_wFill)
 				{
@@ -129,6 +162,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 				return;
 			}
 
+			ApplyLayoutMode(false);
 			if (!m_bLastHardFreeze || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
 			{
 				m_fSmoothRemaining = remSec;
@@ -162,6 +196,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 
 		if (phase == PS_EFreezePhase.ORDINARY)
 		{
+			ApplyLayoutMode(false);
 			float remMs = freezeManager.GetCurrentFreezeTime();
 			if (remMs <= 0)
 			{

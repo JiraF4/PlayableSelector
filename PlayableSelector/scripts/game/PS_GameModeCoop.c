@@ -3582,7 +3582,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				if (!groupsChecked.Contains(groupId))
 				{
 					groupsChecked.Insert(groupId);
-					SCR_AIGroup playableGroup = playerGroup.GetSlave();
+					SCR_AIGroup playableGroup = playerGroup.m_BotsGroup;
 					if (playableGroup)
 					{
 						string groupName = playableGroup.GetName();
