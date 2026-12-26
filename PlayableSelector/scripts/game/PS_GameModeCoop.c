@@ -35,12 +35,43 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Announce completed lobby slot swaps in global text chat.", category: "Reforger Lobby")]
 	protected bool m_bAnnounceSlotSwapInChat;
 
-	[Attribute("0", UIWidgets.CheckBox, "Save the session during GAME so a server restart with -loadSessionSave resumes from the last snapshot instead of starting over.", category: "Reforger Lobby")]
+	[Attribute("1", UIWidgets.CheckBox, "Save the session during GAME so a server restart with -loadSessionSave resumes from the last snapshot instead of starting over.", category: "Reforger Lobby"), RplProp()]
 	protected bool m_bSessionSaves;
 
 	bool IsSessionSavesEnabled()
 	{
 		return m_bSessionSaves;
+	}
+
+	void SetSessionSavesEnabled_S(bool enabled)
+	{
+		if (!Replication.IsServer() || m_bSessionSaves == enabled)
+			return;
+
+		m_bSessionSaves = enabled;
+		Replication.BumpMe();
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (!enabled)
+		{
+			if (saveManager)
+			{
+				saveManager.SetSavingAllowed(false);
+				saveManager.SetEnabledSaveTypes(0);
+			}
+			Print("[PS_Lobby] Session saves disabled by Game Master", LogLevel.NORMAL);
+			return;
+		}
+
+		if (saveManager)
+		{
+			if (m_iInitialSaveTypes != 0)
+				saveManager.SetEnabledSaveTypes(m_iInitialSaveTypes);
+			else
+				Print("[PS_Lobby] Session saves: save types are unticked on the mission header", LogLevel.WARNING);
+		}
+		AllowSavesIfReady_S();
+		Print("[PS_Lobby] Session saves enabled by Game Master", LogLevel.NORMAL);
 	}
 
 	bool GetAnnounceSlotSwapInChat()
@@ -313,6 +344,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	protected ref PS_SessionRecord m_ResumeRecord;
 	protected ref set<RplId> m_aPendingResumedBodies = new set<RplId>();
 	protected int m_iSnapshotStartTick;
+	protected int m_iInitialSaveTypes;
 	protected int m_iPendingReplacements;
 	protected bool m_bStopSaveRequested;
 	protected bool m_bStopSaveDone;
@@ -3021,23 +3053,7 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		if (!saveManager)
 			return;
 
-		if (!m_bSessionSaves)
-		{
-			saveManager.SetEnabledSaveTypes(0);
-			return;
-		}
-
-		// Nothing before GAME is worth a snapshot; the phase gate opens it.
-		saveManager.SetSavingAllowed(false);
-
-		if (saveManager.GetEnabledSaveTypes() == 0)
-			Print("[PS_Lobby] Session saves: save types are unticked on the mission header", LogLevel.WARNING);
-
-		PersistenceSystem persistence = PersistenceSystem.GetInstance();
-		if (!persistence)
-			Print("[PS_Lobby] Session saves: mission header names no lobby systems config", LogLevel.WARNING);
-		else if (!persistence.FindCollection("PS_Lobby"))
-			Print("[PS_Lobby] Session saves: systems config is missing PS_Lobby collection", LogLevel.WARNING);
+		m_iInitialSaveTypes = saveManager.GetEnabledSaveTypes();
 
 		SCR_PersistenceSystem scripted = SCR_PersistenceSystem.GetScriptedInstance();
 		if (scripted)
@@ -3047,6 +3063,25 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			scripted.GetOnBeforeSave().Insert(OnBeforeSnapshot_S);
 			scripted.GetOnAfterSave().Insert(OnAfterSnapshot_S);
 		}
+
+		if (!m_bSessionSaves)
+		{
+			saveManager.SetSavingAllowed(false);
+			saveManager.SetEnabledSaveTypes(0);
+			return;
+		}
+
+		// Nothing before GAME is worth a snapshot; the phase gate opens it.
+		saveManager.SetSavingAllowed(false);
+
+		if (m_iInitialSaveTypes == 0)
+			Print("[PS_Lobby] Session saves: save types are unticked on the mission header", LogLevel.WARNING);
+
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (!persistence)
+			Print("[PS_Lobby] Session saves: mission header names no lobby systems config", LogLevel.WARNING);
+		else if (!persistence.FindCollection("PS_Lobby"))
+			Print("[PS_Lobby] Session saves: systems config is missing PS_Lobby collection", LogLevel.WARNING);
 
 		SaveGame activeSave = saveManager.GetActiveSave();
 		if (!activeSave)

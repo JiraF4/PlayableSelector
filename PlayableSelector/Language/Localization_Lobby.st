@@ -3339,5 +3339,23 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+  CustomStringTableItem "{68B1D00000000103}" {
+   Id "PS-EditorAttribute_GameModeCoop_SessionSaves"
+   Target_en_us "Session saves"
+   Target_ru_ru "Сохранения сессии"
+   Target_uk_ua "Збереження сесії"
+   Modified 1798300100
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1D00000000104}" {
+   Id "PS-EditorAttribute_GameModeCoop_SessionSaves_Description"
+   Target_en_us "Enable automatic and manual session snapshots during GAME so a server restart with -loadSessionSave resumes from the last snapshot."
+   Target_ru_ru "Разрешить автоматические и ручные снапшоты сессии в стадии GAME для восстановления после рестарта с -loadSessionSave."
+   Target_uk_ua "Дозволити автоматичні та ручні снапшоти сесії у стадії GAME для відновлення після рестарту з -loadSessionSave."
+   Modified 1798300100
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
  }
 }
