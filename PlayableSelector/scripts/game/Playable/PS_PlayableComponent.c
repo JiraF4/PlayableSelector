@@ -23,6 +23,7 @@ class PS_PlayableComponent : ScriptComponent
 	// Server only
 	protected ref PS_PlayableContainer m_PlayableContainer;
 	protected SCR_AIGroup m_ResumeGroup;
+	protected string m_sResumeSquadKey;
 	protected bool m_bResumeStarted;
 	protected bool m_bResumeKia;
 	protected bool m_bResumeRegistered;
@@ -165,14 +166,16 @@ class PS_PlayableComponent : ScriptComponent
 		if (!Replication.IsServer())
 			return;
 
-		m_ResumeGroup = PS_SquadRecord.Find(squadKey);
-		if (!m_ResumeGroup)
+		if (squadKey == "")
 		{
 			PS_GameModeCoop gm = PS_GameModeCoop.GetInstance();
 			if (gm)
 				gm.ReportResumeFailure_S(string.Format("slot %1 squad '%2' missing", GetName(), squadKey));
 			return;
 		}
+
+		m_sResumeSquadKey = squadKey;
+		m_ResumeGroup = PS_SquadRecord.Find(squadKey);
 
 		m_bResumeStarted = true;
 		m_bResumeKia = kia;
@@ -191,6 +194,13 @@ class PS_PlayableComponent : ScriptComponent
 			if (GetGame() && GetGame().GetCallqueue())
 				GetGame().GetCallqueue().Remove(ResumeTick);
 			return;
+		}
+
+		if (!m_ResumeGroup)
+		{
+			m_ResumeGroup = PS_SquadRecord.Find(m_sResumeSquadKey);
+			if (!m_ResumeGroup)
+				return;
 		}
 
 		if (m_RplId == RplId.Invalid() || !m_PlayableContainer)
