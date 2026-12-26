@@ -2123,8 +2123,6 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				StartGame();
 				break;
 			case SCR_EGameModeState.GAME:
-				if (m_bDefenseRotation)
-					PS_DefenseRotationSnapshot_S();
 				SetGameModeState(SCR_EGameModeState.DEBRIEFING);
 				break;
 			case SCR_EGameModeState.DEBRIEFING:
@@ -2141,6 +2139,9 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		m_iReconnectTime = m_iReconnectTimeAfterBriefing;
 		if (m_bReserveSlots)
 			ReserveSlots();
+
+		if (m_bDefenseRotation)
+			PS_DefenseRotationSnapshot_S();
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		// Delete admin-closed (-2) characters and locked vehicles IMMEDIATELY at the

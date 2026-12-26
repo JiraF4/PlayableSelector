@@ -208,7 +208,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// Round end (GAME -> DEBRIEFING): the side (alliance or faction) with strictly fewest slotted players becomes the locked one.
+	// Round start (BRIEFING -> GAME): the side (alliance or faction) with strictly fewest mission slots becomes the locked one.
 	void Snapshot_S()
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
@@ -222,7 +222,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		map<string, int> counts = new map<string, int>();
 		foreach (PS_PlayableContainer playable : playableComponents)
 		{
-			if (playableManager.GetPlayerByPlayable(playable.GetRplId()) <= 0)
+			if (!playable)
 				continue;
 
 			string sideKey = PS_ResolveSideKey_S(playable.GetFactionKey());
@@ -238,7 +238,10 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		{
 			m_mGuids.Clear();
 			Save();
-			PushToPlayers();
+			CancelTimer();
+			m_bUnlocked = true;
+			Replication.BumpMe();
+			PushUnlockToPlayers();
 			PrintFormat("[PS_DefenseRotation] SNAPSHOT cleared: %1 playing side(s)", counts.Count());
 			return;
 		}
@@ -262,8 +265,11 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		{
 			m_mGuids.Clear();
 			Save();
-			PushToPlayers();
-			Print("[PS_DefenseRotation] SNAPSHOT cleared: sides tied by player count");
+			CancelTimer();
+			m_bUnlocked = true;
+			Replication.BumpMe();
+			PushUnlockToPlayers();
+			Print("[PS_DefenseRotation] SNAPSHOT cleared: sides tied by slot count");
 			return;
 		}
 
@@ -279,13 +285,18 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 			string playerKey = GetPlayerKey_S(playerId);
 			if (playerKey == "")
+				playerKey = playableManager.GetPlayerIdentityGuid_S(playerId, playable.GetRplId());
+			if (playerKey == "")
 				continue;
 
 			m_mGuids[playerKey] = true;
 		}
 
 		Save();
-		PushToPlayers();
+		CancelTimer();
+		m_bUnlocked = true;
+		Replication.BumpMe();
+		PushUnlockToPlayers();
 		PrintFormat("[PS_DefenseRotation] SNAPSHOT minoritySide=%1 locked=%2", minoritySideKey, m_mGuids.Count());
 	}
 
