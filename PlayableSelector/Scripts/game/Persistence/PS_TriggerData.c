@@ -303,11 +303,18 @@ class PS_TriggerSerializer : ScriptedStateSerializer
 		context.EnableTypeDiscriminator(prev);
 
 		state.SetPending(objMap, trigRecords, modRecords);
-		state.ApplyNow_S();
 
-		SCR_PersistenceSystem scripted = SCR_PersistenceSystem.Cast(GetSystem());
-		if (scripted)
-			scripted.GetOnStateChanged().Insert(state.HandleStateChange);
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (persistence && persistence.GetState() == EPersistenceSystemState.ACTIVE)
+		{
+			state.ApplyNow_S();
+		}
+		else
+		{
+			SCR_PersistenceSystem scripted = SCR_PersistenceSystem.Cast(GetSystem());
+			if (scripted)
+				scripted.GetOnStateChanged().Insert(state.HandleStateChange);
+		}
 
 		return true;
 	}
