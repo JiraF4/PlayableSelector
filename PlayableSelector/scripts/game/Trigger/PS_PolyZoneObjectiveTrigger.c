@@ -5,6 +5,8 @@ class PS_PolyZoneObjectiveTriggerClass : PS_PolyZoneTriggerClass
 
 class PS_PolyZoneObjectiveTrigger : PS_PolyZoneTrigger
 {
+	protected static ref array<PS_PolyZoneObjectiveTrigger> s_aTriggers = {};
+
 	ref array<PS_Objective> m_aObjectives = {};
 
 	[Attribute()]
@@ -15,6 +17,12 @@ class PS_PolyZoneObjectiveTrigger : PS_PolyZoneTrigger
 	
 	protected bool m_bAfterGame;
 	protected bool m_bGameModeHooked;
+	protected bool m_bPSRestoredState;
+
+	static array<PS_PolyZoneObjectiveTrigger> GetAllTriggers()
+	{
+		return s_aTriggers;
+	}
 	
 	override void OnInit(IEntity owner)
 	{
@@ -22,10 +30,55 @@ class PS_PolyZoneObjectiveTrigger : PS_PolyZoneTrigger
 		
 		if (!Replication.IsServer())
 			EnablePeriodicQueries(false);
+		else if (!s_aTriggers.Contains(this))
+			s_aTriggers.Insert(this);
 		
 		HookGameMode();
 		
 		GetGame().GetCallqueue().Call(LinkObjectives);
+	}
+
+	void ~PS_PolyZoneObjectiveTrigger()
+	{
+		if (s_aTriggers)
+			s_aTriggers.RemoveItem(this);
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(LinkObjectives);
+		if (m_bGameModeHooked && GetGame())
+		{
+			PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+			if (gameModeCoop)
+			{
+				if (gameModeCoop.GetOnGameStateChange())
+					gameModeCoop.GetOnGameStateChange().Remove(OnGameStateChange);
+				if (gameModeCoop.GetOnOnlyOneFactionAlive())
+					gameModeCoop.GetOnOnlyOneFactionAlive().Remove(OnOnlyOneFactionAlive);
+			}
+			m_bGameModeHooked = false;
+		}
+	}
+
+	string GetPersistenceKey()
+	{
+		string name = GetName();
+		if (name != "")
+			return "name:" + name;
+
+		return string.Format("pos:%1|%2", Type().ToString(), GetOrigin().ToString(false));
+	}
+
+	bool SaveTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		record.key = GetPersistenceKey();
+		record.afterGame = m_bAfterGame;
+		return true;
+	}
+
+	bool LoadTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		m_bAfterGame = record.afterGame;
+		m_bPSRestoredState = true;
+		return true;
 	}
 	
 	/**

@@ -439,10 +439,22 @@ class PS_VoNRoomsManager : ScriptComponent
 
 	void UpdateParked_S(int playerId)
 	{
-		if (!Replication.IsServer())
+		if (!Replication.IsServer() || playerId <= 0 || playerId >= 1000000)
 			return;
 		PS_GameModeCoop gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
-		SetPlayerParked_S(playerId, gameMode && gameMode.GetState() == SCR_EGameModeState.GAME && !SCR_VoNComponent.PS_IsMenuSpeaker(playerId));
+		bool isKia = false;
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		if (pm && gameMode && gameMode.GetState() == SCR_EGameModeState.GAME)
+		{
+			RplId playableId = pm.GetPlayableByPlayer(playerId);
+			if (playableId != RplId.Invalid())
+			{
+				PS_PlayableContainer c = pm.GetPlayableById(playableId);
+				if (c && c.GetDamageState() == EDamageState.DESTROYED)
+					isKia = true;
+			}
+		}
+		SetPlayerParked_S(playerId, gameMode && gameMode.GetState() == SCR_EGameModeState.GAME && !isKia && !SCR_VoNComponent.PS_IsMenuSpeaker(playerId));
 	}
 
 	void UpdateAllParked_S()
@@ -457,7 +469,7 @@ class PS_VoNRoomsManager : ScriptComponent
 
 	void QueueSlotChannelUpdate_S(int playerId)
 	{
-		if (!Replication.IsServer() || playerId <= 0)
+		if (!Replication.IsServer() || playerId <= 0 || playerId >= 1000000)
 			return;
 		if (m_aPendingSlotMoves_S.Contains(playerId))
 			return;

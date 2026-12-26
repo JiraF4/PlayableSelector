@@ -1,5 +1,7 @@
 modded class SCR_AIGroup : ChimeraAIGroup
 {
+	protected bool m_bPSResumeSpawnSuppressed;
+
 	[Attribute("", UIWidgets.EditBox, "Custom name", category: "Reforger Lobby")]
 	string m_sCustomNameSet;
 	
@@ -46,8 +48,70 @@ modded class SCR_AIGroup : ChimeraAIGroup
 		
 		if (m_bSetPlayable)
 			Event_OnInit.Insert(MakePlayable);
+
+		if (PS_ShouldSuppressMemberSpawning())
+		{
+			IgnoreSpawning(true);
+			SetDeleteWhenEmpty(false);
+		}
 		
 		super.EOnInit(owner);
+	}
+
+	override bool ExpandOneMember()
+	{
+		if (PS_ShouldSuppressMemberSpawning())
+		{
+			SetDeleteWhenEmpty(false);
+			InvokeEventOnInit();
+			return false;
+		}
+
+		return super.ExpandOneMember();
+	}
+
+	override bool IsExpandComplete()
+	{
+		if (PS_ShouldSuppressMemberSpawning())
+		{
+			SetDeleteWhenEmpty(false);
+			InvokeEventOnInit();
+			return true;
+		}
+
+		return super.IsExpandComplete();
+	}
+
+	//! @brief Suppresses initial and queued AI member spawning while a session snapshot is being applied.
+	protected bool PS_ShouldSuppressMemberSpawning()
+	{
+		if (m_bPSResumeSpawnSuppressed)
+			return true;
+		if (GetWorld().IsEditMode())
+			return false;
+
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		string kind = "map squad";
+		if (!IsLoaded())
+		{
+			if (!persistence || !persistence.WasDataLoaded() || persistence.GetState() >= EPersistenceSystemState.ACTIVE)
+				return false;
+
+			kind = "restored group";
+		}
+		else if (!persistence || !persistence.WasDataLoaded())
+		{
+			SaveGameManager manager = GetGame().GetSaveGameManager();
+			if (!manager || !manager.GetActiveSave())
+				return false;
+			if (persistence && persistence.GetState() >= EPersistenceSystemState.ACTIVE)
+				return false;
+		}
+
+		m_bPSResumeSpawnSuppressed = true;
+		if (Replication.IsServer())
+			Print(string.Format("[PS_Lobby] Resume: member spawning suppressed for %1 '%2'", kind, GetName()), LogLevel.NORMAL);
+		return true;
 	}
 	
 	void MakePlayable(SCR_AIGroup group)

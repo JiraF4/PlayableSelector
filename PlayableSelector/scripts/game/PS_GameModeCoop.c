@@ -35,6 +35,14 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[Attribute("0", uiwidget: UIWidgets.CheckBox, "Announce completed lobby slot swaps in global text chat.", category: "Reforger Lobby")]
 	protected bool m_bAnnounceSlotSwapInChat;
 
+	[Attribute("0", UIWidgets.CheckBox, "Save the session during GAME so a server restart with -loadSessionSave resumes from the last snapshot instead of starting over.", category: "Reforger Lobby")]
+	protected bool m_bSessionSaves;
+
+	bool IsSessionSavesEnabled()
+	{
+		return m_bSessionSaves;
+	}
+
 	bool GetAnnounceSlotSwapInChat()
 	{
 		return m_bAnnounceSlotSwapInChat;
@@ -162,6 +170,44 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	[RplProp()]
 	protected float m_fGameStartElapsedTime = 0;
 
+	[RplProp()]
+	protected float m_fResumedSnapshotTime = 0;
+	[RplProp()]
+	protected int m_iMissionEndDuration = 0;
+	[RplProp()]
+	protected float m_fMissionEndStartedAt = -1.0;
+
+	float GetResumedSnapshotTime()
+	{
+		return m_fResumedSnapshotTime;
+	}
+
+	int GetMissionEndDuration()
+	{
+		return m_iMissionEndDuration;
+	}
+
+	float GetMissionEndStartedAt()
+	{
+		return m_fMissionEndStartedAt;
+	}
+
+	void SetMissionEndDuration_S(int duration)
+	{
+		if (!Replication.IsServer())
+			return;
+		m_iMissionEndDuration = duration;
+		Replication.BumpMe();
+	}
+
+	void SetMissionEndStartedAt_S(float startedAt)
+	{
+		if (!Replication.IsServer())
+			return;
+		m_fMissionEndStartedAt = startedAt;
+		Replication.BumpMe();
+	}
+
 	[Attribute("0", UIWidgets.CheckBox, "Creates a whitelist on the server for players who have taken roles and also for players specified in $profile:PS_SlotsReserver_Config.json and kicks everyone else.", category: "Reforger Lobby")]
 	protected bool m_bReserveSlots;
 
@@ -252,11 +298,88 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	// pushing disconnect events after that dereferences the null map -> ~100 VMEs.
 	protected bool m_bGameEnded;
 
+	protected static PS_GameModeCoop s_Instance;
+	protected bool m_bGameStarted;
+	protected bool m_bResumeBegun;
+	protected bool m_bResumePending;
+	protected bool m_bResumeFinalising;
+	protected bool m_bStartupBatchDispatched;
+	protected bool m_bRosterCheckedForSaves;
+	protected bool m_bResumeRefused;
+	protected float m_fResumeDeadline;
+	protected string m_sResumeFailure;
+	protected float m_fHeldElapsed;
+	protected float m_fLastSeenElapsed;
+	protected ref PS_SessionRecord m_ResumeRecord;
+	protected ref set<RplId> m_aPendingResumedBodies = new set<RplId>();
+	protected int m_iSnapshotStartTick;
+	protected int m_iPendingReplacements;
+	protected bool m_bStopSaveRequested;
+	protected bool m_bStopSaveDone;
+
+	bool IsResumeExpected()
+	{
+		if (m_bGameStarted)
+			return m_bResumeBegun;
+
+		SaveGameManager saveMgr = GetGame().GetSaveGameManager();
+		return m_bSessionSaves && saveMgr && saveMgr.GetActiveSave() != null;
+	}
+
+	bool IsResumeInProgress()
+	{
+		if (m_bResumeRefused)
+			return false;
+		if (m_bResumeFinalising && !m_bResumePending)
+			return false;
+		return IsResumeExpected();
+	}
+
+	bool IsResumePending()
+	{
+		return m_bResumePending;
+	}
+
+	static PS_GameModeCoop GetInstance()
+	{
+		if (s_Instance)
+			return s_Instance;
+		if (GetGame())
+			return PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		return null;
+	}
+
+	int GetPendingReplacements()
+	{
+		return m_iPendingReplacements;
+	}
+
+	void AcquireReplacement_S()
+	{
+		if (!Replication.IsServer())
+			return;
+		m_iPendingReplacements++;
+		DisallowSaves_S();
+	}
+
+	void ReleaseReplacement_S()
+	{
+		if (!Replication.IsServer())
+			return;
+		if (m_iPendingReplacements <= 0)
+			return;
+		m_iPendingReplacements--;
+		if (m_iPendingReplacements == 0)
+			AllowSavesIfReady_S();
+		PS_SaveWaiter.ReevaluateAll();
+	}
+
 	// ------------------------------------------ Events ------------------------------------------
 	
 	override void EOnInit(IEntity owner)
 	{
         super.EOnInit(owner);
+		s_Instance = this;
 
 		// Player faction callbacks can run before OnGameStart. Register the
 		// loadout manager here so they never encounter a missing manager.
@@ -299,10 +422,43 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		// On server restart the GameMode entity is destroyed, but GetGame().GetCallqueue()
 		// survives — keeping the old instance alive and running stale callbacks.
 		GetGame().GetCallqueue().Remove(ForceFramerate);
+		GetGame().GetCallqueue().Remove(ResumeCheck_S);
+		PS_SaveWaiter.CancelAll();
 		PS_FreezeManager freezeManager = PS_FreezeManager.Cast(FindComponent(PS_FreezeManager));
 		if (freezeManager)
 			freezeManager.GetOnFreezeEnded().Remove(OnFreezeTimeEnded_Internal);
+
+		SCR_PersistenceSystem scripted = SCR_PersistenceSystem.GetScriptedInstance();
+		if (scripted)
+		{
+			scripted.GetOnBeforeSave().Remove(OnBeforeSnapshot_S);
+			scripted.GetOnAfterSave().Remove(OnAfterSnapshot_S);
+			scripted.GetOnStateChanged().Remove(OnPersistenceStateChanged_S);
+		}
+
 		super.OnGameEnd();
+
+		if (!Replication.IsServer() || !m_bSessionSaves || m_bStopSaveRequested)
+			return;
+		if (GetState() != SCR_EGameModeState.GAME)
+			return;
+
+		m_bStopSaveRequested = true;
+
+		PS_SaveWaiter waiter = new PS_SaveWaiter();
+		waiter.GetOnReady().Insert(OnStopSaveReady_S);
+		waiter.Start();
+	}
+
+	protected void OnStopSaveReady_S(Managed context)
+	{
+		if (m_bStopSaveDone)
+			return;
+
+		Print("[PS_Lobby] Stop: requesting the shutdown snapshot", LogLevel.NORMAL);
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			saveManager.RequestSavePoint(ESaveGameType.SHUTDOWN, string.Empty, ESaveGameRequestFlags.BLOCKING);
 	}
 	
 	// ---- Anti-cheat diagnostics (server-only) ----
@@ -327,6 +483,10 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	override void OnGameStart()
 	{
 		super.OnGameStart();
+		s_Instance = this;
+
+		if (Replication.IsServer())
+			InitSessionSaves_S();
 
 
 		PS_DefenseRotationInit_S();
@@ -544,6 +704,27 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		invoker.Insert(StageTimerSet_Callback);
 		invoker = chatPanelManager.GetCommandInvoker("drclear");
 		invoker.Insert(DefenseRotationClear_Callback);
+		invoker = chatPanelManager.GetCommandInvoker("snapshot");
+		invoker.Insert(Snapshot_Callback);
+	}
+
+	void Snapshot_Callback(SCR_ChatPanel panel, string data)
+	{
+		PlayerController playerController = GetGame().GetPlayerController();
+		if (!playerController)
+			return;
+
+		PS_PlayableControllerComponent playableController = PS_PlayableControllerComponent.Cast(playerController.FindComponent(PS_PlayableControllerComponent));
+		if (!playableController)
+			return;
+
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		if (GetState() != SCR_EGameModeState.GAME)
+			return;
+
+		playableController.Snapshot();
 	}
 	
 	
@@ -1068,7 +1249,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		// Restore reconnecting players' faction/slot AFTER vanilla SCR_ReconnectComponent has run
 		// (it applies on audit success, shortly after connect, and would otherwise leave the player
 		// factionless -> wrong-side markers). No-op for genuinely fresh joins (no cached GUID data).
-		GetGame().GetCallqueue().CallLater(playableManager.RestorePlayerReconnectData, 2500, false, playerId);
+		if (!m_bResumePending)
+			GetGame().GetCallqueue().CallLater(playableManager.RestorePlayerReconnectData, 2500, false, playerId);
 
 		// Briefing preload: a reconnecting / late-joining player arrives on a fresh connection, so (re)place
 		// their preload observer at their slot AFTER the reconnect-restore above has re-applied it. Idempotent
@@ -1668,21 +1850,58 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	void Respawn(int playerId, PS_RespawnData respawnData)
 	{
-		Resource resource = Resource.Load(respawnData.m_sPrefabName);
-		EntitySpawnParams params = new EntitySpawnParams();
-		Math3D.MatrixCopy(respawnData.m_aSpawnTransform, params.Transform);
-		IEntity entity = GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
-		if (!m_playableManager)
+		if (m_bSessionSaves && GetGame().GetSaveGameManager() && GetGame().GetSaveGameManager().IsBusy())
+		{
+			PS_SaveWaiter waiter = new PS_SaveWaiter(new PS_RespawnWaitContext(playerId, respawnData));
+			waiter.GetOnReady().Insert(OnRespawnSaveIdle_S);
+			waiter.Start();
 			return;
+		}
+
+		ExecuteRespawn_S(playerId, respawnData);
+	}
+
+	protected void OnRespawnSaveIdle_S(Managed context)
+	{
+		PS_RespawnWaitContext waitCtx = PS_RespawnWaitContext.Cast(context);
+		if (!waitCtx || m_bGameEnded)
+			return;
+
+		ExecuteRespawn_S(waitCtx.m_iPlayerId, waitCtx.m_RespawnData);
+	}
+
+	protected void ExecuteRespawn_S(int playerId, PS_RespawnData respawnData)
+	{
+		if (!respawnData || !m_playableManager)
+			return;
+
 		SCR_AIGroup aiGroup = m_playableManager.GetPlayerGroupByPlayable(respawnData.m_Id);
 		if (!aiGroup)
 			return;
 		SCR_AIGroup playabelGroup = aiGroup.GetSlave();
 		if (!playabelGroup)
 			return;
+
+		AcquireReplacement_S();
+
+		Resource resource = Resource.Load(respawnData.m_sPrefabName);
+		EntitySpawnParams params = new EntitySpawnParams();
+		Math3D.MatrixCopy(respawnData.m_aSpawnTransform, params.Transform);
+		IEntity entity = GetGame().SpawnEntityPrefab(resource, GetGame().GetWorld(), params);
+		if (!entity)
+		{
+			ReleaseReplacement_S();
+			return;
+		}
+
 		playabelGroup.AddAIEntityToGroup(entity);
 
 		PS_PlayableComponent playableComponentNew = PS_PlayableComponent.Cast(entity.FindComponent(PS_PlayableComponent));
+		if (!playableComponentNew)
+		{
+			ReleaseReplacement_S();
+			return;
+		}
 		playableComponentNew.SetPlayable(true);
 
 		GetGame().GetCallqueue().Call(SwitchToSpawnedEntity, playerId, respawnData, entity, 4);
@@ -1697,16 +1916,22 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-
-		PS_PlayableComponent playableComponent = PS_PlayableComponent.Cast(entity.FindComponent(PS_PlayableComponent));
-		RplId playableId = playableComponent.GetRplId();
-
-		playableComponent.CopyState(respawnData);
-		if (playerId > 0)
+		if (entity && playableManager)
 		{
-			playableManager.SetPlayerPlayable(playerId, playableId);
-			playableManager.ForceSwitch(playerId);
+			PS_PlayableComponent playableComponent = PS_PlayableComponent.Cast(entity.FindComponent(PS_PlayableComponent));
+			if (playableComponent)
+			{
+				RplId playableId = playableComponent.GetRplId();
+				playableComponent.CopyState(respawnData);
+				if (playerId > 0)
+				{
+					playableManager.SetPlayerPlayable(playerId, playableId);
+					playableManager.ForceSwitch(playerId);
+				}
+			}
 		}
+
+		ReleaseReplacement_S();
 	}
 
 	void SwitchToInitialEntity(int playerId)
@@ -1783,6 +2008,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		}
 		if (slotFactionKey != playableManager.GetPlayerFactionKey(playerId))
 			playableManager.SetPlayerFactionKey(playerId, slotFactionKey);
+		PS_PlayableContainer playableContainer = playableManager.GetPlayableById(playableId);
+		if (GetState() == SCR_EGameModeState.GAME && playableContainer && playableContainer.GetDamageState() == EDamageState.DESTROYED)
+		{
+			vonRoomsManager.SetPlayerChannel_S(playerId, PS_VoNRoomsManager.GetLobbyChannelKey());
+			return;
+		}
 		if (GetState() == SCR_EGameModeState.BRIEFING && playableManager.IsPlayerGroupLeader(playerId))
 			vonRoomsManager.SetPlayerChannel_S(playerId, PS_VoNRoomsManager.GetCommandChannelKey(slotFactionKey));
 		else
@@ -1881,6 +2112,13 @@ class PS_GameModeCoop : SCR_BaseGameMode
 				// Client reference: snapshot after the server's teardown should have run (should be back to baseline).
 				if (!Replication.IsServer() && m_bBriefingPreload)
 					GetGame().GetCallqueue().CallLater(LogClientObserverCountLater, 6500, false, "game+6.5s post-removal");
+				break;
+			case SCR_EGameModeState.DEBRIEFING:
+				if (Replication.IsServer())
+				{
+					CloseSavePhase_S();
+					DiscardSnapshots_S();
+				}
 				break;
 		}
 	}
@@ -2076,6 +2314,8 @@ class PS_GameModeCoop : SCR_BaseGameMode
 	{
 		if (!Replication.IsServer())
 			return;
+		if (m_bResumePending)
+			return;
 
 		float now = GetGame().GetWorld().GetWorldTime();
 		if (now - m_fLastAdvanceTime < 100)
@@ -2157,6 +2397,12 @@ class PS_GameModeCoop : SCR_BaseGameMode
 			freezeManager.GetOnFreezeEnded().Remove(OnFreezeTimeEnded_Internal);
 			freezeManager.GetOnFreezeEnded().Insert(OnFreezeTimeEnded_Internal);
 			freezeManager.StartFreeze_S();
+		}
+
+		if (Replication.IsServer())
+		{
+			m_bStartupBatchDispatched = true;
+			AllowSavesIfReady_S();
 		}
 	}
 
@@ -2261,13 +2507,16 @@ class PS_GameModeCoop : SCR_BaseGameMode
 
 	override void EOnFrame(IEntity owner, float timeSlice)
 	{
-		float prevElapsed = m_fTimeElapsed;
+		if (!Replication.IsServer() && m_fTimeElapsed != m_fLastSeenElapsed)
+			m_fHeldElapsed = m_fTimeElapsed;
+
 		super.EOnFrame(owner, timeSlice);
 
 		if (IsHardFreezeActive() && GetState() == SCR_EGameModeState.GAME)
-		{
-			m_fTimeElapsed = prevElapsed;
-		}
+			m_fTimeElapsed = m_fHeldElapsed;
+		else
+			m_fHeldElapsed = m_fTimeElapsed;
+		m_fLastSeenElapsed = m_fTimeElapsed;
 	}
 
 	override protected void SetLocalControls(bool enabled)
@@ -2762,6 +3011,674 @@ class PS_GameModeCoop : SCR_BaseGameMode
 		reader.ReadBool(m_bPublicCommandBriefing);
 
 		return true;
+	}
+
+	// ------------------------------------------ Session Persistence ------------------------------------------
+	protected void InitSessionSaves_S()
+	{
+		m_bGameStarted = true;
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (!saveManager)
+			return;
+
+		if (!m_bSessionSaves)
+		{
+			saveManager.SetEnabledSaveTypes(0);
+			return;
+		}
+
+		// Nothing before GAME is worth a snapshot; the phase gate opens it.
+		saveManager.SetSavingAllowed(false);
+
+		if (saveManager.GetEnabledSaveTypes() == 0)
+			Print("[PS_Lobby] Session saves: save types are unticked on the mission header", LogLevel.WARNING);
+
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (!persistence)
+			Print("[PS_Lobby] Session saves: mission header names no lobby systems config", LogLevel.WARNING);
+		else if (!persistence.FindCollection("PS_Lobby"))
+			Print("[PS_Lobby] Session saves: systems config is missing PS_Lobby collection", LogLevel.WARNING);
+
+		SCR_PersistenceSystem scripted = SCR_PersistenceSystem.GetScriptedInstance();
+		if (scripted)
+		{
+			scripted.GetOnBeforeSave().Remove(OnBeforeSnapshot_S);
+			scripted.GetOnAfterSave().Remove(OnAfterSnapshot_S);
+			scripted.GetOnBeforeSave().Insert(OnBeforeSnapshot_S);
+			scripted.GetOnAfterSave().Insert(OnAfterSnapshot_S);
+		}
+
+		SaveGame activeSave = saveManager.GetActiveSave();
+		if (!activeSave)
+		{
+			Print("[PS_Lobby] Resume: no snapshot loaded", LogLevel.NORMAL);
+			return;
+		}
+
+		m_bResumeBegun = true;
+		m_bResumePending = true;
+
+		int year, month, day, hour, minute, second;
+		activeSave.GetSavePointCreatedLocalDateTime(year, month, day, hour, minute, second);
+		Print(string.Format("[PS_Lobby] Resume: snapshot %1 %2-%3-%4 %5:%6:%7 active",
+			activeSave.GetId(), year, month.ToString(2), day.ToString(2),
+			hour.ToString(2), minute.ToString(2), second.ToString(2)), LogLevel.NORMAL);
+
+		if (!persistence)
+		{
+			RefuseResume_S("persistence system missing during resume");
+			return;
+		}
+
+		if (persistence.GetState() >= EPersistenceSystemState.ACTIVE)
+			StartResumeDeadline_S();
+		else if (scripted)
+			scripted.GetOnStateChanged().Insert(OnPersistenceStateChanged_S);
+	}
+
+	protected void OnPersistenceStateChanged_S(EPersistenceSystemState oldState, EPersistenceSystemState newState)
+	{
+		if (newState != EPersistenceSystemState.ACTIVE)
+			return;
+
+		SCR_PersistenceSystem scripted = SCR_PersistenceSystem.GetScriptedInstance();
+		if (scripted)
+			scripted.GetOnStateChanged().Remove(OnPersistenceStateChanged_S);
+
+		if (m_bResumePending)
+			StartResumeDeadline_S();
+	}
+
+	protected void StartResumeDeadline_S()
+	{
+		if (!Replication.IsServer() || !m_bResumePending)
+			return;
+
+		if (m_sResumeFailure != "")
+		{
+			RefuseResume_S(m_sResumeFailure);
+			return;
+		}
+
+		if (!m_ResumeRecord)
+		{
+			RefuseResume_S("no lobby record in the snapshot");
+			return;
+		}
+
+		m_fResumeDeadline = GetGame().GetWorld().GetWorldTime() + 10000.0;
+		GetGame().GetCallqueue().Remove(ResumeCheck_S);
+		GetGame().GetCallqueue().CallLater(ResumeCheck_S, 250, true);
+		ResumeCheck_S();
+	}
+
+	void ReportResumeFailure_S(string cause)
+	{
+		if (!Replication.IsServer())
+			return;
+		if (m_sResumeFailure == "")
+			m_sResumeFailure = cause;
+		if (m_bResumePending)
+			RefuseResume_S(cause);
+	}
+
+	void SetResumeRecord_S(PS_SessionRecord record)
+	{
+		if (!Replication.IsServer() || !record)
+			return;
+
+		m_ResumeRecord = record;
+		m_aPendingResumedBodies.Clear();
+
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (!persistence)
+			return;
+
+		foreach (PS_SlotRecord slot : record.slots)
+		{
+			if (!slot || slot.body.IsNull())
+				continue;
+			// Track expected bodies until BeginResume + ResumeTick completes RegisterPlayable.
+			IEntity existing = IEntity.Cast(persistence.FindById(slot.body));
+			if (existing)
+			{
+				RplComponent rpl = RplComponent.Cast(existing.FindComponent(RplComponent));
+				if (rpl && rpl.Id() != RplId.Invalid())
+				{
+					m_aPendingResumedBodies.Insert(rpl.Id());
+					continue;
+				}
+			}
+			// Fallback: track slot index hash if RplId not yet bound; ResumeCheck_S also verifies count.
+		}
+	}
+
+	void NotifyResumedBodyReady_S(RplId bodyId)
+	{
+		if (!Replication.IsServer() || bodyId == RplId.Invalid())
+			return;
+		m_aPendingResumedBodies.RemoveItem(bodyId);
+		if (m_bResumePending)
+			ResumeCheck_S();
+	}
+
+	protected void ResumeCheck_S()
+	{
+		if (!Replication.IsServer() || !m_bResumePending || m_bResumeRefused)
+		{
+			GetGame().GetCallqueue().Remove(ResumeCheck_S);
+			return;
+		}
+
+		if (m_sResumeFailure != "")
+		{
+			RefuseResume_S(m_sResumeFailure);
+			return;
+		}
+
+		if (!m_ResumeRecord)
+		{
+			RefuseResume_S("no lobby record in the snapshot");
+			return;
+		}
+
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		if (!pm)
+		{
+			RefuseResume_S("playable manager missing");
+			return;
+		}
+
+		int expectedSlots = m_ResumeRecord.slots.Count();
+		int registeredSlots = pm.GetPlayables().Count();
+		if (m_aPendingResumedBodies.IsEmpty() && registeredSlots >= expectedSlots)
+		{
+			GetGame().GetCallqueue().Remove(ResumeCheck_S);
+			FinaliseResume_S();
+			return;
+		}
+
+		if (GetGame().GetWorld().GetWorldTime() >= m_fResumeDeadline)
+		{
+			int missing = expectedSlots - registeredSlots;
+			if (missing < 0)
+				missing = 0;
+			RefuseResume_S(string.Format("%1 body(ies) did not register in time (registered %2/%3)", missing, registeredSlots, expectedSlots));
+		}
+	}
+
+	protected void FinaliseResume_S()
+	{
+		if (!Replication.IsServer() || m_bResumeRefused || !m_ResumeRecord)
+			return;
+
+		m_bResumeFinalising = true;
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (!pm || !persistence)
+		{
+			RefuseResume_S("playable manager or persistence missing");
+			return;
+		}
+
+		// 1. Restore squad frequencies and custom names using any body belonging to that squad.
+		foreach (PS_SquadRecord squadRec : m_ResumeRecord.squads)
+		{
+			if (!squadRec)
+				continue;
+
+			SCR_AIGroup targetGroup = PS_SquadRecord.Find(squadRec.name);
+			if (!targetGroup)
+				continue;
+
+			SCR_AIGroup playerGroup = targetGroup.m_PlayersGroup;
+			if (playerGroup)
+			{
+				if (squadRec.customName != "")
+					playerGroup.SetCustomName(squadRec.customName, -1);
+				if (squadRec.frequency > 0)
+					playerGroup.SetRadioFrequency(squadRec.frequency);
+			}
+		}
+
+		// 2. Seat resumed holders / admin locks and reserve GUIDs if m_bReserveSlots is active.
+		array<string> reservedGuids = {};
+		foreach (PS_SlotRecord slotRec : m_ResumeRecord.slots)
+		{
+			if (!slotRec || slotRec.body.IsNull())
+				continue;
+
+			IEntity body = IEntity.Cast(persistence.FindById(slotRec.body));
+			if (!body)
+			{
+				RefuseResume_S(string.Format("slot %1 body missing at finalise", slotRec.name));
+				return;
+			}
+
+			PS_PlayableComponent comp = PS_PlayableComponent.Cast(body.FindComponent(PS_PlayableComponent));
+			if (!comp || comp.GetRplId() == RplId.Invalid())
+			{
+				RefuseResume_S(string.Format("slot %1 playable id missing at finalise", slotRec.name));
+				return;
+			}
+
+			pm.SeatResumedHolder_S(comp.GetRplId(), slotRec.holderKey, slotRec.holderName, slotRec.factionKey, slotRec.pinned, slotRec.locked, slotRec.kia);
+			if (slotRec.holderKey != "" && !reservedGuids.Contains(slotRec.holderKey))
+				reservedGuids.Insert(slotRec.holderKey);
+		}
+
+		if (m_bReserveSlots && !reservedGuids.IsEmpty())
+		{
+			PS_SlotsReserver slotsReserver = PS_SlotsReserver.Cast(FindComponent(PS_SlotsReserver));
+			if (slotsReserver)
+			{
+				slotsReserver.AddGUIDs(reservedGuids);
+				slotsReserver.SetEnabled(true);
+			}
+		}
+
+		// 3. Configure replay continuation BEFORE StartGameMode triggers OnGameStateChanged(GAME).
+		if (m_ResumeRecord.replaySession != "")
+		{
+			typename replayType = "RR_ReplayRecorderComponent".ToType();
+			if (replayType)
+			{
+				GenericComponent replayComp = GenericComponent.Cast(FindComponent(replayType));
+				if (replayComp)
+				{
+					int unused;
+					GetGame().GetScriptModule().Call(replayComp, "SetResumeSegment_S", false, unused, m_ResumeRecord.replaySession, m_ResumeRecord.replaySegment + 1);
+				}
+			}
+		}
+
+		m_iReconnectTime = m_iReconnectTimeAfterBriefing;
+
+		// 4. Transition directly into GAME and restore mission clocks + scalars.
+		m_bResumePending = false;
+		StartGameMode();
+
+		m_fTimeElapsed = m_ResumeRecord.elapsedSeconds;
+		m_fGameStartTime = m_ResumeRecord.gameStartTime;
+		m_fGameStartElapsedTime = m_ResumeRecord.gameStartElapsedTime;
+		m_fResumedSnapshotTime = m_ResumeRecord.elapsedSeconds;
+		if (m_ResumeRecord.missionEndDuration > 0)
+		{
+			m_iMissionEndDuration = m_ResumeRecord.missionEndDuration;
+			m_fMissionEndStartedAt = m_ResumeRecord.missionEndStartedAt;
+		}
+		Replication.BumpMe();
+
+		// 5. Engage indefinite Resume Hold in PS_FreezeManager.
+		PS_FreezeManager freezeMgr = PS_FreezeManager.Cast(FindComponent(PS_FreezeManager));
+		if (freezeMgr)
+		{
+			freezeMgr.GetOnFreezeEnded().Remove(OnFreezeTimeEnded_Internal);
+			freezeMgr.GetOnFreezeEnded().Insert(OnFreezeTimeEnded_Internal);
+			freezeMgr.StartResumeHold_S(
+				m_ResumeRecord.hardFreezeRemaining,
+				m_ResumeRecord.dayAdvance,
+				m_ResumeRecord.freezePhase,
+				m_ResumeRecord.freezeRemainingMs,
+				m_ResumeRecord.freezeEndDeployed);
+		}
+
+		// 6. Restore StageTimer (e.g. QuickTvT GAME timer), KillList and MissionDataManager continuation.
+		PS_StageTimerManager stageTimer = PS_StageTimerManager.GetInstance();
+		if (stageTimer && m_ResumeRecord.stageTimerActive)
+		{
+			stageTimer.RestoreState_S(
+				m_ResumeRecord.stageTimerActive,
+				m_ResumeRecord.stageTimerPaused,
+				m_ResumeRecord.stageTimerRemainingSec,
+				m_ResumeRecord.stageElapsedSec);
+		}
+
+		PS_KillListManager killList = PS_KillListManager.GetInstance();
+		if (killList)
+			killList.RestoreKillHistory_S(m_ResumeRecord.killHistory);
+
+		PS_MissionDataManager statsMgr = PS_MissionDataManager.GetInstance();
+		if (statsMgr && m_ResumeRecord.stats)
+			statsMgr.ResumeRecording_S(m_ResumeRecord.stats);
+
+		// 7. Open game menu and claim slots for players already connected during loading.
+		OpenCurrentMenuOnClients();
+
+		SCR_MapMarkerManagerComponent markerMgr = SCR_MapMarkerManagerComponent.GetInstance();
+		if (markerMgr)
+			markerMgr.PS_NotifyResumeMarkersChanged_S();
+
+		PlayerManager playerManager = GetGame().GetPlayerManager();
+		if (playerManager)
+		{
+			array<int> connected = {};
+			playerManager.GetPlayers(connected);
+			foreach (int pid : connected)
+			{
+				pm.ClaimResumedSlot_S(pid);
+			}
+		}
+
+		int slotCount = m_ResumeRecord.slots.Count();
+		int squadCount = m_ResumeRecord.squads.Count();
+		m_bResumeFinalising = false;
+		m_bStartupBatchDispatched = true;
+		AllowSavesIfReady_S();
+
+		Print(string.Format("[PS_Lobby] Resume: hold engaged, %1 slots, %2 squads", slotCount, squadCount), LogLevel.NORMAL);
+	}
+
+	protected void OnBeforeSnapshot_S(ESaveGameType saveType)
+	{
+		m_iSnapshotStartTick = System.GetTickCount();
+	}
+
+	protected void OnAfterSnapshot_S(ESaveGameType saveType, bool success)
+	{
+		string result = "ok";
+		if (!success)
+			result = "failed";
+
+		Print(string.Format("[PS_Lobby] Snapshot %1 %2 in %3 ms",
+			typename.EnumToString(ESaveGameType, saveType), result,
+			System.GetTickCount() - m_iSnapshotStartTick), LogLevel.NORMAL);
+
+		if (saveType == ESaveGameType.SHUTDOWN && success)
+		{
+			m_bStopSaveDone = true;
+			SaveGameManager saveManager = GetGame().GetSaveGameManager();
+			if (saveManager)
+				saveManager.SetSavingAllowed(false);
+		}
+	}
+
+	void OnNativeLoadResult_S(bool success)
+	{
+		if (success)
+			return;
+
+		if (!m_bSessionSaves)
+		{
+			Print("[PS_Lobby] Resume: the game reported a failed load (session saves are off)", LogLevel.WARNING);
+			return;
+		}
+
+		RefuseResume_S("load failed");
+	}
+
+	//! @brief Idempotent abort on invalid/partial snapshot: disables saving so close cannot overwrite saves.
+	void RefuseResume_S(string cause)
+	{
+		if (m_bResumeRefused)
+			return;
+		m_bResumeRefused = true;
+		m_bResumePending = false;
+		m_bResumeFinalising = false;
+
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(ResumeCheck_S);
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+		{
+			saveManager.SetSavingAllowed(false);
+			saveManager.SetEnabledSaveTypes(0);
+		}
+
+		Print(string.Format("[PS_Lobby] Resume refused: %1", cause), LogLevel.ERROR);
+
+		SCR_ChatPanelManager chatPanelManager = SCR_ChatPanelManager.GetInstance();
+		if (chatPanelManager)
+		{
+			ChatCommandInvoker invoker = chatPanelManager.GetCommandInvoker("smsg");
+			if (invoker)
+				invoker.Invoke(null, "#PS-Resume_Refused");
+		}
+
+		GetGame().RequestClose();
+	}
+
+	//! @brief Opens saving only in GAME after startup body dispatch and with zero body replacements in flight.
+	void AllowSavesIfReady_S()
+	{
+		if (!m_bSessionSaves || !Replication.IsServer())
+			return;
+		if (GetState() != SCR_EGameModeState.GAME || !m_bStartupBatchDispatched)
+			return;
+		if (m_iPendingReplacements > 0)
+			return;
+
+		if (!m_bRosterCheckedForSaves)
+		{
+			m_bRosterCheckedForSaves = true;
+			CheckRosterForSaves_S();
+		}
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			saveManager.SetSavingAllowed(true);
+	}
+
+	void DisallowSaves_S()
+	{
+		if (!m_bSessionSaves || !Replication.IsServer())
+			return;
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			saveManager.SetSavingAllowed(false);
+	}
+
+	protected void CloseSavePhase_S()
+	{
+		m_bStartupBatchDispatched = false;
+		m_bRosterCheckedForSaves = false;
+		DisallowSaves_S();
+	}
+
+	protected void DiscardSnapshots_S()
+	{
+		if (!m_bSessionSaves || !Replication.IsServer())
+			return;
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (!saveManager)
+			return;
+		saveManager.SetSavingAllowed(false);
+
+		PS_SaveWaiter waiter = new PS_SaveWaiter();
+		waiter.GetOnReady().Insert(OnDiscardReady_S);
+		waiter.Start();
+	}
+
+	protected void OnDiscardReady_S(Managed context)
+	{
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (persistence)
+			persistence.ClearStorage(PersistenceSessionStorage);
+
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			saveManager.Purge(SaveGameManager.GetCurrentMissionResource(), saveManager.GetCurrentPlaythroughNumber());
+
+		Print("[PS_Lobby] Session saves: snapshots discarded at debriefing", LogLevel.NORMAL);
+	}
+
+	void RequestSnapshot_S(int playerId)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!m_bSessionSaves)
+		{
+			Print(string.Format("[PS_Lobby] Snapshot requested by admin %1 ignored: session saves are off", playerId), LogLevel.WARNING);
+			return;
+		}
+
+		Print(string.Format("[PS_Lobby] Snapshot requested by admin %1", playerId), LogLevel.NORMAL);
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			saveManager.RequestSavePoint(ESaveGameType.SCRIPTED);
+	}
+
+	protected void CheckRosterForSaves_S()
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		PersistenceSystem persistence = PersistenceSystem.GetInstance();
+		if (!playableManager || !persistence)
+			return;
+
+		map<string, int> namesSeen = new map<string, int>();
+		set<int> groupsChecked = new set<int>();
+		map<RplId, ref PS_PlayableContainer> playables = playableManager.GetPlayables();
+		if (!playables)
+			return;
+
+		foreach (RplId playableId, PS_PlayableContainer playable : playables)
+		{
+			if (!playable)
+				continue;
+
+			SCR_AIGroup playerGroup = playableManager.GetPlayerGroupByPlayable(playableId);
+			if (playerGroup)
+			{
+				int groupId = playerGroup.GetGroupID();
+				if (!groupsChecked.Contains(groupId))
+				{
+					groupsChecked.Insert(groupId);
+					SCR_AIGroup playableGroup = playerGroup.GetSlave();
+					if (playableGroup)
+					{
+						string groupName = playableGroup.GetName();
+						if (groupName == "")
+						{
+							if (playableGroup.IsLoaded())
+								Print(string.Format("[PS_Lobby] Session saves: squad groupId=%1 has no entity name; its members cannot be re-attached on a resume", groupId), LogLevel.WARNING);
+						}
+						else if (namesSeen.Contains(groupName))
+							Print(string.Format("[PS_Lobby] Session saves: squads %1 and %2 share entity name '%3'", namesSeen.Get(groupName), groupId, groupName), LogLevel.WARNING);
+						else
+							namesSeen.Set(groupName, groupId);
+					}
+				}
+			}
+
+			PS_PlayableComponent playableComp = playable.GetPlayableComponent();
+			if (playableComp)
+			{
+				IEntity body = playableComp.GetOwner();
+				if (body && persistence.GetId(body).IsNull())
+					Print(string.Format("[PS_Lobby] Session saves: slot '%1' body is not tracked by the persistence system; a snapshot with it refuses to resume", playable.GetName()), LogLevel.WARNING);
+			}
+		}
+	}
+}
+
+class PS_RespawnWaitContext : Managed
+{
+	int m_iPlayerId;
+	ref PS_RespawnData m_RespawnData;
+
+	void PS_RespawnWaitContext(int playerId, PS_RespawnData respawnData)
+	{
+		m_iPlayerId = playerId;
+		m_RespawnData = respawnData;
+	}
+}
+
+void PS_SaveWaiterCallback(Managed context);
+typedef func PS_SaveWaiterCallback;
+typedef ScriptInvokerBase<PS_SaveWaiterCallback> PS_SaveWaiterInvoker;
+
+//! @brief One-shot waiter for an idle SaveGameManager with no body replacement in flight.
+class PS_SaveWaiter
+{
+	protected static ref array<ref PS_SaveWaiter> s_aWaiters = {};
+
+	protected ref PS_SaveWaiterInvoker m_OnReady = new PS_SaveWaiterInvoker();
+	protected ref Managed m_Context;
+	protected bool m_bDone;
+
+	void PS_SaveWaiter(Managed context = null)
+	{
+		m_Context = context;
+	}
+
+	PS_SaveWaiterInvoker GetOnReady()
+	{
+		return m_OnReady;
+	}
+
+	void Start()
+	{
+		s_aWaiters.Insert(this);
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			EventProvider.ConnectEvent(saveManager.OnBusyStateChanged, OnManagerBusyChanged);
+		Evaluate();
+	}
+
+	static bool IsIdle()
+	{
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager && saveManager.IsBusy())
+			return false;
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		if (!gameMode)
+			return true;
+
+		return gameMode.GetPendingReplacements() == 0;
+	}
+
+	static void ReevaluateAll()
+	{
+		array<ref PS_SaveWaiter> pending = {};
+		foreach (PS_SaveWaiter waiter : s_aWaiters)
+			pending.Insert(waiter);
+
+		foreach (PS_SaveWaiter waiter : pending)
+			waiter.Evaluate();
+	}
+
+	static void CancelAll()
+	{
+		SaveGameManager saveManager = null;
+		if (GetGame())
+			saveManager = GetGame().GetSaveGameManager();
+
+		foreach (PS_SaveWaiter waiter : s_aWaiters)
+		{
+			if (!waiter)
+				continue;
+			waiter.m_bDone = true;
+			if (saveManager)
+				EventProvider.DisconnectEvent(saveManager.OnBusyStateChanged, waiter.OnManagerBusyChanged);
+		}
+		s_aWaiters.Clear();
+	}
+
+	[ReceiverAttribute()]
+	protected void OnManagerBusyChanged(bool busy)
+	{
+		if (!busy)
+			Evaluate();
+	}
+
+	protected void Evaluate()
+	{
+		if (m_bDone || !IsIdle())
+			return;
+		m_bDone = true;
+
+		ref PS_SaveWaiter keepAlive = this;
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (saveManager)
+			EventProvider.DisconnectEvent(saveManager.OnBusyStateChanged, OnManagerBusyChanged);
+		s_aWaiters.RemoveItem(this);
+
+		m_OnReady.Invoke(m_Context);
 	}
 }
 

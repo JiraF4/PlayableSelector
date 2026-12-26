@@ -69,9 +69,46 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 	protected PS_EFreezePhase m_eLastNotifiedFreezePhase = PS_EFreezePhase.NOT_STARTED;
 	protected bool m_bFreezeEndTriggered;
 	protected bool m_bDayAdvanceWasOn;
+	protected bool m_bWasResumeHold;
+	protected float m_fPreHoldHardFreezeRemaining;
+	protected bool m_bPreHoldDayAdvance;
 	protected GenericComponent m_ReplayRecorder;
 	protected bool m_bReplayRecorderChecked;
 	protected static PS_FreezeManager s_Instance;
+
+	bool IsResumeHoldActive()
+	{
+		return m_bHardFreeze && m_fHardFreezeRemaining < 0;
+	}
+
+	bool HasFreezeEndDeployed()
+	{
+		return m_bFreezeEndTriggered || m_eFreezePhase == PS_EFreezePhase.FINISHED;
+	}
+
+	float GetSavedHardFreezeRemaining()
+	{
+		if (IsResumeHoldActive())
+			return m_fPreHoldHardFreezeRemaining;
+		if (m_bHardFreeze && m_fHardFreezeRemaining > 0)
+			return m_fHardFreezeRemaining;
+		return 0.0;
+	}
+
+	bool GetPreHoldDayAdvance()
+	{
+		if (m_bHardFreeze)
+		{
+			if (IsResumeHoldActive())
+				return m_bPreHoldDayAdvance;
+			return m_bDayAdvanceWasOn;
+		}
+
+		TimeAndWeatherManagerEntity timeMgr = GetTimeManager();
+		if (timeMgr)
+			return timeMgr.GetIsDayAutoAdvanced();
+		return true;
+	}
 
 	//------------------------------------------------------------------------------------------------
 	static PS_FreezeManager GetInstance()
@@ -543,6 +580,47 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 	}
 
 
+	//! @brief Engages indefinite Resume Hold (m_fHardFreezeRemaining = -1) and restores freeze phase state.
+	void StartResumeHold_S(float preHoldHardFreezeRemaining, bool preHoldDayAdvance, PS_EFreezePhase restoredPhase, float restoredFreezeTimeMs, bool freezeEndTriggered)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		GetGame().GetCallqueue().Remove(UpdateFreezeTimer_S);
+		GetGame().GetCallqueue().Remove(UpdateHardFreezeTimer_S);
+
+		m_bWasResumeHold = true;
+		m_bStartupFreeze = false;
+		m_fPreHoldHardFreezeRemaining = preHoldHardFreezeRemaining;
+		m_bPreHoldDayAdvance = preHoldDayAdvance;
+		m_bDayAdvanceWasOn = preHoldDayAdvance;
+		m_bFreezeEndTriggered = freezeEndTriggered;
+
+		m_eFreezePhase = restoredPhase;
+		m_fCurrentFreezeTime = restoredFreezeTimeMs;
+
+		if (m_eFreezePhase == PS_EFreezePhase.FINISHED || m_fCurrentFreezeTime <= 0)
+			RemoveRestrictedZones_S();
+
+		StopDayAdvance_S();
+
+		m_bHardFreeze = true;
+		m_fHardFreezeRemaining = -1.0;
+		m_fHardFreezeDuration = 0.0;
+
+		if (m_VehicleHold)
+			m_VehicleHold.PinAll_S();
+
+		if (m_DamagePause)
+			m_DamagePause.PauseAll_S();
+
+		m_OnHardFreezeChanged.Invoke(true);
+		NotifyReplayHookInt_S("HookHardFreeze_S", 0);
+
+		UpdateHUD_C();
+		Replication.BumpMe();
+	}
+
 	//------------------------------------------------------------------------------------------------
 	void StartHardFreeze_S(int seconds)
 	{
@@ -550,6 +628,40 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 			return;
 
 		seconds = Math.Clamp(seconds, -86400, 86400);
+
+		if (m_bHardFreeze && IsResumeHoldActive())
+		{
+			if (seconds < 0)
+				return;
+
+			if (seconds == 0 && m_fPreHoldHardFreezeRemaining > 5.0)
+			{
+				m_fHardFreezeRemaining = m_fPreHoldHardFreezeRemaining;
+				m_fHardFreezeDuration = m_fPreHoldHardFreezeRemaining;
+				m_fPreHoldHardFreezeRemaining = 0.0;
+			}
+			else if (seconds == 0)
+			{
+				m_fPreHoldHardFreezeRemaining = 0.0;
+				m_fHardFreezeRemaining = 5.0;
+				m_fHardFreezeDuration = 5.0;
+				SendSystemMessage_S("#PS-HardFreeze_EndingSoon");
+			}
+			else
+			{
+				m_fPreHoldHardFreezeRemaining = 0.0;
+				m_fHardFreezeRemaining = seconds;
+				m_fHardFreezeDuration = seconds;
+			}
+
+			GetGame().GetCallqueue().Remove(UpdateFreezeTimer_S);
+			GetGame().GetCallqueue().Remove(UpdateHardFreezeTimer_S);
+			GetGame().GetCallqueue().CallLater(UpdateHardFreezeTimer_S, 1000, true);
+			NotifyReplayHookInt_S("HookHardFreeze_S", Math.Round(m_fHardFreezeRemaining));
+			UpdateHUD_C();
+			Replication.BumpMe();
+			return;
+		}
 
 		if (!m_bHardFreeze)
 		{
@@ -631,7 +743,10 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 			return;
 
 		bool wasMidGamePause = !m_bStartupFreeze;
+		bool wasResumeHold = m_bWasResumeHold;
 		m_bStartupFreeze = false;
+		m_bWasResumeHold = false;
+		m_fPreHoldHardFreezeRemaining = 0.0;
 
 		GetGame().GetCallqueue().Remove(UpdateHardFreezeTimer_S);
 		m_bHardFreeze = false;
@@ -649,7 +764,9 @@ class PS_FreezeManager : SCR_BaseGameModeComponent
 		m_OnHardFreezeChanged.Invoke(false);
 		NotifyReplayHook_S("HookHardFreezeEnd_S");
 
-		if (wasMidGamePause)
+		if (wasResumeHold)
+			SendSystemMessage_S("#PS-Resume_Released");
+		else if (wasMidGamePause)
 			HardFreeze_Notify(false);
 
 		if (m_eFreezePhase == PS_EFreezePhase.STARTUP)

@@ -22,6 +22,17 @@ class PS_PlayableComponent : ScriptComponent
 
 	// Server only
 	protected ref PS_PlayableContainer m_PlayableContainer;
+	protected SCR_AIGroup m_ResumeGroup;
+	protected bool m_bResumeStarted;
+	protected bool m_bResumeKia;
+	protected bool m_bResumeRegistered;
+	protected int m_iResumeSortKey;
+
+	SCR_AIGroup GetResumeGroup()
+	{
+		return m_ResumeGroup;
+	}
+
 	PS_PlayableContainer GetPlayableContainer()
 	{
 		return m_PlayableContainer;
@@ -141,7 +152,92 @@ class PS_PlayableComponent : ScriptComponent
 		m_PlayableContainer = new PS_PlayableContainer();
 		m_PlayableContainer.Init(this);
 		if (Replication.IsServer())
+		{
+			if (m_GameModeCoop && m_GameModeCoop.IsResumeInProgress())
+				return;
 			GetGame().GetCallqueue().CallLater(AddToList, 0, false, GetOwner()); // init delay
+		}
+	}
+
+	//! @brief Begins server-side re-attachment of a restored playable entity to its saved squad.
+	void BeginResume(string squadKey, int sortKey, bool kia)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		m_ResumeGroup = PS_SquadRecord.Find(squadKey);
+		if (!m_ResumeGroup)
+		{
+			PS_GameModeCoop gm = PS_GameModeCoop.GetInstance();
+			if (gm)
+				gm.ReportResumeFailure_S(string.Format("slot %1 squad '%2' missing", GetName(), squadKey));
+			return;
+		}
+
+		m_bResumeStarted = true;
+		m_bResumeKia = kia;
+		m_iResumeSortKey = sortKey;
+		m_bResumeRegistered = false;
+
+		GetGame().GetCallqueue().Remove(ResumeTick);
+		GetGame().GetCallqueue().CallLater(ResumeTick, 250, true);
+		ResumeTick();
+	}
+
+	protected void ResumeTick()
+	{
+		if (!Replication.IsServer() || !GetOwner() || m_bResumeRegistered)
+		{
+			if (GetGame() && GetGame().GetCallqueue())
+				GetGame().GetCallqueue().Remove(ResumeTick);
+			return;
+		}
+
+		if (m_RplId == RplId.Invalid() || !m_PlayableContainer)
+			return;
+
+		if (!m_bResumeKia)
+		{
+			AIAgent agent = null;
+			if (m_AIControlComponent)
+				agent = m_AIControlComponent.GetAIAgent();
+			if (!agent && m_Owner && m_Owner.PS_GetChimeraAIControlComponent())
+				agent = m_Owner.PS_GetChimeraAIControlComponent().GetAIAgent();
+			if (!agent)
+				return;
+
+			m_AIAgent = agent;
+			if (m_ResumeGroup && agent.GetParentGroup() != m_ResumeGroup)
+				m_ResumeGroup.AddAIEntityToGroup(GetOwner());
+		}
+
+		m_bIsPlayable = true;
+		if (m_CharacterDamageManagerComponent)
+		{
+			m_CharacterDamageManagerComponent.GetOnDamageStateChanged().Remove(OnDamageStateChange);
+			m_CharacterDamageManagerComponent.GetOnDamageStateChanged().Insert(OnDamageStateChange);
+		}
+		if (GetGame().GetAIWorld().CanAIBeActivated())
+			GetGame().GetCallqueue().CallLater(ForceDeactivateAI, 500, true);
+
+		PS_GameModeCoop gm = PS_GameModeCoop.GetInstance();
+		if (gm && gm.GetDisablePlayablesStreaming())
+		{
+			RplComponent rpl = RplComponent.Cast(GetOwner().FindComponent(RplComponent));
+			if (rpl)
+				rpl.EnableStreaming(false);
+		}
+
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return;
+
+		playableManager.RegisterPlayable(this);
+		m_bResumeRegistered = true;
+		GetGame().GetCallqueue().Remove(ResumeTick);
+
+		if (gm)
+			gm.NotifyResumedBodyReady_S(GetRplId());
 	}
 
 	// Get/Set Broadcast
@@ -258,6 +354,9 @@ class PS_PlayableComponent : ScriptComponent
 		if (!m_bIsPlayable)
 			return;
 
+		if (Replication.IsServer() && m_GameModeCoop && m_GameModeCoop.IsResumeInProgress() && !m_bResumeStarted)
+			return;
+
 		// Why it's activating randomly?
 		// Retarded shit.
 		if (GetGame().GetAIWorld().CanAIBeActivated())
@@ -369,6 +468,8 @@ class PS_PlayableComponent : ScriptComponent
 	 */
 	override void OnDelete(IEntity owner)
 	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(ResumeTick);
 		if (Replication.IsServer())
 			RemoveFromList();
 		super.OnDelete(owner);

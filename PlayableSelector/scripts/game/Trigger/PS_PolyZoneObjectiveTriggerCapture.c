@@ -39,7 +39,41 @@ class PS_PolyZoneObjectiveTriggerCapture : PS_PolyZoneObjectiveTrigger
 	override void LinkObjectives()
 	{
 		super.LinkObjectives();
-		UpdateObjectives();
+		if (!m_bPSRestoredState)
+			UpdateObjectives();
+	}
+
+	override bool SaveTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.SaveTriggerState_S(record);
+		record.currentFaction = m_sCurrentFaction;
+		foreach (FactionKey fKey, float timer : m_mFactionTimers)
+		{
+			record.factionKeys.Insert(fKey);
+			record.factionTimers.Insert(timer);
+		}
+		return true;
+	}
+
+	override bool LoadTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.LoadTriggerState_S(record);
+		m_sCurrentFaction = record.currentFaction;
+		Replication.BumpMe();
+
+		m_mFactionTimers.Clear();
+		m_mLastSentTimers.Clear();
+		int count = Math.Min(record.factionKeys.Count(), record.factionTimers.Count());
+		for (int i = 0; i < count; i++)
+		{
+			m_mFactionTimers.Set(record.factionKeys[i], record.factionTimers[i]);
+		}
+		DispatchChangedTimers();
+
+		if (!m_bCanRetake && m_sCurrentFaction != "")
+			ClearEventMask(EntityEvent.FRAME);
+
+		return true;
 	}
 	
 	override void OnOnlyOneFactionAlive(FactionKey aliveFaction)

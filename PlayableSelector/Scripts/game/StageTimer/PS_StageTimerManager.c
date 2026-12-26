@@ -351,6 +351,43 @@ class PS_StageTimerManager : SCR_BaseGameModeComponent
 		Replication.BumpMe();
 	}
 
+	//! @brief Restores stage timer state after session resume (e.g. QuickTvT GAME countdown).
+	void RestoreState_S(bool active, bool paused, float remainingSec, float elapsedSec)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		GetGame().GetCallqueue().Remove(Tick_S);
+		m_bNotifiedForStage = false;
+
+		if (!m_bEnabled || !active)
+		{
+			ResetState_S();
+			return;
+		}
+
+		m_bActive = true;
+		m_bPaused = paused;
+		m_bWaitingPlayers = false;
+		m_bStageStarted = true;
+		m_fStageStartedServerSec = GetServerTimeSeconds() - Math.Max(0.0, elapsedSec);
+
+		float clampedRem = Math.Max(0.0, remainingSec);
+		if (m_bPaused)
+		{
+			m_fPausedRemainingSec = clampedRem;
+			m_fStageEndServerSec = 0.0;
+		}
+		else
+		{
+			m_fPausedRemainingSec = 0.0;
+			m_fStageEndServerSec = GetServerTimeSeconds() + clampedRem;
+			GetGame().GetCallqueue().CallLater(Tick_S, 1000, true);
+		}
+
+		Replication.BumpMe();
+	}
+
 	//------------------------------------------------------------------------------------------------
 	protected bool IsTimedState(SCR_EGameModeState state)
 	{

@@ -84,6 +84,10 @@ class PS_PlayableManager : ScriptComponent
 	protected ref map<string, FactionKey> m_playersFactionByGuid = new map<string, FactionKey>();
 	protected ref map<string, string> m_playersLastNameByGuid = new map<string, string>();
 	protected ref map<string, RplId> m_playersPlayableByGuid = new map<string, RplId>();
+	protected ref map<int, string> m_mPlayerGuids = new map<int, string>();
+	protected int m_iNextPlaceholderId = 1000000;
+	protected ref map<string, RplId> m_mResumedSlotByGuid = new map<string, RplId>();
+	protected ref map<RplId, bool> m_mResumedKiaSlots = new map<RplId, bool>();
 	// Diagnostic only: connect-time world-time (ms) per RECONNECTING playerId, so the reconnect -> Global ->
 	// group/Command VoN transition can be logged with elapsed timing (TraceReconnectConnect + RestorePlayerReconnectData).
 	protected ref map<int, float> m_mReconnectTraceTime = new map<int, float>();
@@ -323,10 +327,64 @@ class PS_PlayableManager : ScriptComponent
 	{
 		if (!Replication.IsServer() || playerId <= 0)
 			return "";
+		if (playerId >= 1000000)
+		{
+			string phGuid;
+			m_mPlayerGuids.Find(playerId, phGuid);
+			return phGuid;
+		}
 		BackendApi backendApi = GetGame().GetBackendApi();
 		if (!backendApi)
 			return "";
-		return backendApi.GetPlayerIdentityId(playerId);
+		string guid = backendApi.GetPlayerIdentityId(playerId);
+		if (guid != "")
+			m_mPlayerGuids.Set(playerId, guid);
+		return guid;
+	}
+
+	void RegisterPlayerGuid_S(int playerId, string guid)
+	{
+		if (!Replication.IsServer() || playerId <= 0 || guid == "")
+			return;
+		m_mPlayerGuids.Set(playerId, guid);
+	}
+
+	//! @brief Resolves a player's persistent identity GUID even after disconnect or for resumed placeholder IDs.
+	string GetPlayerIdentityGuid_S(int playerId, RplId playableId = RplId.Invalid())
+	{
+		if (!Replication.IsServer())
+			return "";
+
+		if (playerId > 0)
+		{
+			string guid = GetPlayerGuid_S(playerId);
+			if (guid != "")
+				return guid;
+
+			if (m_mPlayerGuids.Find(playerId, guid) && guid != "")
+				return guid;
+		}
+
+		if (playableId != RplId.Invalid())
+		{
+			foreach (string recGuid, RplId recPlayable : m_mReconnectPlayable)
+			{
+				if (recPlayable == playableId && recGuid != "")
+					return recGuid;
+			}
+			foreach (string resGuid, RplId resPlayable : m_mResumedSlotByGuid)
+			{
+				if (resPlayable == playableId && resGuid != "")
+					return resGuid;
+			}
+			foreach (string pGuid, RplId pPlayable : m_playersPlayableByGuid)
+			{
+				if (pPlayable == playableId && pGuid != "")
+					return pGuid;
+			}
+		}
+
+		return "";
 	}
 	// --------------------------------------------------------------------------------------------
 	// Read max players count from server config
@@ -485,7 +543,9 @@ class PS_PlayableManager : ScriptComponent
 		if (Replication.IsServer())
 		{
 			AIControlComponent aiControl = playableCharacter.PS_GetChimeraAIControlComponent();
-			SCR_AIGroup playableGroup = SCR_AIGroup.Cast(aiControl.GetControlAIAgent().GetParentGroup());
+			SCR_AIGroup playableGroup = playableComponent.GetResumeGroup();
+			if (!playableGroup && aiControl && aiControl.GetControlAIAgent())
+				playableGroup = SCR_AIGroup.Cast(aiControl.GetControlAIAgent().GetParentGroup());
 			SCR_AIGroup playerGroup;
 
 			if (!playableGroup) // Has no group -> broken unit.
@@ -502,7 +562,8 @@ class PS_PlayableManager : ScriptComponent
 				playerGroup.m_BotsGroup = playableGroup;
 				playableGroup.m_PlayersGroup = playerGroup;
 
-				playerGroup.SetMaxMembers(playableGroup.m_aUnitPrefabSlots.Count());
+				if (playableGroup.m_aUnitPrefabSlots)
+					playerGroup.SetMaxMembers(playableGroup.m_aUnitPrefabSlots.Count());
 				playerGroup.SetCustomName(playableGroup.GetCustomName(), -1);
 				playableGroup.SetCanDeleteIfNoPlayer(false);
 				playerGroup.SetCanDeleteIfNoPlayer(false);
@@ -809,6 +870,9 @@ class PS_PlayableManager : ScriptComponent
 			m_mReconnectCancelled.Remove(playerId);
 			return;
 		}
+		if (ClaimResumedSlot_S(playerId))
+			return;
+
 		string guid = GetGame().GetBackendApi().GetPlayerIdentityId(playerId);
 		if (guid == "" || !m_mReconnectFaction.Contains(guid))
 			return;
@@ -1551,7 +1615,14 @@ class PS_PlayableManager : ScriptComponent
 		if (Replication.IsServer())
 		{
 			string guid = GetPlayerGuid_S(playerId);
-			if (guid != "" && !m_mReconnectFaction.Contains(guid))
+			RegisterPlayerGuid_S(playerId, guid);
+			if (guid != "" && m_mResumedSlotByGuid.Contains(guid))
+			{
+				PS_GameModeCoop gm = PS_GameModeCoop.GetInstance();
+				if (gm && !gm.IsResumePending() && gm.GetState() == SCR_EGameModeState.GAME)
+					ClaimResumedSlot_S(playerId);
+			}
+			else if (guid != "" && !m_mReconnectFaction.Contains(guid))
 			{
 				bool pinned;
 				if (m_playersPinByGuid.Find(guid, pinned) && pinned && !GetPlayerPin(playerId))
@@ -1566,6 +1637,152 @@ class PS_PlayableManager : ScriptComponent
 		PS_PlayableContainer playableContainer = GetPlayableById(playableId);
 		if (playableContainer)
 			playableContainer.GetOnPlayerConnected().Invoke(playerId);
+	}
+
+	void RestoreSquadSettings_S(RplId anyPlayableInSquad, string customName, int frequency)
+	{
+		if (!Replication.IsServer() || anyPlayableInSquad == RplId.Invalid())
+			return;
+
+		SCR_AIGroup playerGroup = GetPlayerGroupByPlayable(anyPlayableInSquad);
+		if (!playerGroup)
+			return;
+
+		if (customName != "")
+			playerGroup.SetCustomName(customName, -1);
+		if (frequency > 0)
+			playerGroup.SetRadioFrequency(frequency);
+	}
+
+	int SeatResumedHolder_S(RplId playableId, string guid, string holderName, FactionKey factionKey, bool pinned, bool locked, bool kia)
+	{
+		if (!Replication.IsServer() || playableId == RplId.Invalid())
+			return -1;
+
+		if (kia)
+			m_mResumedKiaSlots.Set(playableId, true);
+
+		if (guid == "")
+		{
+			if (locked)
+			{
+				SetPlayerPlayable(-2, playableId);
+				return -2;
+			}
+			return -1;
+		}
+
+		int placeholderId = m_iNextPlaceholderId;
+		m_iNextPlaceholderId++;
+		m_mPlayerGuids.Set(placeholderId, guid);
+
+		if (holderName == "")
+			holderName = "Disconnected";
+
+		SetPlayerName(placeholderId, holderName);
+		SetPlayerState(placeholderId, PS_EPlayableControllerState.Disconected);
+		if (factionKey != "")
+			SetPlayerFactionKey(placeholderId, factionKey);
+		SetPlayerPlayable(placeholderId, playableId);
+		if (pinned)
+			SetPlayerPin(placeholderId, true);
+
+		m_playersLastNameByGuid.Set(guid, holderName);
+		if (factionKey != "")
+			m_playersFactionByGuid.Set(guid, factionKey);
+		m_playersPinByGuid.Set(guid, pinned);
+		m_playersPlayableByGuid.Set(guid, playableId);
+
+		m_mReconnectPlayable.Set(guid, playableId);
+		m_mReconnectFaction.Set(guid, factionKey);
+		m_mReconnectPin.Set(guid, pinned);
+		m_mReconnectName.Set(guid, holderName);
+		m_mResumedSlotByGuid.Set(guid, playableId);
+		return placeholderId;
+	}
+
+	bool ClaimResumedSlot_S(int playerId)
+	{
+		if (!Replication.IsServer() || playerId <= 0 || playerId >= 1000000)
+			return false;
+
+		string guid = GetPlayerGuid_S(playerId);
+		if (guid == "")
+			return false;
+
+		RplId playableId;
+		if (!m_mResumedSlotByGuid.Find(guid, playableId))
+			return false;
+
+		m_mResumedSlotByGuid.Remove(guid);
+		m_mReconnectPlayable.Remove(guid);
+		m_mReconnectFaction.Remove(guid);
+		m_mReconnectPin.Remove(guid);
+		m_mReconnectName.Remove(guid);
+
+		int oldHolder = GetPlayerByPlayable(playableId);
+		FactionKey faction = "";
+		if (!m_playersFactionByGuid.Find(guid, faction) || faction == "")
+		{
+			if (oldHolder > 0)
+				faction = GetPlayerFactionKey(oldHolder);
+		}
+		bool pin = false;
+		m_playersPinByGuid.Find(guid, pin);
+
+		if (oldHolder >= 1000000)
+		{
+			m_mPlayerGuids.Remove(oldHolder);
+			m_playersPlayable.Remove(oldHolder);
+			m_playersStates.Remove(oldHolder);
+			m_playersPin.Remove(oldHolder);
+			m_playersFaction.Remove(oldHolder);
+		}
+
+		PS_PlayableContainer container = GetPlayableById(playableId);
+		bool isKia = !container || (m_mResumedKiaSlots.Contains(playableId) && m_mResumedKiaSlots.Get(playableId)) || container.GetDamageState() == EDamageState.DESTROYED;
+
+		SetPlayerPlayable(playerId, playableId);
+		if (faction != "")
+			SetPlayerFactionKey(playerId, faction);
+		if (pin)
+			SetPlayerPin(playerId, true);
+
+		PS_MissionDataManager stats = PS_MissionDataManager.GetInstance();
+		if (stats)
+			stats.RecordResumedPlayerSlot_S(playerId, playableId);
+
+		PS_GameModeCoop gm = PS_GameModeCoop.GetInstance();
+		if (!isKia)
+		{
+			ApplyPlayable(playerId);
+		}
+		else
+		{
+			SetPlayerState(playerId, PS_EPlayableControllerState.Playing);
+			if (gm)
+			{
+				gm.SpawnInitialEntity(playerId);
+				gm.SendPlayerToSpectator_S(playerId);
+			}
+		}
+
+		Print(string.Format("[PS_Lobby] Resume: player %1 (%2) claimed slot %3 kia=%4", playerId, guid, playableId, isKia), LogLevel.NORMAL);
+		return true;
+	}
+
+	void GetResumeReturnProgress(out int returnedCount, out int totalCount)
+	{
+		returnedCount = 0;
+		totalCount = 0;
+		foreach (RplId playableId, int playerId : m_playablePlayers)
+		{
+			if (playableId == RplId.Invalid() || playerId <= 0)
+				continue;
+			totalCount++;
+			if (playerId < 1000000)
+				returnedCount++;
+		}
 	}
 
 	// --------------------------------------------------------------------------------------------

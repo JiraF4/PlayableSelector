@@ -272,6 +272,51 @@ class PS_ObjectiveManager : ScriptComponent
 		}
 		return m_aObjectiveLavels[m_aObjectiveLavels.Count() - 1];
 	}
+
+	static string GetObjectivePersistenceKey(notnull PS_Objective objective, int fallbackIndex = 0)
+	{
+		string entityName = objective.GetName();
+		if (entityName != "")
+			return "name:" + entityName;
+
+		return string.Format("meta:%1|%2|%3", objective.GetFactionKey(), objective.GetTitle(), fallbackIndex);
+	}
+
+	void CaptureStates_S(notnull map<string, bool> outStates)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		outStates.Clear();
+		for (int i = 0; i < m_aObjectives.Count(); i++)
+		{
+			PS_Objective objective = m_aObjectives[i];
+			if (!objective)
+				continue;
+
+			outStates.Set(GetObjectivePersistenceKey(objective, i), objective.GetCompleted());
+		}
+	}
+
+	void RestoreStates_S(notnull map<string, bool> states)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		for (int i = 0; i < m_aObjectives.Count(); i++)
+		{
+			PS_Objective objective = m_aObjectives[i];
+			if (!objective)
+				continue;
+
+			string key = GetObjectivePersistenceKey(objective, i);
+			bool completed;
+			if (!states.Find(key, completed))
+				continue;
+
+			objective.SetCompletedSilent_S(completed);
+		}
+	}
 };
 
 [BaseContainerProps(), BaseContainerCustomTitleField("m_sName")]

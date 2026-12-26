@@ -92,4 +92,25 @@ class PS_PolyZoneObjectivePresence : PS_PolyZoneObjectiveTrigger
 		if (m_iCount < 0)
 			m_iCount = 0;
 	}
+
+	override bool SaveTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.SaveTriggerState_S(record);
+		record.presenceInitialized = m_bInitialized;
+		record.presenceLastCount = m_iLastEvaluatedCount;
+		record.presenceWasInHardFreeze = m_bWasInHardFreeze;
+		record.presenceOneTimeDone = m_bOneTime && !IsPeriodicQueriesEnabled();
+		return true;
+	}
+
+	override bool LoadTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.LoadTriggerState_S(record);
+		m_bInitialized = record.presenceInitialized;
+		m_iLastEvaluatedCount = record.presenceLastCount;
+		m_bWasInHardFreeze = record.presenceWasInHardFreeze;
+		if (record.presenceOneTimeDone)
+			EnablePeriodicQueries(false);
+		return true;
+	}
 }

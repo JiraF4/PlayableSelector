@@ -43,6 +43,7 @@ class PS_MissionDataManager : ScriptComponent
 	int m_iLastSlotCount = -1;
 	int m_iStableTicks = 0;
 	bool m_bMissionDataExported;
+	protected bool m_bPSResumedStats;
 	// Slot load state shared with the rest of the mod. Static on purpose: observers must be able to ask
 	// "are the slots loaded yet?" without having to look the component up on the game mode entity.
 	protected static bool s_bSlotLoadComplete;
@@ -271,6 +272,12 @@ class PS_MissionDataManager : ScriptComponent
 	
 	void AwaitFullInit()
 	{
+		if (m_bPSResumedStats)
+		{
+			GetGame().GetCallqueue().Remove(AwaitFullInit);
+			return;
+		}
+
 		m_iInitTimer--; // Wait 50 frames, I believe everything can init in 50 frames. maybe...
 		if (m_iInitTimer <= 0)
 		{
@@ -286,7 +293,7 @@ class PS_MissionDataManager : ScriptComponent
 		missionDataStateChangeEvent.Time = GetGame().GetWorld().GetWorldTime();
 		missionDataStateChangeEvent.SystemTime = System.GetUnixTime();
 		m_Data.StateEvents.Insert(missionDataStateChangeEvent);
-		if (state == SCR_EGameModeState.GAME)
+		if (state == SCR_EGameModeState.GAME && !m_bPSResumedStats)
 		{
 			// A new round in the same session may export again.
 			m_bMissionDataExported = false;
@@ -726,4 +733,147 @@ class PS_MissionDataManager : ScriptComponent
 		else
 			Print(string.Format("PS_MissionDataManager: Failed to save session data to %1", fileName), LogLevel.ERROR);
 	}
+
+	void RecordResumedPlayerSlot_S(int playerId, RplId playableId)
+	{
+		if (!Replication.IsServer() || playerId <= 0 || playerId >= 1000000 || playableId == RplId.Invalid())
+			return;
+
+		foreach (PS_MissionDataPlayerToEntity existing : m_Data.PlayersToPlayables)
+		{
+			if (existing && existing.m_iPlayerId == playerId && existing.EntityId == playableId)
+				return;
+		}
+
+		PS_MissionDataPlayerToEntity entry = new PS_MissionDataPlayerToEntity();
+		entry.m_iPlayerId = playerId;
+		entry.EntityId = playableId;
+		m_Data.PlayersToPlayables.Insert(entry);
+	}
+
+	PS_StatsContinuation CaptureContinuation_S()
+	{
+		if (!Replication.IsServer() || !m_Data)
+			return null;
+
+		PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+		if (pm)
+		{
+			foreach (PS_MissionDataPlayer p : m_Data.Players)
+			{
+				if (p && p.GUID == "")
+					p.GUID = pm.GetPlayerIdentityGuid_S(p.m_iPlayerId);
+			}
+		}
+
+		PS_StatsContinuation cont = new PS_StatsContinuation();
+		JsonSaveContext jsonCtx = new JsonSaveContext();
+		jsonCtx.WriteValue("", m_Data);
+		cont.dataJson = jsonCtx.SaveToString();
+		cont.exported = m_bMissionDataExported;
+		return cont;
+	}
+
+	void ResumeRecording_S(PS_StatsContinuation cont)
+	{
+		if (!Replication.IsServer() || !cont)
+			return;
+
+		m_bPSResumedStats = true;
+		GetGame().GetCallqueue().Remove(AwaitFullInit);
+		GetGame().GetCallqueue().Remove(AwaitSlotLoad);
+
+		if (cont.dataJson != "")
+		{
+			JsonLoadContext jsonCtx = new JsonLoadContext();
+			if (jsonCtx.LoadFromString(cont.dataJson))
+			{
+				PS_MissionDataConfig loaded = new PS_MissionDataConfig();
+				if (jsonCtx.ReadValue("", loaded) && loaded)
+					m_Data = loaded;
+			}
+		}
+
+		m_bMissionDataExported = cont.exported;
+		m_playerSaved.Clear();
+		foreach (PS_MissionDataPlayer p : m_Data.Players)
+		{
+			if (p)
+				m_playerSaved.Set(p.m_iPlayerId, true);
+		}
+
+		m_PlayableManager = PS_PlayableManager.GetInstance();
+		m_ObjectiveManager = PS_ObjectiveManager.GetInstance();
+		m_FactionManager = GetGame().GetFactionManager();
+		m_PlayerManager = GetGame().GetPlayerManager();
+
+		RebindDamageListeners_S();
+
+		int slotCount = 0;
+		if (m_PlayableManager)
+			slotCount = m_PlayableManager.GetPlayablesSorted().Count();
+		s_iSlotCount = slotCount;
+		s_bSlotLoadComplete = true;
+
+		Print(string.Format("[PS_Lobby] Resume: PS_MissionDataManager resumed (%1 players, %2 kills)", m_Data.Players.Count(), m_Data.Kills.Count()), LogLevel.NORMAL);
+	}
+
+	protected void RebindDamageListeners_S()
+	{
+		foreach (RplId targetId, SCR_DamageManagerComponent prevMgr : m_RplToDamageManager)
+		{
+			if (prevMgr && prevMgr.GetOnDamage())
+				prevMgr.GetOnDamage().Remove(OnDamaged);
+		}
+		m_RplToDamageManager.Clear();
+		m_EntityToRpl.Clear();
+
+		if (m_PlayableManager)
+		{
+			foreach (PS_PlayableContainer playable : m_PlayableManager.GetPlayablesSorted())
+			{
+				if (!playable)
+					continue;
+				PS_PlayableComponent playableComp = playable.GetPlayableComponent();
+				if (!playableComp)
+					continue;
+				IEntity character = playableComp.GetOwner();
+				if (!character)
+					continue;
+				SCR_CharacterDamageManagerComponent dmg = playableComp.GetCharacterDamageManagerComponent();
+				if (dmg && !m_RplToDamageManager.Contains(playable.GetRplId()) && dmg.GetOnDamage())
+				{
+					dmg.GetOnDamage().Insert(OnDamaged);
+					m_RplToDamageManager.Insert(playable.GetRplId(), dmg);
+				}
+				m_EntityToRpl.Set(character.GetID(), playable.GetRplId());
+			}
+		}
+
+		if (Vehicle.m_aVehicles_PS)
+		{
+			foreach (Vehicle vehicle : Vehicle.m_aVehicles_PS)
+			{
+				if (!vehicle)
+					continue;
+				RplComponent rpl = RplComponent.Cast(vehicle.FindComponent(RplComponent));
+				if (!rpl)
+					continue;
+				RplId vid = rpl.Id();
+				SCR_DamageManagerComponent vdmg = SCR_DamageManagerComponent.Cast(vehicle.FindComponent(SCR_DamageManagerComponent));
+				if (vdmg && !m_RplToDamageManager.Contains(vid) && vdmg.GetOnDamage())
+				{
+					vdmg.GetOnDamage().Insert(OnDamaged);
+					m_RplToDamageManager.Insert(vid, vdmg);
+				}
+				m_EntityToRpl.Set(vehicle.GetID(), vid);
+			}
+		}
+	}
+}
+
+class PS_StatsContinuation
+{
+	string dataJson;
+	bool exported;
 }

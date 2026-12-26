@@ -293,6 +293,28 @@ class PS_PlayableControllerComponent : ScriptComponent
 		freezeManager.StartHardFreeze_S(seconds);
 	}
 
+	void Snapshot()
+	{
+		Rpc(RpcAsk_Snapshot);
+	}
+
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	void RpcAsk_Snapshot()
+	{
+		if (!IsAdminCaller())
+			return;
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		if (!gameMode || gameMode.GetState() != SCR_EGameModeState.GAME)
+			return;
+
+		PlayerController pc = PlayerController.Cast(GetOwner());
+		if (!pc)
+			return;
+
+		gameMode.RequestSnapshot_S(pc.GetPlayerId());
+	}
+
 	// ------ StageTimer ------
 	void StageTimerPause()
 	{
@@ -510,14 +532,44 @@ class PS_PlayableControllerComponent : ScriptComponent
 	void RPC_RespawnPlayable(RplId playableId, bool useInitPosition)
 	{
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		if (!SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()))
+		if (!thisPlayerController || !SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()))
 		{
-			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=RespawnPlayable playableId=%2 useInitPos=%3",
-				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()),
-				playableId, useInitPosition);
+			if (thisPlayerController)
+			{
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=RespawnPlayable playableId=%2 useInitPos=%3",
+					PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()),
+					playableId, useInitPosition);
+			}
 			return;
 		}
-		
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (gameMode && gameMode.IsSessionSavesEnabled() && saveManager && saveManager.IsBusy())
+		{
+			PS_SaveWaiter waiter = new PS_SaveWaiter(new PS_AdminRespawnWaitContext(playableId, useInitPosition, true));
+			waiter.GetOnReady().Insert(OnAdminRespawnSaveIdle_S);
+			waiter.Start();
+			return;
+		}
+
+		ExecuteRespawnPlayable_S(playableId, useInitPosition);
+	}
+
+	protected void OnAdminRespawnSaveIdle_S(Managed context)
+	{
+		PS_AdminRespawnWaitContext waitCtx = PS_AdminRespawnWaitContext.Cast(context);
+		if (!waitCtx)
+			return;
+
+		if (waitCtx.m_bIsPlayableId)
+			ExecuteRespawnPlayable_S(waitCtx.m_TargetRplId, waitCtx.m_bInitPosition);
+		else
+			ExecuteForceRespawnPlayer_S(waitCtx.m_TargetRplId, waitCtx.m_bInitPosition);
+	}
+
+	protected void ExecuteRespawnPlayable_S(RplId playableId, bool useInitPosition)
+	{
 		RplComponent rplComponent = RplComponent.Cast(Replication.FindItem(playableId));
 		if (!rplComponent)
 			return;
@@ -531,17 +583,39 @@ class PS_PlayableControllerComponent : ScriptComponent
 			return;
 		
 		PS_PlayableComponent oldPlayableComponent = character.PS_GetPlayable();
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!oldPlayableComponent || !playableManager)
+			return;
+
+		SCR_AIGroup aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableComponent.GetRplId());
+		if (!aiGroup || !aiGroup.m_BotsGroup)
+			return;
+
 		EntitySpawnParams params = new EntitySpawnParams();
 		if (useInitPosition)
 			oldPlayableComponent.GetSpawnTransform(params.Transform);
 		else
 			character.GetWorldTransform(params.Transform);
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		if (gameMode)
+			gameMode.AcquireReplacement_S();
 		
 		SCR_ChimeraCharacter newCharacter = SCR_ChimeraCharacter.Cast(GetGame().SpawnEntityPrefab(Resource.Load(prefab.GetPrefabName()), GetGame().GetWorld(), params));
+		if (!newCharacter)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
+			return;
+		}
 		PS_PlayableComponent playableContainer = newCharacter.PS_GetPlayable();
+		if (!playableContainer)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
+			return;
+		}
 
-		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		SCR_AIGroup aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableComponent.GetRplId());
 		SCR_AIGroup playabelGroup = aiGroup.m_BotsGroup;
 		playabelGroup.AddAIEntityToGroup(newCharacter);
 		playableManager.SetPlayablePlayerGroupId(playableContainer.GetRplId(), aiGroup.GetGroupID());
@@ -579,14 +653,32 @@ class PS_PlayableControllerComponent : ScriptComponent
 	void RPC_ForceRespawnPlayer(RplId respawnEntityRplId, bool initPosition)
 	{
 		PlayerController thisPlayerController = PlayerController.Cast(GetOwner());
-		if (!SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()))
+		if (!thisPlayerController || !SCR_Global.IsAdmin(thisPlayerController.GetPlayerId()))
 		{
-			PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=ForceRespawnPlayer entityRplId=%2 initPos=%3",
-				PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()),
-				respawnEntityRplId, initPosition);
+			if (thisPlayerController)
+			{
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=ForceRespawnPlayer entityRplId=%2 initPos=%3",
+					PS_GameModeCoop.PS_AntiCheatPlayerIdentity(thisPlayerController.GetPlayerId()),
+					respawnEntityRplId, initPosition);
+			}
 			return;
 		}
 
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		SaveGameManager saveManager = GetGame().GetSaveGameManager();
+		if (gameMode && gameMode.IsSessionSavesEnabled() && saveManager && saveManager.IsBusy())
+		{
+			PS_SaveWaiter waiter = new PS_SaveWaiter(new PS_AdminRespawnWaitContext(respawnEntityRplId, initPosition, false));
+			waiter.GetOnReady().Insert(OnAdminRespawnSaveIdle_S);
+			waiter.Start();
+			return;
+		}
+
+		ExecuteForceRespawnPlayer_S(respawnEntityRplId, initPosition);
+	}
+
+	protected void ExecuteForceRespawnPlayer_S(RplId respawnEntityRplId, bool initPosition)
+	{
 		SCR_ChimeraCharacter character = SCR_ChimeraCharacter.Cast(Replication.FindItem(respawnEntityRplId));
 		if (!character)
 			return;
@@ -596,17 +688,39 @@ class PS_PlayableControllerComponent : ScriptComponent
 			return;
 
 		PS_PlayableComponent oldPlayableComponent = character.PS_GetPlayable();
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!oldPlayableComponent || !playableManager)
+			return;
+
+		SCR_AIGroup aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableComponent.GetRplId());
+		if (!aiGroup || !aiGroup.m_BotsGroup)
+			return;
+
 		EntitySpawnParams params = new EntitySpawnParams();
 		if (initPosition)
 			oldPlayableComponent.GetSpawnTransform(params.Transform);
 		else
 			character.GetWorldTransform(params.Transform);
 
-		SCR_ChimeraCharacter newCharacter = SCR_ChimeraCharacter.Cast(GetGame().SpawnEntityPrefab(Resource.Load(prefab.GetPrefabName()), GetGame().GetWorld(), params));
-		PS_PlayableComponent playableContainer = newCharacter.PS_GetPlayable();
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		if (gameMode)
+			gameMode.AcquireReplacement_S();
 
-		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		SCR_AIGroup aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableComponent.GetRplId());
+		SCR_ChimeraCharacter newCharacter = SCR_ChimeraCharacter.Cast(GetGame().SpawnEntityPrefab(Resource.Load(prefab.GetPrefabName()), GetGame().GetWorld(), params));
+		if (!newCharacter)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
+			return;
+		}
+		PS_PlayableComponent playableContainer = newCharacter.PS_GetPlayable();
+		if (!playableContainer)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
+			return;
+		}
+
 		SCR_AIGroup playabelGroup = aiGroup.m_BotsGroup;
 		playabelGroup.AddAIEntityToGroup(newCharacter);
 		playableManager.SetPlayablePlayerGroupId(playableContainer.GetRplId(), aiGroup.GetGroupID());
@@ -640,14 +754,25 @@ class PS_PlayableControllerComponent : ScriptComponent
 			}
 		}
 
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
 		if (!playableContainer)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
 			return;
+		}
 
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
 		PS_VoNRoomsManager VoNRoomsManager = PS_VoNRoomsManager.GetInstance();
-		SCR_AIGroup aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableId);
+		SCR_AIGroup aiGroup = null;
+		if (playableManager)
+			aiGroup = playableManager.GetPlayerGroupByPlayable(oldPlayableId);
 		if (!aiGroup)
+		{
+			if (gameMode)
+				gameMode.ReleaseReplacement_S();
 			return;
+		}
 		SCR_AIGroup playabelGroup = aiGroup.GetSlave();
 		// Only re-home the old body into the bot group if it still exists.
 		if (playabelGroup && character)
@@ -659,13 +784,24 @@ class PS_PlayableControllerComponent : ScriptComponent
 		if (playerId > -1)
 		{
 			GetGame().GetCallqueue().CallLater(RPC_ForceRespawnPlayerLate2, 500, false, playerId, playableContainer);
+			return;
 		}
+
+		if (gameMode)
+			gameMode.ReleaseReplacement_S();
 	}
 	void RPC_ForceRespawnPlayerLate2(int playerId, PS_PlayableComponent playable)
 	{
 		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
-		playableManager.SetPlayerPlayable(playerId, playable.GetRplId());
-		ForceSwitch(playerId);
+		if (playableManager && playable)
+		{
+			playableManager.SetPlayerPlayable(playerId, playable.GetRplId());
+			ForceSwitch(playerId);
+		}
+
+		PS_GameModeCoop gameMode = PS_GameModeCoop.GetInstance();
+		if (gameMode)
+			gameMode.ReleaseReplacement_S();
 	}
 
 	// Just don't look at it.
@@ -2033,5 +2169,19 @@ class PS_PlayableControllerComponent : ScriptComponent
 		SCR_MapMarkerManagerComponent markerManager = SCR_MapMarkerManagerComponent.GetInstance();
 		if (markerManager)
 			markerManager.PS_OnReceiveRestrictedRemove_C(markerID, generation, revision);
+	}
+}
+
+class PS_AdminRespawnWaitContext : Managed
+{
+	RplId m_TargetRplId;
+	bool m_bInitPosition;
+	bool m_bIsPlayableId;
+
+	void PS_AdminRespawnWaitContext(RplId targetRplId, bool initPosition, bool isPlayableId)
+	{
+		m_TargetRplId = targetRplId;
+		m_bInitPosition = initPosition;
+		m_bIsPlayableId = isPlayableId;
 	}
 }

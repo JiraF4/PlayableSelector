@@ -71,6 +71,64 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 			float remSec = freezeManager.GetHardFreezeRemaining();
 			float durSec = freezeManager.GetHardFreezeDuration();
 
+			if (remSec < 0)
+			{
+				if (!m_bLastHardFreeze || m_eLastFreezePhase != phase)
+				{
+					m_bLastHardFreeze = true;
+					m_eLastFreezePhase = phase;
+					if (m_wFreezeTimeCounterText)
+						m_wFreezeTimeCounterText.SetColor(Color.Red);
+					if (m_wEmpty)
+						m_wEmpty.SetColor(Color.Red);
+				}
+
+				m_fSmoothRemaining = -1.0;
+				m_fLastServerRemaining = -1.0;
+				m_iLastDisplayedSecond = -1;
+
+				if (m_sLastTitleText != "#PS-Resume_HoldTitle")
+				{
+					m_sLastTitleText = "#PS-Resume_HoldTitle";
+					if (m_wFreezeTimeText)
+						m_wFreezeTimeText.SetText("#PS-Resume_HoldTitle");
+				}
+
+				float snapSec = 0;
+				PS_GameModeCoop gm = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+				if (gm)
+					snapSec = gm.GetResumedSnapshotTime();
+				int totalSnapSec = Math.Floor(snapSec);
+				if (totalSnapSec < 0)
+					totalSnapSec = 0;
+				int snapH = totalSnapSec / 3600;
+				int snapM = (totalSnapSec - snapH * 3600) / 60;
+				int snapS = totalSnapSec - snapH * 3600 - snapM * 60;
+				string snapTimeStr = string.Format("%1:%2:%3", snapH.ToString(2), snapM.ToString(2), snapS.ToString(2));
+
+				int returnedCount = 0;
+				int totalCount = 0;
+				PS_PlayableManager pm = PS_PlayableManager.GetInstance();
+				if (pm)
+					pm.GetResumeReturnProgress(returnedCount, totalCount);
+
+				if (m_wFreezeTimeCounterText)
+					m_wFreezeTimeCounterText.SetTextFormat("#PS-Resume_HoldBody", snapTimeStr, returnedCount, totalCount);
+
+				if (m_wEmpty && m_wFill)
+				{
+					float percent = 1.0;
+					if (totalCount > 0)
+					{
+						float totalF = totalCount;
+						percent = Math.Clamp(returnedCount / totalF, 0.0, 1.0);
+					}
+					HorizontalLayoutSlot.SetFillWeight(m_wEmpty, percent);
+					HorizontalLayoutSlot.SetFillWeight(m_wFill, 1.0 - percent);
+				}
+				return;
+			}
+
 			if (!m_bLastHardFreeze || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
 			{
 				m_fSmoothRemaining = remSec;

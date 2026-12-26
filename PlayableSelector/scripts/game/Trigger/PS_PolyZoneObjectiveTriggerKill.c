@@ -19,7 +19,26 @@ class PS_PolyZoneObjectiveTriggerDestroy : PS_PolyZoneObjectiveTrigger
 	override void LinkObjectives()
 	{
 		super.LinkObjectives();
-		UpdateObjectives();
+		if (!m_bPSRestoredState)
+			UpdateObjectives();
+	}
+
+	override bool SaveTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.SaveTriggerState_S(record);
+		record.destroyedPercent = m_fDestroyedPercent;
+		record.searchTimes = m_iSearchTimes;
+		return true;
+	}
+
+	override bool LoadTriggerState_S(notnull PS_CoreTriggerRecord record)
+	{
+		super.LoadTriggerState_S(record);
+		m_fDestroyedPercent = record.destroyedPercent;
+		m_iSearchTimes = record.searchTimes;
+		if (m_iSearchTimes <= 0)
+			EnablePeriodicQueries(false);
+		return true;
 	}
 	
 	void UpdateObjectives()

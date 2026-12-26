@@ -1214,9 +1214,22 @@ class PS_SpectatorMenu: MenuBase
 				PS_GameModeCoop gameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 				if (gameModeCoop)
 				{
-					float timeSeconds = gameModeCoop.GetElapsedTime() - gameModeCoop.GetGameStartElapsedTime();
-					if (timeSeconds < 0 || gameModeCoop.GetGameStartTime() == 0)
-						timeSeconds = 0;
+					int missionEndDuration = gameModeCoop.GetMissionEndDuration();
+					float timeSeconds;
+					if (missionEndDuration > 0)
+					{
+						float startedAt = gameModeCoop.GetMissionEndStartedAt();
+						if (startedAt < 0)
+							timeSeconds = missionEndDuration;
+						else
+							timeSeconds = Math.Clamp(missionEndDuration - (gameModeCoop.GetElapsedTime() - startedAt), 0, missionEndDuration);
+					}
+					else
+					{
+						timeSeconds = gameModeCoop.GetElapsedTime() - gameModeCoop.GetGameStartElapsedTime();
+						if (timeSeconds < 0 || gameModeCoop.GetGameStartTime() == 0)
+							timeSeconds = 0;
+					}
 					int seconds = Math.Mod(timeSeconds, 60);
 					int minutes = (timeSeconds / 60);
 					int hours = (minutes / 60);

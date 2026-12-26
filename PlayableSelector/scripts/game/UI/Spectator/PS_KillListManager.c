@@ -117,6 +117,23 @@ class PS_KillListManager : ScriptComponent
 		return m_aKillHistory;
 	}
 
+	void RestoreKillHistory_S(array<ref PS_KillInfo> history)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		m_aKillHistory.Clear();
+		if (!history)
+			return;
+
+		foreach (PS_KillInfo entry : history)
+		{
+			if (entry)
+				m_aKillHistory.Insert(entry);
+		}
+		Print(string.Format("[PS_KillListManager] RestoreKillHistory_S restored=%1", m_aKillHistory.Count()), LogLevel.NORMAL);
+	}
+
 	PS_KillInfo GetKillByIndex(int killIndex)
 	{
 		if (killIndex < 0 || killIndex >= m_aKillHistory.Count())

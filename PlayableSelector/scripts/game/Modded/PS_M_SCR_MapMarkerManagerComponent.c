@@ -960,4 +960,27 @@ modded class SCR_MapMarkerManagerComponent
 		if (m_MapEntity)
 			super.OnMapPanEnd(x, y);
 	}
+
+	//! @brief Bumps marker revision and pushes restricted snapshots to connected players after resume.
+	void PS_NotifyResumeMarkersChanged_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		m_iPSMarkerRevision++;
+		PlayerManager pm = GetGame().GetPlayerManager();
+		if (!pm)
+			return;
+
+		array<int> playerIds = {};
+		pm.GetPlayers(playerIds);
+		foreach (int playerId : playerIds)
+		{
+			if (playerId <= 0)
+				continue;
+
+			int gen = PS_IncrementPlayerGeneration_S(playerId);
+			PS_SendRestrictedSnapshotForGen_S(playerId, gen, SCR_FactionManager.SGetPlayerFaction(playerId));
+		}
+	}
 }

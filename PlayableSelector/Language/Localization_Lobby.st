@@ -66,6 +66,267 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{6E4A7B2030000001}" {
+   Id "PS-Briefing_PlansButton"
+   Target_en_us "Saved plans"
+   Target_ru_ru "Сохранённые планы"
+   Target_uk_ua "Збережені плани"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000A}" {
+   Id "PS-Briefing_PlansCopy"
+   Target_en_us "Copy"
+   Target_ru_ru "Копировать"
+   Target_uk_ua "Копіювати"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000005}" {
+   Id "PS-Briefing_PlansDefaultName"
+   Target_en_us "Plan"
+   Target_ru_ru "План"
+   Target_uk_ua "План"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000C}" {
+   Id "PS-Briefing_PlansDelete"
+   Target_en_us "Delete"
+   Target_ru_ru "Удалить"
+   Target_uk_ua "Видалити"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000003}" {
+   Id "PS-Briefing_PlansEmpty"
+   Target_en_us "No saved plans for this mission"
+   Target_ru_ru "Нет сохранённых планов для этой миссии"
+   Target_uk_ua "Немає збережених планів для цієї місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001A}" {
+   Id "PS-Briefing_PlansErrorClipboardEmpty"
+   Target_en_us "Clipboard is empty"
+   Target_ru_ru "Буфер обмена пуст"
+   Target_uk_ua "Буфер обміну порожній"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001D}" {
+   Id "PS-Briefing_PlansErrorEmptyPlan"
+   Target_en_us "Imported plan contains no markers or lines"
+   Target_ru_ru "В плане нет меток и линий"
+   Target_uk_ua "У плані немає міток та ліній"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001B}" {
+   Id "PS-Briefing_PlansErrorInvalidJson"
+   Target_en_us "Invalid plan JSON in clipboard"
+   Target_ru_ru "Некорректный JSON плана в буфере"
+   Target_uk_ua "Некоректний JSON плану в буфері"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000019}" {
+   Id "PS-Briefing_PlansErrorLineLimit"
+   Target_en_us "Line limit: %1 free, %2 in plan"
+   Target_ru_ru "Лимит линий: свободно %1, в плане %2"
+   Target_uk_ua "Ліміт ліній: вільно %1, у плані %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000018}" {
+   Id "PS-Briefing_PlansErrorMarkerLimit"
+   Target_en_us "Marker limit: %1 free, %2 in plan"
+   Target_ru_ru "Лимит меток: свободно %1, в плане %2"
+   Target_uk_ua "Ліміт міток: вільно %1, у плані %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000017}" {
+   Id "PS-Briefing_PlansErrorNoFaction"
+   Target_en_us "Select a faction before publishing"
+   Target_ru_ru "Сначала выберите сторону"
+   Target_uk_ua "Спочатку оберіть сторону"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000016}" {
+   Id "PS-Briefing_PlansErrorNoPermission"
+   Target_en_us "Only squad leaders and commanders can publish"
+   Target_ru_ru "Публиковать могут только КО и КС"
+   Target_uk_ua "Публікувати можуть лише КО та КС"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000015}" {
+   Id "PS-Briefing_PlansErrorNothingToSave"
+   Target_en_us "No own markers or lines to save"
+   Target_ru_ru "Нет своих меток или линий для сохранения"
+   Target_uk_ua "Немає власних міток або ліній для збереження"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000001C}" {
+   Id "PS-Briefing_PlansErrorWrongMission"
+   Target_en_us "Plan belongs to a different mission"
+   Target_ru_ru "План создан для другой миссии"
+   Target_uk_ua "План створено для іншої місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000002}" {
+   Id "PS-Briefing_PlansHeader"
+   Target_en_us "Mission plans"
+   Target_ru_ru "Планы миссии"
+   Target_uk_ua "Плани місії"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000008}" {
+   Id "PS-Briefing_PlansLoadLocal"
+   Target_en_us "Load locally"
+   Target_ru_ru "Загрузить локально"
+   Target_uk_ua "Завантажити локально"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000004}" {
+   Id "PS-Briefing_PlansNamePlaceholder"
+   Target_en_us "Plan name..."
+   Target_ru_ru "Название плана..."
+   Target_uk_ua "Назва плану..."
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000007}" {
+   Id "PS-Briefing_PlansOverwrite"
+   Target_en_us "Overwrite"
+   Target_ru_ru "Перезаписать"
+   Target_uk_ua "Перезаписати"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000B}" {
+   Id "PS-Briefing_PlansPaste"
+   Target_en_us "Paste"
+   Target_ru_ru "Вставить"
+   Target_uk_ua "Вставити"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000009}" {
+   Id "PS-Briefing_PlansPublish"
+   Target_en_us "Publish to network"
+   Target_ru_ru "Отправить в сеть"
+   Target_uk_ua "Надіслати в мережу"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000012}" {
+   Id "PS-Briefing_PlansPublishProgress"
+   Target_en_us "Sending lines: %1 / %2..."
+   Target_ru_ru "Отправка линий: %1 / %2..."
+   Target_uk_ua "Надсилання ліній: %1 / %2..."
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000006}" {
+   Id "PS-Briefing_PlansSaveNew"
+   Target_en_us "Save new"
+   Target_ru_ru "Сохранить новый"
+   Target_uk_ua "Зберегти новий"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000013}" {
+   Id "PS-Briefing_PlansStatusCopied"
+   Target_en_us "Plan copied to clipboard"
+   Target_ru_ru "План скопирован в буфер обмена"
+   Target_uk_ua "План скопійовано до буфера обміну"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000E}" {
+   Id "PS-Briefing_PlansStatusDeleted"
+   Target_en_us "Plan deleted"
+   Target_ru_ru "План удалён"
+   Target_uk_ua "План видалено"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000014}" {
+   Id "PS-Briefing_PlansStatusImported"
+   Target_en_us "Imported plan: %1"
+   Target_ru_ru "Импортирован план: %1"
+   Target_uk_ua "Імпортовано план: %1"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000F}" {
+   Id "PS-Briefing_PlansStatusLoadedLocal"
+   Target_en_us "Loaded locally: %1 markers, %2 lines"
+   Target_ru_ru "Загружено локально: меток %1, линий %2"
+   Target_uk_ua "Завантажено локально: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000010}" {
+   Id "PS-Briefing_PlansStatusPublished"
+   Target_en_us "Published: %1 markers, %2 lines"
+   Target_ru_ru "Отправлено: меток %1, линий %2"
+   Target_uk_ua "Надіслано: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B2030000011}" {
+   Id "PS-Briefing_PlansStatusPublishedSkipped"
+   Target_en_us "Published: %1 markers, %2 lines (%3 skipped)"
+   Target_ru_ru "Отправлено: меток %1, линий %2 (пропущено %3)"
+   Target_uk_ua "Надіслано: міток %1, ліній %2 (пропущено %3)"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{6E4A7B203000000D}" {
+   Id "PS-Briefing_PlansStatusSaved"
+   Target_en_us "Saved: %1 markers, %2 lines"
+   Target_ru_ru "Сохранено: меток %1, линий %2"
+   Target_uk_ua "Збережено: міток %1, ліній %2"
+   Modified 1797900000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
   CustomStringTableItem "{5F0AFCF3D60D9339}" {
    Id "PS-Briefing_PlayableNotSelected"
    Target_en_us "Role are not selected!"\
@@ -294,6 +555,24 @@ StringTable {
    Author "zazul"
    LastChanged "zazul"
   }
+  CustomStringTableItem "{68B1C2D600000001}" {
+   Id "PS-ContextAction_SwapSlot"
+   Target_en_us "Offer slot swap"
+   Target_ru_ru "Предложить смену слота"
+   Target_uk_ua "Запропонувати зміну слота"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000002}" {
+   Id "PS-ContextAction_TransferSquadLeader"
+   Target_en_us "Transfer squad leader"
+   Target_ru_ru "Передать командира отделения"
+   Target_uk_ua "Передати командира відділення"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
   CustomStringTableItem "{64A34C796841C7C6}" {
    Id "PS-ContextAction_UnlockSlot"
    Target_en_us "Unlock slot"
@@ -405,6 +684,24 @@ StringTable {
    Modified 1642793439
    Author "zazul"
    LastChanged "SeskPC"
+  }
+  CustomStringTableItem "{68B1C2D500000008}" {
+   Id "PS-Description_HeaderSquadRoster"
+   Target_en_us "Squad Roster"
+   Target_ru_ru "Состав отрядов"
+   Target_uk_ua "Склад загонів"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000C}" {
+   Id "PS-Description_HeaderUniforms"
+   Target_en_us "Uniforms"
+   Target_ru_ru "Внешний вид сторон"
+   Target_uk_ua "Зовнішній вигляд сторін"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
   }
   CustomStringTableItem "{5EC27C54ED9CAFBA}" {
    Id "PS-Description_HeaderUS"
@@ -1645,6 +1942,204 @@ StringTable {
    Author "SeskPC"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{68B1C2D60000000C}" {
+   Id "PS-Lobby_SlotSwapAccept"
+   Target_en_us "Accept"
+   Target_ru_ru "Принять"
+   Target_uk_ua "Прийняти"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000F}" {
+   Id "PS-Lobby_SlotSwapAccepted"
+   Target_en_us "Slot swap with %1 completed"
+   Target_ru_ru "Обмен слотами с %1 выполнен"
+   Target_uk_ua "Обмін слотами з %1 виконано"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000013}" {
+   Id "PS-Lobby_SlotSwapBlocked"
+   Target_en_us "%1 blocked slot swap requests from you"
+   Target_ru_ru "%1 запретил приём запросов на обмен от вас"
+   Target_uk_ua "%1 заборонив прийом запитів на обмін від вас"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000011}" {
+   Id "PS-Lobby_SlotSwapBusy"
+   Target_en_us "Cannot send slot swap offer: active request already exists"
+   Target_ru_ru "Нельзя отправить запрос: уже есть активное предложение"
+   Target_uk_ua "Неможливо надіслати запит: уже є активна пропозиція"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000015}" {
+   Id "PS-Lobby_SlotSwapCancelled"
+   Target_en_us "Slot swap offer with %1 was cancelled"
+   Target_ru_ru "Запрос на обмен слотами с %1 отменён"
+   Target_uk_ua "Запит на обмін слотами з %1 скасовано"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000017}" {
+   Id "PS-Lobby_SlotSwapChat"
+   Target_en_us "Slot swap: %1 with %2 -> %3"
+   Target_ru_ru "Обмен слотом: %1 с %2 на %3"
+   Target_uk_ua "Обмін слотом: %1 з %2 на %3"
+   Modified 1798000000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000018}" {
+   Id "PS-Lobby_SlotSwapChatFaction"
+   Target_en_us "Slot swap (%1): %2 with %3 -> %4"
+   Target_ru_ru "Обмен слотом (%1): %2 с %3 на %4"
+   Target_uk_ua "Обмін слотом (%1): %2 з %3 на %4"
+   Modified 1798000000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000012}" {
+   Id "PS-Lobby_SlotSwapCooldown"
+   Target_en_us "Wait %2 s before sending another offer to %1"
+   Target_ru_ru "Подождите %2 с перед повторным запросом игроку %1"
+   Target_uk_ua "Зачекайте %2 с перед повторним запитом гравцю %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000D}" {
+   Id "PS-Lobby_SlotSwapDecline"
+   Target_en_us "Decline"
+   Target_ru_ru "Отклонить"
+   Target_uk_ua "Відхилити"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000010}" {
+   Id "PS-Lobby_SlotSwapDeclined"
+   Target_en_us "%1 declined the slot swap offer"
+   Target_ru_ru "%1 отклонил запрос на обмен слотами"
+   Target_uk_ua "%1 відхилив запит на обмін слотами"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000009}" {
+   Id "PS-Lobby_SlotSwapFieldFaction"
+   Target_en_us "Faction: %1"
+   Target_ru_ru "Фракция: %1"
+   Target_uk_ua "Фракція: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000007}" {
+   Id "PS-Lobby_SlotSwapFieldSlot"
+   Target_en_us "Offered slot: %1"
+   Target_ru_ru "Предлагаемый слот: %1"
+   Target_uk_ua "Пропонований слот: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000008}" {
+   Id "PS-Lobby_SlotSwapFieldSquad"
+   Target_en_us "Squad: %1"
+   Target_ru_ru "Отделение: %1"
+   Target_uk_ua "Відділення: %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000B}" {
+   Id "PS-Lobby_SlotSwapIgnoreSender"
+   Target_en_us "Ignore requests from this player"
+   Target_ru_ru "Не принимать запросы от этого игрока"
+   Target_uk_ua "Не приймати запити від цього гравця"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000016}" {
+   Id "PS-Lobby_SlotSwapInvalid"
+   Target_en_us "Slot swap is no longer valid"
+   Target_ru_ru "Обмен слотами более неактуален"
+   Target_uk_ua "Обмін слотами більше неактуальний"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000005}" {
+   Id "PS-Lobby_SlotSwapOfferHeader"
+   Target_en_us "%1 offers to swap slots."
+   Target_ru_ru "%1 предлагает обменяться слотами."
+   Target_uk_ua "%1 пропонує обмінятися слотами."
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000E}" {
+   Id "PS-Lobby_SlotSwapSent"
+   Target_en_us "Slot swap offer sent to %1"
+   Target_ru_ru "Запрос на обмен слотами отправлен игроку %1"
+   Target_uk_ua "Запит на обмін слотами надіслано гравцю %1"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D60000000A}" {
+   Id "PS-Lobby_SlotSwapTimeLeft"
+   Target_en_us "Time left: %1 s"
+   Target_ru_ru "Осталось: %1 с"
+   Target_uk_ua "Залишилось: %1 с"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000014}" {
+   Id "PS-Lobby_SlotSwapTimeout"
+   Target_en_us "Slot swap offer with %1 timed out"
+   Target_ru_ru "Время ожидания обмена слотами с %1 истекло"
+   Target_uk_ua "Час очікування обміну слотами з %1 вийшов"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000003}" {
+   Id "PS-Lobby_SlotSwapTitle"
+   Target_en_us "Slot swap offer"
+   Target_ru_ru "Обмен слотами"
+   Target_uk_ua "Обмін слотами"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000006}" {
+   Id "PS-Lobby_TransferLeaderHeader"
+   Target_en_us "%1 offers to transfer squad leadership to you."
+   Target_ru_ru "%1 предлагает передать вам командование отделением."
+   Target_uk_ua "%1 пропонує передати вам командування відділенням."
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D600000004}" {
+   Id "PS-Lobby_TransferLeaderTitle"
+   Target_en_us "Squad leader transfer"
+   Target_ru_ru "Передача командира отделения"
+   Target_uk_ua "Передача командира відділення"
+   Modified 1797610000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
   CustomStringTableItem "{5EC2E47913C55F2C}" {
    Id "PS-Lobby_VoiceChat"
    Target_en_us "Voice Chat"
@@ -1848,6 +2343,33 @@ StringTable {
    Author "zazul"
    LastChanged "SeskPC"
   }
+  CustomStringTableItem "{68B1C2D500000009}" {
+   Id "PS-Roster_EmptySlot"
+   Target_en_us "Empty"
+   Target_ru_ru "Свободно"
+   Target_uk_ua "Вільно"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000A}" {
+   Id "PS-Roster_PlayerFallback"
+   Target_en_us "Player %1"
+   Target_ru_ru "Игрок %1"
+   Target_uk_ua "Гравець %1"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000B}" {
+   Id "PS-Roster_SquadFallback"
+   Target_en_us "Squad"
+   Target_ru_ru "Отряд"
+   Target_uk_ua "Загін"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
   CustomStringTableItem "{71E0A10200000020}" {
    Id "PS-Settings_Title"
    Target_en_us "Reforger Lobby"
@@ -1891,6 +2413,33 @@ StringTable {
    Modified 1796050000
    Author "RamboKZ"
    LastChanged "RamboKZ"
+  }
+  CustomStringTableItem "{68B1C2D50000000D}" {
+   Id "PS-Uniforms_Allies"
+   Target_en_us "Allies"
+   Target_ru_ru "Союзники"
+   Target_uk_ua "Союзники"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000E}" {
+   Id "PS-Uniforms_Enemies"
+   Target_en_us "Enemies"
+   Target_ru_ru "Противники"
+   Target_uk_ua "Противники"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D50000000F}" {
+   Id "PS-Uniforms_Recon"
+   Target_en_us "Recon / SF"
+   Target_ru_ru "Разведка / СпН"
+   Target_uk_ua "Розвідка / СпП"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
   }
   CustomStringTableItem "{6B10A11A00000101}" {
    Id "PS-VoNRoom_AllianceCommand"
@@ -2063,25 +2612,6 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
-  CustomStringTableItem "{86752B32511B46B7}" {
-   Id "PS_SpectatorSettings_Extended"
-   Target_en_us "Extended"
-   Target_fr_fr "Étendu"
-   Target_it_it "Esteso"
-   Target_de_de "Erweitert"
-   Target_es_es "Extendido"
-   Target_cs_cz "Rozšířený"
-   Target_pl_pl "Rozszerzony"
-   Target_ru_ru "Расширено"
-   Target_ja_jp "拡張"
-   Target_ko_kr "확장"
-   Target_pt_br "Expandido"
-   Target_zh_cn "扩展"
-   Target_uk_ua "Розширено"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
   CustomStringTableItem "{7D2EB15FEA1E445C}" {
    Id "PS_SpectatorSettings_DisplayMode"
    Target_en_us "Display mode"
@@ -2097,6 +2627,25 @@ StringTable {
    Target_pt_br "Modo de exibição"
    Target_zh_cn "显示模式"
    Target_uk_ua "Спосіб відображення"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{86752B32511B46B7}" {
+   Id "PS_SpectatorSettings_Extended"
+   Target_en_us "Extended"
+   Target_fr_fr "Étendu"
+   Target_it_it "Esteso"
+   Target_de_de "Erweitert"
+   Target_es_es "Extendido"
+   Target_cs_cz "Rozšířený"
+   Target_pl_pl "Rozszerzony"
+   Target_ru_ru "Расширено"
+   Target_ja_jp "拡張"
+   Target_ko_kr "확장"
+   Target_pt_br "Expandido"
+   Target_zh_cn "扩展"
+   Target_uk_ua "Розширено"
    Modified 1796060000
    Author "Codex"
    LastChanged "Codex"
@@ -2272,6 +2821,25 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+  CustomStringTableItem "{A7C14E20B1D00080}" {
+   Id "PS_SpectatorSettings_Show"
+   Target_en_us "Show"
+   Target_fr_fr "Afficher"
+   Target_it_it "Mostra"
+   Target_de_de "Anzeigen"
+   Target_es_es "Mostrar"
+   Target_cs_cz "Zobrazit"
+   Target_pl_pl "Pokaż"
+   Target_ru_ru "Показать"
+   Target_ja_jp "表示"
+   Target_ko_kr "표시"
+   Target_pt_br "Mostrar"
+   Target_zh_cn "显示"
+   Target_uk_ua "Показати"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{E16D83CD795D47ED}" {
    Id "PS_SpectatorSettings_ShowCameraSpeed"
    Target_en_us "Camera speed indicator"
@@ -2405,6 +2973,82 @@ StringTable {
    Author "Codex"
    LastChanged "Codex"
   }
+  CustomStringTableItem "{A7C14E20B1D00083}" {
+   Id "PS_SpectatorSettings_ShowStatusTooltipBio"
+   Target_en_us "Character bio in tooltip"
+   Target_fr_fr "Biographie dans l'infobulle"
+   Target_it_it "Biografia nel tooltip"
+   Target_de_de "Charakterbiografie im Tooltip"
+   Target_es_es "Biografía en la descripción"
+   Target_cs_cz "Životopis v popisku"
+   Target_pl_pl "Biografia w podpowiedzi"
+   Target_ru_ru "Биография в карточке"
+   Target_ja_jp "ツールチップの経歴"
+   Target_ko_kr "툴팁의 인물 정보"
+   Target_pt_br "Biografia no card"
+   Target_zh_cn "提示中的人物简介"
+   Target_uk_ua "Біографія в картці"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{A7C14E20B1D00081}" {
+   Id "PS_SpectatorSettings_ShowVehicleIcons"
+   Target_en_us "Vehicle icons"
+   Target_fr_fr "Icônes des véhicules"
+   Target_it_it "Icone veicoli"
+   Target_de_de "Fahrzeugsymbole"
+   Target_es_es "Iconos de vehículos"
+   Target_cs_cz "Ikony vozidel"
+   Target_pl_pl "Ikony pojazdów"
+   Target_ru_ru "Иконки техники"
+   Target_ja_jp "車両アイコン"
+   Target_ko_kr "차량 아이콘"
+   Target_pt_br "Ícones de veículos"
+   Target_zh_cn "载具图标"
+   Target_uk_ua "Іконки техніки"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{A7C14E20B1D00082}" {
+   Id "PS_SpectatorSettings_ShowVehicleNames"
+   Target_en_us "Vehicle names"
+   Target_fr_fr "Noms des véhicules"
+   Target_it_it "Nomi veicoli"
+   Target_de_de "Fahrzeugnamen"
+   Target_es_es "Nombres de vehículos"
+   Target_cs_cz "Názvy vozidel"
+   Target_pl_pl "Nazwy pojazdów"
+   Target_ru_ru "Названия техники"
+   Target_ja_jp "車両名"
+   Target_ko_kr "차량 이름"
+   Target_pt_br "Nomes dos veículos"
+   Target_zh_cn "载具名称"
+   Target_uk_ua "Назви техніки"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
+  CustomStringTableItem "{A7C14E20B1D00084}" {
+   Id "PS_SpectatorSettings_ShowVehicleTooltip"
+   Target_en_us "Vehicle tooltip"
+   Target_fr_fr "Infobulle du véhicule"
+   Target_it_it "Tooltip veicolo"
+   Target_de_de "Fahrzeug-Tooltip"
+   Target_es_es "Descripción del vehículo"
+   Target_cs_cz "Popisek vozidla"
+   Target_pl_pl "Podpowiedź pojazdu"
+   Target_ru_ru "Карточка техники"
+   Target_ja_jp "車両ツールチップ"
+   Target_ko_kr "차량 툴팁"
+   Target_pt_br "Card do veículo"
+   Target_zh_cn "载具提示"
+   Target_uk_ua "Картка техніки"
+   Modified 1796060000
+   Author "Codex"
+   LastChanged "Codex"
+  }
   CustomStringTableItem "{4F926CD5BCB34D04}" {
    Id "PS_SpectatorSettings_ShowVoNOverlay"
    Target_en_us "Speaking players"
@@ -2477,101 +3121,6 @@ StringTable {
    Target_pt_br "Mostrar"
    Target_zh_cn "显示"
    Target_uk_ua "Показати"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{A7C14E20B1D00080}" {
-   Id "PS_SpectatorSettings_Show"
-   Target_en_us "Show"
-   Target_fr_fr "Afficher"
-   Target_it_it "Mostra"
-   Target_de_de "Anzeigen"
-   Target_es_es "Mostrar"
-   Target_cs_cz "Zobrazit"
-   Target_pl_pl "Pokaż"
-   Target_ru_ru "Показать"
-   Target_ja_jp "表示"
-   Target_ko_kr "표시"
-   Target_pt_br "Mostrar"
-   Target_zh_cn "显示"
-   Target_uk_ua "Показати"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{A7C14E20B1D00081}" {
-   Id "PS_SpectatorSettings_ShowVehicleIcons"
-   Target_en_us "Vehicle icons"
-   Target_fr_fr "Icônes des véhicules"
-   Target_it_it "Icone veicoli"
-   Target_de_de "Fahrzeugsymbole"
-   Target_es_es "Iconos de vehículos"
-   Target_cs_cz "Ikony vozidel"
-   Target_pl_pl "Ikony pojazdów"
-   Target_ru_ru "Иконки техники"
-   Target_ja_jp "車両アイコン"
-   Target_ko_kr "차량 아이콘"
-   Target_pt_br "Ícones de veículos"
-   Target_zh_cn "载具图标"
-   Target_uk_ua "Іконки техніки"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{A7C14E20B1D00082}" {
-   Id "PS_SpectatorSettings_ShowVehicleNames"
-   Target_en_us "Vehicle names"
-   Target_fr_fr "Noms des véhicules"
-   Target_it_it "Nomi veicoli"
-   Target_de_de "Fahrzeugnamen"
-   Target_es_es "Nombres de vehículos"
-   Target_cs_cz "Názvy vozidel"
-   Target_pl_pl "Nazwy pojazdów"
-   Target_ru_ru "Названия техники"
-   Target_ja_jp "車両名"
-   Target_ko_kr "차량 이름"
-   Target_pt_br "Nomes dos veículos"
-   Target_zh_cn "载具名称"
-   Target_uk_ua "Назви техніки"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{A7C14E20B1D00083}" {
-   Id "PS_SpectatorSettings_ShowStatusTooltipBio"
-   Target_en_us "Character bio in tooltip"
-   Target_fr_fr "Biographie dans l'infobulle"
-   Target_it_it "Biografia nel tooltip"
-   Target_de_de "Charakterbiografie im Tooltip"
-   Target_es_es "Biografía en la descripción"
-   Target_cs_cz "Životopis v popisku"
-   Target_pl_pl "Biografia w podpowiedzi"
-   Target_ru_ru "Биография в карточке"
-   Target_ja_jp "ツールチップの経歴"
-   Target_ko_kr "툴팁의 인물 정보"
-   Target_pt_br "Biografia no card"
-   Target_zh_cn "提示中的人物简介"
-   Target_uk_ua "Біографія в картці"
-   Modified 1796060000
-   Author "Codex"
-   LastChanged "Codex"
-  }
-  CustomStringTableItem "{A7C14E20B1D00084}" {
-   Id "PS_SpectatorSettings_ShowVehicleTooltip"
-   Target_en_us "Vehicle tooltip"
-   Target_fr_fr "Infobulle du véhicule"
-   Target_it_it "Tooltip veicolo"
-   Target_de_de "Fahrzeug-Tooltip"
-   Target_es_es "Descripción del vehículo"
-   Target_cs_cz "Popisek vozidla"
-   Target_pl_pl "Podpowiedź pojazdu"
-   Target_ru_ru "Карточка техники"
-   Target_ja_jp "車両ツールチップ"
-   Target_ko_kr "차량 툴팁"
-   Target_pt_br "Card do veículo"
-   Target_zh_cn "载具提示"
-   Target_uk_ua "Картка техніки"
    Modified 1796060000
    Author "Codex"
    LastChanged "Codex"
@@ -2665,32 +3214,6 @@ StringTable {
    Author "RamboKZ"
    LastChanged "RamboKZ"
   }
-  CustomStringTableItem "{68B1C2D300000003}" {
-   Id "PS_SpectatorStatus_Unconscious"
-   Target_en_us "Unconscious"
-   Target_ru_ru "Без сознания"
-   Modified 1796060000
-   Author "RamboKZ"
-   LastChanged "RamboKZ"
-  }
-  CustomStringTableItem "{68B1C2D500000001}" {
-   Id "PS_SpectatorStatus_KilledBy"
-   Target_en_us "Killed by"
-   Target_ru_ru "Убийца"
-   Target_uk_ua "Убивця"
-   Modified 1797600000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D500000002}" {
-   Id "PS_SpectatorStatus_KillWeapon"
-   Target_en_us "Weapon"
-   Target_ru_ru "Оружие"
-   Target_uk_ua "Зброя"
-   Modified 1797600000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
   CustomStringTableItem "{68B1C2D500000003}" {
    Id "PS_SpectatorStatus_KillAmmo"
    Target_en_us "Ammo"
@@ -2709,11 +3232,29 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+  CustomStringTableItem "{68B1C2D500000001}" {
+   Id "PS_SpectatorStatus_KilledBy"
+   Target_en_us "Killed by"
+   Target_ru_ru "Убийца"
+   Target_uk_ua "Убивця"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
   CustomStringTableItem "{68B1C2D500000005}" {
    Id "PS_SpectatorStatus_KillHitZone"
    Target_en_us "Hit zone"
    Target_ru_ru "Попадание"
    Target_uk_ua "Влучання"
+   Modified 1797600000
+   Author "Qualia"
+   LastChanged "Qualia"
+  }
+  CustomStringTableItem "{68B1C2D500000002}" {
+   Id "PS_SpectatorStatus_KillWeapon"
+   Target_en_us "Weapon"
+   Target_ru_ru "Оружие"
+   Target_uk_ua "Зброя"
    Modified 1797600000
    Author "Qualia"
    LastChanged "Qualia"
@@ -2727,6 +3268,14 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+  CustomStringTableItem "{68B1C2D300000003}" {
+   Id "PS_SpectatorStatus_Unconscious"
+   Target_en_us "Unconscious"
+   Target_ru_ru "Без сознания"
+   Modified 1796060000
+   Author "RamboKZ"
+   LastChanged "RamboKZ"
+  }
   CustomStringTableItem "{68B1C2D500000007}" {
    Id "PS_SpectatorStatus_UnknownKiller"
    Target_en_us "Unknown"
@@ -2736,693 +3285,59 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
-
-  CustomStringTableItem "{68B1C2D500000008}" {
-   Id "PS-Description_HeaderSquadRoster"
-   Target_en_us "Squad Roster"
-   Target_ru_ru "Состав отрядов"
-   Target_uk_ua "Склад загонів"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000001}" {
+   Id "PS-Resume_HoldTitle"
+   Target_en_us "Session Resumed: Hold"
+   Target_ru_ru "Сессия восстановлена: пауза"
+   Target_uk_ua "Сесію відновлено: пауза"
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-  CustomStringTableItem "{68B1C2D500000009}" {
-   Id "PS-Roster_EmptySlot"
-   Target_en_us "Empty"
-   Target_ru_ru "Свободно"
-   Target_uk_ua "Вільно"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000002}" {
+   Id "PS-Resume_HoldBody"
+   Target_en_us "Snapshot %1 · Players: %2 / %3"
+   Target_ru_ru "Снапшот %1 · Игроки: %2 / %3"
+   Target_uk_ua "Снапшот %1 · Гравці: %2 / %3"
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-  CustomStringTableItem "{68B1C2D50000000A}" {
-   Id "PS-Roster_PlayerFallback"
-   Target_en_us "Player %1"
-   Target_ru_ru "Игрок %1"
-   Target_uk_ua "Гравець %1"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000003}" {
+   Id "PS-Resume_HoldLimits"
+   Target_en_us "Waiting for players. Movement, damage and vehicles are locked (/hf 0 to release)"
+   Target_ru_ru "Ожидание игроков. Движение, урон и техника заблокированы (/hf 0 — снять)"
+   Target_uk_ua "Очікування гравців. Рух, шкода та техніка заблоковані (/hf 0 — зняти)"
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-  CustomStringTableItem "{68B1C2D50000000B}" {
-   Id "PS-Roster_SquadFallback"
-   Target_en_us "Squad"
-   Target_ru_ru "Отряд"
-   Target_uk_ua "Загін"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000004}" {
+   Id "PS-Resume_Released"
+   Target_en_us "Resume hold released"
+   Target_ru_ru "Удержание после восстановления снято"
+   Target_uk_ua "Утримання після відновлення знято"
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-
-  CustomStringTableItem "{68B1C2D50000000C}" {
-   Id "PS-Description_HeaderUniforms"
-   Target_en_us "Uniforms"
-   Target_ru_ru "Внешний вид сторон"
-   Target_uk_ua "Зовнішній вигляд сторін"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000005}" {
+   Id "PS-Resume_Refused"
+   Target_en_us "Session resume refused: snapshot invalid or incomplete. Server is shutting down."
+   Target_ru_ru "Восстановление сессии отклонено: снапшот повреждён или неполон. Сервер останавливается."
+   Target_uk_ua "Відновлення сесії відхилено: снапшот пошкоджений або неповний. Сервер зупиняється."
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-  CustomStringTableItem "{68B1C2D50000000D}" {
-   Id "PS-Uniforms_Allies"
-   Target_en_us "Allies"
-   Target_ru_ru "Союзники"
-   Target_uk_ua "Союзники"
-   Modified 1797600000
+  CustomStringTableItem "{68B1D00000000006}" {
+   Id "PS-Command_HelpSnapshot"
+   Target_en_us "/snapshot — create a manual session snapshot in GAME"
+   Target_ru_ru "/snapshot — создать ручной снапшот сессии в стадии GAME"
+   Target_uk_ua "/snapshot — створити ручний снапшот сесії у стадії GAME"
+   Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"
   }
-  CustomStringTableItem "{68B1C2D50000000E}" {
-   Id "PS-Uniforms_Enemies"
-   Target_en_us "Enemies"
-   Target_ru_ru "Противники"
-   Target_uk_ua "Противники"
-   Modified 1797600000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-
-  CustomStringTableItem "{68B1C2D50000000F}" {
-   Id "PS-Uniforms_Recon"
-   Target_en_us "Recon / SF"
-   Target_ru_ru "Разведка / СпН"
-   Target_uk_ua "Розвідка / СпП"
-   Modified 1797600000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-
-  CustomStringTableItem "{68B1C2D600000001}" {
-   Id "PS-ContextAction_SwapSlot"
-   Target_en_us "Offer slot swap"
-   Target_ru_ru "Предложить смену слота"
-   Target_uk_ua "Запропонувати зміну слота"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000002}" {
-   Id "PS-ContextAction_TransferSquadLeader"
-   Target_en_us "Transfer squad leader"
-   Target_ru_ru "Передать командира отделения"
-   Target_uk_ua "Передати командира відділення"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000003}" {
-   Id "PS-Lobby_SlotSwapTitle"
-   Target_en_us "Slot swap offer"
-   Target_ru_ru "Обмен слотами"
-   Target_uk_ua "Обмін слотами"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000004}" {
-   Id "PS-Lobby_TransferLeaderTitle"
-   Target_en_us "Squad leader transfer"
-   Target_ru_ru "Передача командира отделения"
-   Target_uk_ua "Передача командира відділення"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000005}" {
-   Id "PS-Lobby_SlotSwapOfferHeader"
-   Target_en_us "%1 offers to swap slots."
-   Target_ru_ru "%1 предлагает обменяться слотами."
-   Target_uk_ua "%1 пропонує обмінятися слотами."
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000006}" {
-   Id "PS-Lobby_TransferLeaderHeader"
-   Target_en_us "%1 offers to transfer squad leadership to you."
-   Target_ru_ru "%1 предлагает передать вам командование отделением."
-   Target_uk_ua "%1 пропонує передати вам командування відділенням."
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000007}" {
-   Id "PS-Lobby_SlotSwapFieldSlot"
-   Target_en_us "Offered slot: %1"
-   Target_ru_ru "Предлагаемый слот: %1"
-   Target_uk_ua "Пропонований слот: %1"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000008}" {
-   Id "PS-Lobby_SlotSwapFieldSquad"
-   Target_en_us "Squad: %1"
-   Target_ru_ru "Отделение: %1"
-   Target_uk_ua "Відділення: %1"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000009}" {
-   Id "PS-Lobby_SlotSwapFieldFaction"
-   Target_en_us "Faction: %1"
-   Target_ru_ru "Фракция: %1"
-   Target_uk_ua "Фракція: %1"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000A}" {
-   Id "PS-Lobby_SlotSwapTimeLeft"
-   Target_en_us "Time left: %1 s"
-   Target_ru_ru "Осталось: %1 с"
-   Target_uk_ua "Залишилось: %1 с"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000B}" {
-   Id "PS-Lobby_SlotSwapIgnoreSender"
-   Target_en_us "Ignore requests from this player"
-   Target_ru_ru "Не принимать запросы от этого игрока"
-   Target_uk_ua "Не приймати запити від цього гравця"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000C}" {
-   Id "PS-Lobby_SlotSwapAccept"
-   Target_en_us "Accept"
-   Target_ru_ru "Принять"
-   Target_uk_ua "Прийняти"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000D}" {
-   Id "PS-Lobby_SlotSwapDecline"
-   Target_en_us "Decline"
-   Target_ru_ru "Отклонить"
-   Target_uk_ua "Відхилити"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000E}" {
-   Id "PS-Lobby_SlotSwapSent"
-   Target_en_us "Slot swap offer sent to %1"
-   Target_ru_ru "Запрос на обмен слотами отправлен игроку %1"
-   Target_uk_ua "Запит на обмін слотами надіслано гравцю %1"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D60000000F}" {
-   Id "PS-Lobby_SlotSwapAccepted"
-   Target_en_us "Slot swap with %1 completed"
-   Target_ru_ru "Обмен слотами с %1 выполнен"
-   Target_uk_ua "Обмін слотами з %1 виконано"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000010}" {
-   Id "PS-Lobby_SlotSwapDeclined"
-   Target_en_us "%1 declined the slot swap offer"
-   Target_ru_ru "%1 отклонил запрос на обмен слотами"
-   Target_uk_ua "%1 відхилив запит на обмін слотами"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000011}" {
-   Id "PS-Lobby_SlotSwapBusy"
-   Target_en_us "Cannot send slot swap offer: active request already exists"
-   Target_ru_ru "Нельзя отправить запрос: уже есть активное предложение"
-   Target_uk_ua "Неможливо надіслати запит: уже є активна пропозиція"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000012}" {
-   Id "PS-Lobby_SlotSwapCooldown"
-   Target_en_us "Wait %2 s before sending another offer to %1"
-   Target_ru_ru "Подождите %2 с перед повторным запросом игроку %1"
-   Target_uk_ua "Зачекайте %2 с перед повторним запитом гравцю %1"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000013}" {
-   Id "PS-Lobby_SlotSwapBlocked"
-   Target_en_us "%1 blocked slot swap requests from you"
-   Target_ru_ru "%1 запретил приём запросов на обмен от вас"
-   Target_uk_ua "%1 заборонив прийом запитів на обмін від вас"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000014}" {
-   Id "PS-Lobby_SlotSwapTimeout"
-   Target_en_us "Slot swap offer with %1 timed out"
-   Target_ru_ru "Время ожидания обмена слотами с %1 истекло"
-   Target_uk_ua "Час очікування обміну слотами з %1 вийшов"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000015}" {
-   Id "PS-Lobby_SlotSwapCancelled"
-   Target_en_us "Slot swap offer with %1 was cancelled"
-   Target_ru_ru "Запрос на обмен слотами с %1 отменён"
-   Target_uk_ua "Запит на обмін слотами з %1 скасовано"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000016}" {
-   Id "PS-Lobby_SlotSwapInvalid"
-   Target_en_us "Slot swap is no longer valid"
-   Target_ru_ru "Обмен слотами более неактуален"
-   Target_uk_ua "Обмін слотами більше неактуальний"
-   Modified 1797610000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000001}" {
-   Id "PS-Briefing_PlansButton"
-   Target_en_us "Saved plans"
-   Target_ru_ru "Сохранённые планы"
-   Target_uk_ua "Збережені плани"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000002}" {
-   Id "PS-Briefing_PlansHeader"
-   Target_en_us "Mission plans"
-   Target_ru_ru "Планы миссии"
-   Target_uk_ua "Плани місії"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000003}" {
-   Id "PS-Briefing_PlansEmpty"
-   Target_en_us "No saved plans for this mission"
-   Target_ru_ru "Нет сохранённых планов для этой миссии"
-   Target_uk_ua "Немає збережених планів для цієї місії"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000004}" {
-   Id "PS-Briefing_PlansNamePlaceholder"
-   Target_en_us "Plan name..."
-   Target_ru_ru "Название плана..."
-   Target_uk_ua "Назва плану..."
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000005}" {
-   Id "PS-Briefing_PlansDefaultName"
-   Target_en_us "Plan"
-   Target_ru_ru "План"
-   Target_uk_ua "План"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000006}" {
-   Id "PS-Briefing_PlansSaveNew"
-   Target_en_us "Save new"
-   Target_ru_ru "Сохранить новый"
-   Target_uk_ua "Зберегти новий"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000007}" {
-   Id "PS-Briefing_PlansOverwrite"
-   Target_en_us "Overwrite"
-   Target_ru_ru "Перезаписать"
-   Target_uk_ua "Перезаписати"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000008}" {
-   Id "PS-Briefing_PlansLoadLocal"
-   Target_en_us "Load locally"
-   Target_ru_ru "Загрузить локально"
-   Target_uk_ua "Завантажити локально"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000009}" {
-   Id "PS-Briefing_PlansPublish"
-   Target_en_us "Publish to network"
-   Target_ru_ru "Отправить в сеть"
-   Target_uk_ua "Надіслати в мережу"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000A}" {
-   Id "PS-Briefing_PlansCopy"
-   Target_en_us "Copy"
-   Target_ru_ru "Копировать"
-   Target_uk_ua "Копіювати"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000B}" {
-   Id "PS-Briefing_PlansPaste"
-   Target_en_us "Paste"
-   Target_ru_ru "Вставить"
-   Target_uk_ua "Вставити"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000C}" {
-   Id "PS-Briefing_PlansDelete"
-   Target_en_us "Delete"
-   Target_ru_ru "Удалить"
-   Target_uk_ua "Видалити"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000D}" {
-   Id "PS-Briefing_PlansStatusSaved"
-   Target_en_us "Saved: %1 markers, %2 lines"
-   Target_ru_ru "Сохранено: меток %1, линий %2"
-   Target_uk_ua "Збережено: міток %1, ліній %2"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000E}" {
-   Id "PS-Briefing_PlansStatusDeleted"
-   Target_en_us "Plan deleted"
-   Target_ru_ru "План удалён"
-   Target_uk_ua "План видалено"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000000F}" {
-   Id "PS-Briefing_PlansStatusLoadedLocal"
-   Target_en_us "Loaded locally: %1 markers, %2 lines"
-   Target_ru_ru "Загружено локально: меток %1, линий %2"
-   Target_uk_ua "Завантажено локально: міток %1, ліній %2"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000010}" {
-   Id "PS-Briefing_PlansStatusPublished"
-   Target_en_us "Published: %1 markers, %2 lines"
-   Target_ru_ru "Отправлено: меток %1, линий %2"
-   Target_uk_ua "Надіслано: міток %1, ліній %2"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000011}" {
-   Id "PS-Briefing_PlansStatusPublishedSkipped"
-   Target_en_us "Published: %1 markers, %2 lines (%3 skipped)"
-   Target_ru_ru "Отправлено: меток %1, линий %2 (пропущено %3)"
-   Target_uk_ua "Надіслано: міток %1, ліній %2 (пропущено %3)"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000012}" {
-   Id "PS-Briefing_PlansPublishProgress"
-   Target_en_us "Sending lines: %1 / %2..."
-   Target_ru_ru "Отправка линий: %1 / %2..."
-   Target_uk_ua "Надсилання ліній: %1 / %2..."
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000013}" {
-   Id "PS-Briefing_PlansStatusCopied"
-   Target_en_us "Plan copied to clipboard"
-   Target_ru_ru "План скопирован в буфер обмена"
-   Target_uk_ua "План скопійовано до буфера обміну"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000014}" {
-   Id "PS-Briefing_PlansStatusImported"
-   Target_en_us "Imported plan: %1"
-   Target_ru_ru "Импортирован план: %1"
-   Target_uk_ua "Імпортовано план: %1"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000015}" {
-   Id "PS-Briefing_PlansErrorNothingToSave"
-   Target_en_us "No own markers or lines to save"
-   Target_ru_ru "Нет своих меток или линий для сохранения"
-   Target_uk_ua "Немає власних міток або ліній для збереження"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000016}" {
-   Id "PS-Briefing_PlansErrorNoPermission"
-   Target_en_us "Only squad leaders and commanders can publish"
-   Target_ru_ru "Публиковать могут только КО и КС"
-   Target_uk_ua "Публікувати можуть лише КО та КС"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000017}" {
-   Id "PS-Briefing_PlansErrorNoFaction"
-   Target_en_us "Select a faction before publishing"
-   Target_ru_ru "Сначала выберите сторону"
-   Target_uk_ua "Спочатку оберіть сторону"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000018}" {
-   Id "PS-Briefing_PlansErrorMarkerLimit"
-   Target_en_us "Marker limit: %1 free, %2 in plan"
-   Target_ru_ru "Лимит меток: свободно %1, в плане %2"
-   Target_uk_ua "Ліміт міток: вільно %1, у плані %2"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B2030000019}" {
-   Id "PS-Briefing_PlansErrorLineLimit"
-   Target_en_us "Line limit: %1 free, %2 in plan"
-   Target_ru_ru "Лимит линий: свободно %1, в плане %2"
-   Target_uk_ua "Ліміт ліній: вільно %1, у плані %2"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000001A}" {
-   Id "PS-Briefing_PlansErrorClipboardEmpty"
-   Target_en_us "Clipboard is empty"
-   Target_ru_ru "Буфер обмена пуст"
-   Target_uk_ua "Буфер обміну порожній"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000001B}" {
-   Id "PS-Briefing_PlansErrorInvalidJson"
-   Target_en_us "Invalid plan JSON in clipboard"
-   Target_ru_ru "Некорректный JSON плана в буфере"
-   Target_uk_ua "Некоректний JSON плану в буфері"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000001C}" {
-   Id "PS-Briefing_PlansErrorWrongMission"
-   Target_en_us "Plan belongs to a different mission"
-   Target_ru_ru "План создан для другой миссии"
-   Target_uk_ua "План створено для іншої місії"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{6E4A7B203000001D}" {
-   Id "PS-Briefing_PlansErrorEmptyPlan"
-   Target_en_us "Imported plan contains no markers or lines"
-   Target_ru_ru "В плане нет меток и линий"
-   Target_uk_ua "У плані немає міток та ліній"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000017}" {
-   Id "PS-Lobby_SlotSwapChat"
-   Target_en_us "Slot swap: %1 with %2 -> %3"
-   Target_ru_ru "Обмен слотом: %1 с %2 на %3"
-   Target_uk_ua "Обмін слотом: %1 з %2 на %3"
-   Modified 1798000000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D600000018}" {
-   Id "PS-Lobby_SlotSwapChatFaction"
-   Target_en_us "Slot swap (%1): %2 with %3 -> %4"
-   Target_ru_ru "Обмен слотом (%1): %2 с %3 на %4"
-   Target_uk_ua "Обмін слотом (%1): %2 з %3 на %4"
-   Modified 1798000000
-   Author "Qualia"
-   LastChanged "Qualia"
-  } }
-  CustomStringTableItem "{6E4A7B203000001E}" {
-   Id "PS-Briefing_PlansClose"
-   Target_en_us "Close"
-   Target_ru_ru "Закрыть"
-   Target_uk_ua "Закрити"
-   Modified 1797900000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000001}" {
-   Id "PS_SpectatorStatus_Fracture"
-   Target_en_us "Fracture"
-   Target_ru_ru "Перелом"
-   Target_uk_ua "Перелом"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000002}" {
-   Id "PS_SpectatorStatus_BodyParts"
-   Target_en_us "Injuries"
-   Target_ru_ru "Травмы"
-   Target_uk_ua "Травми"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000003}" {
-   Id "PS_SpectatorStatus_VehicleParts"
-   Target_en_us "Parts"
-   Target_ru_ru "Узлы"
-   Target_uk_ua "Вузли"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000004}" {
-   Id "PS_SpectatorStatus_BleedingShort"
-   Target_en_us "bleeding"
-   Target_ru_ru "кровь"
-   Target_uk_ua "кров"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000005}" {
-   Id "PS_SpectatorStatus_TourniquetShort"
-   Target_en_us "TQ"
-   Target_ru_ru "жгут"
-   Target_uk_ua "джгут"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000006}" {
-   Id "PS_SpectatorStatus_Head"
-   Target_en_us "Head"
-   Target_ru_ru "Голова"
-   Target_uk_ua "Голова"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000007}" {
-   Id "PS_SpectatorStatus_UpperTorso"
-   Target_en_us "Upper torso"
-   Target_ru_ru "Грудь"
-   Target_uk_ua "Груди"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000008}" {
-   Id "PS_SpectatorStatus_LowerTorso"
-   Target_en_us "Lower torso"
-   Target_ru_ru "Живот"
-   Target_uk_ua "Живіт"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D700000009}" {
-   Id "PS_SpectatorStatus_LeftArm"
-   Target_en_us "Left arm"
-   Target_ru_ru "Левая рука"
-   Target_uk_ua "Ліва рука"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D70000000A}" {
-   Id "PS_SpectatorStatus_RightArm"
-   Target_en_us "Right arm"
-   Target_ru_ru "Правая рука"
-   Target_uk_ua "Права рука"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D70000000B}" {
-   Id "PS_SpectatorStatus_LeftLeg"
-   Target_en_us "Left leg"
-   Target_ru_ru "Левая нога"
-   Target_uk_ua "Ліва нога"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{68B1C2D70000000C}" {
-   Id "PS_SpectatorStatus_RightLeg"
-   Target_en_us "Right leg"
-   Target_ru_ru "Правая нога"
-   Target_uk_ua "Права нога"
-   Modified 1798100000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
-  CustomStringTableItem "{7F3A9C1E4B820D13}" {
-   Id "PS-Spectator_ResetCamera"
-   Target_en_us "Reset camera"
-   Target_fr_fr "Réinit. caméra"
-   Target_it_it "Ripristina camera"
-   Target_de_de "Kamera zurücksetzen"
-   Target_es_es "Restablecer cámara"
-   Target_cs_cz "Resetovat kameru"
-   Target_pl_pl "Resetuj kamerę"
-   Target_ru_ru "Сброс настр. камеры"
-   Target_ja_jp "カメラをリセット"
-   Target_ko_kr "카메라 초기화"
-   Target_pt_br "Redefinir câmera"
-   Target_zh_cn "重置相机"
-   Target_uk_ua "Скинути налашт. камери"
-   Modified 1798200000
-   Author "Qualia"
-   LastChanged "Qualia"
-  }
+ }
 }

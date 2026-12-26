@@ -41,6 +41,19 @@ class PS_Objective : PS_MissionDescription
 		OnObjectiveUpdate();
 	}
 
+	//! @brief Restores m_bCompleted from a session snapshot without firing LateAdvance.
+	void SetCompletedSilent_S(bool completed)
+	{
+		if (!Replication.IsServer())
+			return;
+		m_bCompleted = completed;
+		Replication.BumpMe();
+		if (m_OnObjectiveUpdate)
+			m_OnObjectiveUpdate.Invoke();
+		if (m_bCompleted && m_bPolyzoneColorToFactionAlpha >= 0)
+			RecolourPolyZone();
+	}
+
 	// Get
 	FactionKey GetFactionKey()
 	{
