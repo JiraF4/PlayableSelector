@@ -27,6 +27,7 @@ class PS_PlayableComponent : ScriptComponent
 	protected bool m_bResumeStarted;
 	protected bool m_bResumeKia;
 	protected bool m_bResumeRegistered;
+	protected bool m_bResumeWaitLogged;
 	protected int m_iResumeSortKey;
 
 	SCR_AIGroup GetResumeGroup()
@@ -200,11 +201,25 @@ class PS_PlayableComponent : ScriptComponent
 		{
 			m_ResumeGroup = PS_SquadRecord.Find(m_sResumeSquadKey);
 			if (!m_ResumeGroup)
+			{
+				if (!m_bResumeWaitLogged)
+				{
+					m_bResumeWaitLogged = true;
+					Print(string.Format("[PS_Lobby] Resume: waiting for squad '%1' for slot %2", m_sResumeSquadKey, GetName()), LogLevel.WARNING);
+				}
 				return;
+			}
 		}
 
 		if (m_RplId == RplId.Invalid() || !m_PlayableContainer)
+		{
+			if (!m_bResumeWaitLogged)
+			{
+				m_bResumeWaitLogged = true;
+				Print(string.Format("[PS_Lobby] Resume: waiting for rpl/container for slot %1", GetName()), LogLevel.WARNING);
+			}
 			return;
+		}
 
 		if (!m_bResumeKia)
 		{
@@ -213,12 +228,13 @@ class PS_PlayableComponent : ScriptComponent
 				agent = m_AIControlComponent.GetAIAgent();
 			if (!agent && m_Owner && m_Owner.PS_GetChimeraAIControlComponent())
 				agent = m_Owner.PS_GetChimeraAIControlComponent().GetAIAgent();
-			if (!agent)
-				return;
 
-			m_AIAgent = agent;
-			if (m_ResumeGroup && agent.GetParentGroup() != m_ResumeGroup)
-				m_ResumeGroup.AddAIEntityToGroup(GetOwner());
+			if (agent)
+			{
+				m_AIAgent = agent;
+				if (m_ResumeGroup && agent.GetParentGroup() != m_ResumeGroup)
+					m_ResumeGroup.AddAIEntityToGroup(GetOwner());
+			}
 		}
 
 		m_bIsPlayable = true;
