@@ -20,11 +20,21 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	[RplProp()]
 	protected bool m_bUnlocked;
 
+	// Resolved automatic Defense Rotation sides, replicated for lobby badges and client-side checks.
+	[RplProp(onRplName: "OnRpl_ResolvedSidesChanged")]
+	protected string m_sResolvedDefenseSideKey = "";
+	[RplProp(onRplName: "OnRpl_ResolvedSidesChanged")]
+	protected string m_sResolvedAttackSideKey = "";
+
 	protected bool m_bEnabled;
 	protected int m_iCooldownMs;
 
 	// Server-only roster of identity GUIDs slotted in the last round's defending faction.
 	protected ref map<string, bool> m_mGuids = new map<string, bool>();
+
+	// Manual defense override: empty means automatic minority-side detection is active.
+	protected ref array<FactionKey> m_aManualDefenseFactions = {};
+	protected ref ScriptInvoker m_OnManualDefenseFactionsChanged = new ScriptInvoker();
 
 	protected PS_GameModeCoop m_GameModeCoop;
 	protected static PS_DefenseRotationManager s_Instance;
@@ -38,6 +48,12 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	bool IsEnabled()
 	{
+		PS_GameModeCoop gameMode = m_GameModeCoop;
+		if (!gameMode && GetGame())
+			gameMode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (gameMode)
+			return gameMode.IsDefenseRotationEnabled();
+
 		return m_bEnabled;
 	}
 
@@ -53,6 +69,205 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		return m_iCooldownMs;
 	}
 
+	ScriptInvoker GetOnManualDefenseFactionsChanged()
+	{
+		return m_OnManualDefenseFactionsChanged;
+	}
+
+	bool HasManualDefenseFactions()
+	{
+		return !m_aManualDefenseFactions.IsEmpty();
+	}
+
+	bool IsManualDefenseFaction(FactionKey factionKey)
+	{
+		if (factionKey == "")
+			return false;
+
+		return m_aManualDefenseFactions.Contains(factionKey);
+	}
+
+	bool IsDefenseFaction(FactionKey factionKey)
+	{
+		if (!IsEnabled() || factionKey == "")
+			return false;
+
+		if (HasManualDefenseFactions())
+			return IsManualDefenseFaction(factionKey);
+
+		return m_sResolvedDefenseSideKey != "" && ResolveSideKey(factionKey) == m_sResolvedDefenseSideKey;
+	}
+
+	bool IsAttackFaction(FactionKey factionKey)
+	{
+		if (!IsEnabled() || factionKey == "")
+			return false;
+
+		if (HasManualDefenseFactions())
+			return !IsManualDefenseFaction(factionKey);
+
+		if (m_sResolvedDefenseSideKey == "")
+			return false;
+
+		return ResolveSideKey(factionKey) != m_sResolvedDefenseSideKey;
+	}
+
+	string GetResolvedDefenseSideKey()
+	{
+		return m_sResolvedDefenseSideKey;
+	}
+
+	string GetResolvedAttackSideKey()
+	{
+		return m_sResolvedAttackSideKey;
+	}
+
+	void GetManualDefenseFactions(notnull array<FactionKey> outFactions)
+	{
+		outFactions.Clear();
+		foreach (FactionKey key : m_aManualDefenseFactions)
+			outFactions.Insert(key);
+	}
+
+	protected int CollectPlayableFactions(notnull array<FactionKey> outFactions)
+	{
+		outFactions.Clear();
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return 0;
+
+		array<PS_PlayableContainer> playables = playableManager.GetPlayablesSorted();
+		foreach (PS_PlayableContainer playable : playables)
+		{
+			if (!playable)
+				continue;
+
+			FactionKey key = playable.GetFactionKey();
+			if (key == "" || outFactions.Contains(key))
+				continue;
+
+			outFactions.Insert(key);
+		}
+
+		return outFactions.Count();
+	}
+
+	bool CanSetManualDefenseFaction(FactionKey factionKey, bool isDefense)
+	{
+		if (factionKey == "")
+			return false;
+
+		FactionManager fm = GetGame().GetFactionManager();
+		if (!fm || !fm.GetFactionByKey(factionKey))
+			return false;
+
+		if (!isDefense)
+			return IsManualDefenseFaction(factionKey);
+
+		if (IsManualDefenseFaction(factionKey))
+			return false;
+
+		array<FactionKey> playableFactions = {};
+		int totalFactions = CollectPlayableFactions(playableFactions);
+		if (totalFactions < 2 || !playableFactions.Contains(factionKey))
+			return false;
+
+		int markedCount = 0;
+		foreach (FactionKey playableFaction : playableFactions)
+		{
+			if (IsManualDefenseFaction(playableFaction))
+				markedCount++;
+		}
+
+		// Allow marking multiple factions as defense, but always leave at least one non-defense faction.
+		return (markedCount + 1) < totalFactions;
+	}
+
+	void SetManualDefenseFaction_S(FactionKey factionKey, bool isDefense)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!CanSetManualDefenseFaction(factionKey, isDefense))
+			return;
+
+		if (isDefense)
+			m_aManualDefenseFactions.Insert(factionKey);
+		else
+			m_aManualDefenseFactions.RemoveItem(factionKey);
+
+		SyncManualDefenseFactions_S();
+		PrintFormat("[PS_DefenseRotation] Manual defense updated: faction=%1 defense=%2 count=%3",
+			factionKey, isDefense, m_aManualDefenseFactions.Count());
+	}
+
+	void ClearManualDefenseFactions_S()
+	{
+		if (!Replication.IsServer() || m_aManualDefenseFactions.IsEmpty())
+			return;
+
+		m_aManualDefenseFactions.Clear();
+		SyncManualDefenseFactions_S();
+		Print("[PS_DefenseRotation] Manual defense cleared by admin");
+	}
+
+	protected string PackManualDefenseFactions(notnull array<FactionKey> factions)
+	{
+		string packed = "";
+		foreach (FactionKey key : factions)
+		{
+			if (key == "")
+				continue;
+
+			if (packed != "")
+				packed += "|";
+			packed += key;
+		}
+		return packed;
+	}
+
+	protected void UnpackManualDefenseFactions(string packed, notnull array<FactionKey> outFactions)
+	{
+		outFactions.Clear();
+		if (packed == "")
+			return;
+
+		array<string> tokens = {};
+		packed.Split("|", tokens, true);
+		foreach (string token : tokens)
+		{
+			FactionKey key = token.Trim();
+			if (key != "" && !outFactions.Contains(key))
+				outFactions.Insert(key);
+		}
+	}
+
+	protected void SyncManualDefenseFactions_S()
+	{
+		string packed = PackManualDefenseFactions(m_aManualDefenseFactions);
+		Rpc(RpcDo_SetManualDefenseFactions, packed);
+		OnManualDefenseFactionsChanged_S();
+		m_OnManualDefenseFactionsChanged.Invoke();
+	}
+
+	//! Server-only hook for modded extensions to recompute attack/defense access when manual defense changes.
+	protected void OnManualDefenseFactionsChanged_S()
+	{
+		if (!m_bEnabled)
+			return;
+
+		RefreshResolvedSides_S();
+		PushToPlayers();
+	}
+
+	//! Broadcast from server so admins see live defense badges and client slot checks match manual defense.
+	[RplRpc(RplChannel.Reliable, RplRcver.Broadcast)]
+	protected void RpcDo_SetManualDefenseFactions(string packedFactions)
+	{
+		UnpackManualDefenseFactions(packedFactions, m_aManualDefenseFactions);
+		m_OnManualDefenseFactionsChanged.Invoke();
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override void OnPostInit(IEntity owner)
 	{
@@ -65,9 +280,14 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	//------------------------------------------------------------------------------------------------
 	override void OnDelete(IEntity owner)
 	{
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady_DefenseRotation_S);
+
 		CancelTimer();
 		if (GetGame() && GetGame().GetCallqueue())
 			GetGame().GetCallqueue().Remove(PushToPlayer_S);
+
+		m_aManualDefenseFactions.Clear();
+		m_OnManualDefenseFactionsChanged.Clear();
 
 		if (s_Instance == this)
 			s_Instance = null;
@@ -86,10 +306,18 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		m_bEnabled = gameMode.IsDefenseRotationEnabled();
 		m_iCooldownMs = gameMode.GetDefenseRotationCooldownMs();
 		m_bUnlocked = false;
+
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady_DefenseRotation_S);
+		PS_AllianceManagerComponent.GetOnAlliancesReady().Insert(OnAlliancesReady_DefenseRotation_S);
+
 		if (!m_bEnabled)
+		{
+			RefreshResolvedSides_S();
 			return;
+		}
 
 		Load();
+		RefreshResolvedSides_S();
 		if (gameMode.GetState() == SCR_EGameModeState.SLOTSELECTION)
 			ArmCooldown_S();
 	}
@@ -117,6 +345,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		m_GameModeCoop = gameMode;
 		m_bEnabled = gameMode.IsDefenseRotationEnabled();
 		m_iCooldownMs = gameMode.GetDefenseRotationCooldownMs();
+		RefreshResolvedSides_S();
 
 		if (!m_bEnabled)
 		{
@@ -191,7 +420,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 
 	//------------------------------------------------------------------------------------------------
 	// Group factions by configured alliance when ready, falling back to individual FactionKey.
-	protected string PS_ResolveSideKey_S(FactionKey factionKey)
+	string ResolveSideKey(FactionKey factionKey)
 	{
 		if (factionKey == "")
 			return "";
@@ -208,6 +437,118 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected string ResolveExtremeSideKey_S(bool lowestWins)
+	{
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (!playableManager)
+			return "";
+
+		array<PS_PlayableContainer> playableComponents = playableManager.GetPlayablesSorted();
+		map<string, int> counts = new map<string, int>();
+		foreach (PS_PlayableContainer playable : playableComponents)
+		{
+			if (!playable)
+				continue;
+
+			string sideKey = ResolveSideKey(playable.GetFactionKey());
+			if (sideKey == "")
+				continue;
+
+			if (!counts.Contains(sideKey))
+				counts[sideKey] = 0;
+			counts[sideKey] = counts[sideKey] + 1;
+		}
+
+		if (counts.Count() < 2)
+			return "";
+
+		int best = -1;
+		string bestSideKey = "";
+		bool tie = false;
+		foreach (string candidateSide, int candidateCount : counts)
+		{
+			bool isBetter = false;
+			if (best < 0)
+				isBetter = true;
+			else if (lowestWins)
+				isBetter = candidateCount < best;
+			else
+				isBetter = candidateCount > best;
+
+			if (isBetter)
+			{
+				best = candidateCount;
+				bestSideKey = candidateSide;
+				tie = false;
+			}
+			else if (candidateCount == best)
+				tie = true;
+		}
+
+		if (tie)
+			return "";
+
+		return bestSideKey;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string ResolveDefenseSideKey_S()
+	{
+		return ResolveExtremeSideKey_S(true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected string ResolveAttackSideKey_S()
+	{
+		return ResolveExtremeSideKey_S(false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetResolvedSides_S(string defenseSideKey, string attackSideKey)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (m_sResolvedDefenseSideKey == defenseSideKey && m_sResolvedAttackSideKey == attackSideKey)
+			return;
+
+		m_sResolvedDefenseSideKey = defenseSideKey;
+		m_sResolvedAttackSideKey = attackSideKey;
+		Replication.BumpMe();
+		m_OnManualDefenseFactionsChanged.Invoke();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void RefreshResolvedSides_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!m_bEnabled || HasManualDefenseFactions())
+		{
+			SetResolvedSides_S("", "");
+			return;
+		}
+
+		SetResolvedSides_S(ResolveDefenseSideKey_S(), ResolveAttackSideKey_S());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void OnRpl_ResolvedSidesChanged()
+	{
+		m_OnManualDefenseFactionsChanged.Invoke();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void OnAlliancesReady_DefenseRotation_S()
+	{
+		if (!Replication.IsServer() || !m_bEnabled)
+			return;
+
+		RefreshResolvedSides_S();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	// Round start (BRIEFING -> GAME): the side (alliance or faction) with strictly fewest mission slots becomes the locked one.
 	void Snapshot_S()
 	{
@@ -218,14 +559,47 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		if (!playableManager)
 			return;
 
+		RefreshResolvedSides_S();
+
 		array<PS_PlayableContainer> playableComponents = playableManager.GetPlayablesSorted();
+		if (HasManualDefenseFactions())
+		{
+			m_mGuids.Clear();
+			foreach (PS_PlayableContainer playable : playableComponents)
+			{
+				if (!playable || !IsManualDefenseFaction(playable.GetFactionKey()))
+					continue;
+
+				int playerId = playableManager.GetPlayerByPlayable(playable.GetRplId());
+				if (playerId <= 0)
+					continue;
+
+				string playerKey = GetPlayerKey_S(playerId);
+				if (playerKey == "")
+					playerKey = playableManager.GetPlayerIdentityGuid_S(playerId, playable.GetRplId());
+				if (playerKey == "")
+					continue;
+
+				m_mGuids[playerKey] = true;
+			}
+
+			Save();
+			CancelTimer();
+			m_bUnlocked = true;
+			Replication.BumpMe();
+			PushUnlockToPlayers();
+			PrintFormat("[PS_DefenseRotation] SNAPSHOT manualDefense=%1 locked=%2",
+				PackManualDefenseFactions(m_aManualDefenseFactions), m_mGuids.Count());
+			return;
+		}
+
 		map<string, int> counts = new map<string, int>();
 		foreach (PS_PlayableContainer playable : playableComponents)
 		{
 			if (!playable)
 				continue;
 
-			string sideKey = PS_ResolveSideKey_S(playable.GetFactionKey());
+			string sideKey = ResolveSideKey(playable.GetFactionKey());
 			if (sideKey == "")
 				continue;
 
@@ -280,7 +654,7 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 			if (playerId <= 0)
 				continue;
 
-			if (PS_ResolveSideKey_S(playable.GetFactionKey()) != minoritySideKey)
+			if (ResolveSideKey(playable.GetFactionKey()) != minoritySideKey)
 				continue;
 
 			string playerKey = GetPlayerKey_S(playerId);
@@ -306,6 +680,8 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 	{
 		if (!Replication.IsServer() || !m_bEnabled)
 			return;
+
+		RefreshResolvedSides_S();
 
 		CancelTimer();
 		m_bUnlocked = false;
@@ -387,6 +763,9 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		if (m_bUnlocked)
 			return true;
 		if (factionKey == "")
+			return true;
+
+		if (HasManualDefenseFactions() && !IsManualDefenseFaction(factionKey))
 			return true;
 
 		string playerKey = GetPlayerKey_S(playerId);
@@ -513,6 +892,37 @@ class PS_DefenseRotationManager : SCR_BaseGameModeComponent
 		saveContext.WriteValue("", data);
 		if (!saveContext.SaveToFile(PS_DEFENSE_ROTATION_FILE))
 			Print(string.Format("[PS_DefenseRotation] failed to write %1", PS_DEFENSE_ROTATION_FILE), LogLevel.ERROR);
+	}
+
+	override bool RplSave(ScriptBitWriter writer)
+	{
+		int count = m_aManualDefenseFactions.Count();
+		writer.WriteInt(count);
+		for (int i = 0; i < count; i++)
+			writer.WriteString(m_aManualDefenseFactions[i]);
+
+		return true;
+	}
+
+	override bool RplLoad(ScriptBitReader reader)
+	{
+		m_aManualDefenseFactions.Clear();
+
+		int count;
+		if (!reader.ReadInt(count) || count < 0)
+			return false;
+
+		for (int i = 0; i < count; i++)
+		{
+			string key;
+			reader.ReadString(key);
+			FactionKey fKey = key.Trim();
+			if (fKey != "" && !m_aManualDefenseFactions.Contains(fKey))
+				m_aManualDefenseFactions.Insert(fKey);
+		}
+
+		m_OnManualDefenseFactionsChanged.Invoke();
+		return true;
 	}
 }
 

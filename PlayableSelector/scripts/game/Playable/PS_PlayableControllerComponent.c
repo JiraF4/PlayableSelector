@@ -379,6 +379,56 @@ class PS_PlayableControllerComponent : ScriptComponent
 			manager.Clear_S();
 	}
 
+	void SetManualDefenseFaction_C(FactionKey factionKey, bool isDefense)
+	{
+		Rpc(RpcAsk_SetManualDefenseFaction, factionKey, isDefense);
+	}
+
+	//! Owner -> Server; admin-only toggle for manual defense faction override.
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_SetManualDefenseFaction(FactionKey factionKey, bool isDefense)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=SetManualDefenseFaction faction=%2", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()), factionKey);
+			return;
+		}
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.SetManualDefenseFaction_S(factionKey, isDefense);
+	}
+
+	void ClearManualDefenseFactions_C()
+	{
+		Rpc(RpcAsk_ClearManualDefenseFactions);
+	}
+
+	//! Owner -> Server; admin-only reset of manual defense faction overrides.
+	[RplRpc(RplChannel.Reliable, RplRcver.Server)]
+	protected void RpcAsk_ClearManualDefenseFactions()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		if (!IsAdminCaller())
+		{
+			PlayerController pc = PlayerController.Cast(GetOwner());
+			if (pc)
+				PrintFormat("[PS_AntiCheat] ADMIN_ATTEMPT: %1 action=ClearManualDefenseFactions", PS_GameModeCoop.PS_AntiCheatPlayerIdentity(pc.GetPlayerId()));
+			return;
+		}
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager)
+			manager.ClearManualDefenseFactions_S();
+	}
+
 	void StageTimerSet(int seconds, bool isRelative)
 	{
 		Rpc(RpcAsk_StageTimerSet, seconds, isRelative);
@@ -1052,6 +1102,18 @@ class PS_PlayableControllerComponent : ScriptComponent
 	bool IsLocalPlayerDefenseRotationLocked()
 	{
 		return m_bPSRotationLocked;
+	}
+
+	bool IsLocalPlayerDefenseRotationLockedForFaction(FactionKey factionKey)
+	{
+		if (!m_bPSRotationLocked)
+			return false;
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (manager && manager.HasManualDefenseFactions())
+			return manager.IsManualDefenseFaction(factionKey);
+
+		return true;
 	}
 
 	protected ref ScriptInvokerString m_eOnPlayerGuidReceived = new ScriptInvokerString();
