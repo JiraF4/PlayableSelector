@@ -429,6 +429,7 @@ FrameWidgetClass {
     SizeY 640
     OffsetBottom 10
    }
+   "Z Order" 100
    {
     ButtonWidgetClass "{5EC27C6308C71093}" {
      Prefab "{5EC27C6308C71093}"

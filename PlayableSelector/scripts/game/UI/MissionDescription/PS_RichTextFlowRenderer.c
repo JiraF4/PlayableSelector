@@ -77,6 +77,8 @@ class PS_RichTextFlowRenderer
 	protected static ref array<ref PS_RichTextFlowRenderer> s_Pending = {};
 
 	protected static const int MAX_LAYOUT_TRIES = 30;
+	// Enfusion's string.Substring() caps output at 8191 bytes; stay well below it per slice.
+	protected static const int SAFE_SLICE_LIMIT = 4000;
 
 	protected Widget m_wRoot;
 	protected Widget m_wFrame;
@@ -85,10 +87,12 @@ class PS_RichTextFlowRenderer
 	protected ref array<ref PS_RichTextWord> m_aWords = {};
 	protected int m_iLayoutTries;
 	protected float m_fLineHeight = FALLBACK_LINE_HEIGHT;
+	protected float m_fPendingScrollY = -1;
 
-	static PS_RichTextFlowRenderer Render(notnull Widget container, string markup, float maxWidth)
+	static PS_RichTextFlowRenderer Render(notnull Widget container, string markup, float maxWidth, float restoreScrollY = -1)
 	{
 		PS_RichTextFlowRenderer inst = new PS_RichTextFlowRenderer();
+		inst.m_fPendingScrollY = restoreScrollY;
 		s_Pending.Insert(inst);
 		inst.Build(container, markup, maxWidth);
 		return inst;
@@ -211,6 +215,48 @@ class PS_RichTextFlowRenderer
 		return (a << 24) | (r << 16) | (g << 8) | b;
 	}
 
+	protected static int FindChunkSplitEnd(string source, int start, int maxEnd)
+	{
+		for (int i = maxEnd - 1; i > start; i--)
+		{
+			int b = source.ToAscii(i);
+			if (b == 32 || b == 10 || b == 13 || b == 9)
+				return i + 1;
+		}
+		int splitEnd = maxEnd;
+		while (splitEnd > start && (source.ToAscii(splitEnd) & 0xC0) == 0x80)
+			splitEnd--;
+		if (splitEnd <= start)
+			return maxEnd;
+		return splitEnd;
+	}
+
+	protected void AppendTextSlice(notnull array<ref PS_RichTextRun> runs, string markup, int start, int length, string focus, bool bold, int fontSize, int color)
+	{
+		int cursor = start;
+		int end = start + length;
+		while (cursor < end)
+		{
+			int remaining = end - cursor;
+			int chunkEnd = end;
+			if (remaining > SAFE_SLICE_LIMIT)
+				chunkEnd = FindChunkSplitEnd(markup, cursor, cursor + SAFE_SLICE_LIMIT);
+
+			string piece = markup.Substring(cursor, chunkEnd - cursor);
+			AddRunText(runs, piece, focus, bold, fontSize, color);
+			cursor = chunkEnd;
+		}
+	}
+
+	protected int SkipLeadingNewline(string s, int pos, int len)
+	{
+		if (pos < len && s.Get(pos) == "\r")
+			pos++;
+		if (pos < len && s.Get(pos) == "\n")
+			pos++;
+		return pos;
+	}
+
 	protected void Parse(string markup, notnull array<ref PS_RichTextRun> runs)
 	{
 		bool bold = false;
@@ -219,8 +265,9 @@ class PS_RichTextFlowRenderer
 		int color = COL_TEXT;
 		ref array<int> colorStack = {};
 
-		string s = markup;
-		while (s.Length() > 0)
+		int len = markup.Length();
+		int pos = 0;
+		while (pos < len)
 		{
 			int currentFontSize = FONT_SIZE;
 			if (header)
@@ -234,86 +281,83 @@ class PS_RichTextFlowRenderer
 
 			bool isBold = bold || header;
 
-			int lt = s.IndexOf("<");
+			int lt = markup.IndexOfFrom(pos, "<");
 			if (lt < 0)
 			{
-				AddRunText(runs, s, focusName, isBold, currentFontSize, currentColor);
+				AppendTextSlice(runs, markup, pos, len - pos, focusName, isBold, currentFontSize, currentColor);
 				return;
 			}
 
-			if (lt > 0)
-			{
-				string textBefore = s.Substring(0, lt);
-				AddRunText(runs, textBefore, focusName, isBold, currentFontSize, currentColor);
-			}
+			if (lt > pos)
+				AppendTextSlice(runs, markup, pos, lt - pos, focusName, isBold, currentFontSize, currentColor);
 
-			string rest = s.Substring(lt, s.Length() - lt);
-			int gt = rest.IndexOf(">");
+			int gt = markup.IndexOfFrom(lt + 1, ">");
 			if (gt < 0)
 			{
-				AddRunText(runs, rest, focusName, isBold, currentFontSize, currentColor);
+				AppendTextSlice(runs, markup, lt, len - lt, focusName, isBold, currentFontSize, currentColor);
 				return;
 			}
 
-			string tag = rest.Substring(1, gt - 1).Trim();
-			string after = rest.Substring(gt + 1, rest.Length() - gt - 1);
+			int tagLen = gt - lt - 1;
+			if (tagLen > SAFE_SLICE_LIMIT)
+			{
+				AddRunText(runs, "<", focusName, isBold, currentFontSize, currentColor);
+				pos = lt + 1;
+				continue;
+			}
+
+			string tag = markup.Substring(lt + 1, tagLen).Trim();
+			pos = gt + 1;
 
 			if (tag == "br/" || tag == "br")
 			{
 				AppendBreak(runs);
-				s = after;
 			}
 			else if (tag == "hr/" || tag == "hr")
 			{
 				PS_RichTextRun rule = new PS_RichTextRun();
 				rule.m_bRule = true;
 				runs.Insert(rule);
-				s = ConsumeLeadingNewline(after);
+				pos = SkipLeadingNewline(markup, pos, len);
 			}
 			else if (tag == "gap/" || tag == "gap")
 			{
 				PS_RichTextRun gap = new PS_RichTextRun();
 				gap.m_bGap = true;
 				runs.Insert(gap);
-				s = ConsumeLeadingNewline(after);
+				pos = SkipLeadingNewline(markup, pos, len);
 			}
 			else if (tag == "h")
 			{
 				EnsureLineStart(runs);
 				header = true;
-				s = after;
 			}
 			else if (tag == "/h")
 			{
 				header = false;
 				AppendBreak(runs);
-				s = ConsumeLeadingNewline(after);
+				pos = SkipLeadingNewline(markup, pos, len);
 			}
 			else if (tag == "b")
 			{
 				bold = true;
-				s = after;
 			}
 			else if (tag == "/b")
 			{
 				bold = false;
-				s = after;
 			}
 			else if (tag.StartsWith("link="))
 			{
 				focusName = tag.Substring(5, tag.Length() - 5);
-				s = after;
 			}
 			else if (tag == "/link")
 			{
 				focusName = "";
-				s = after;
 			}
 			else if (tag.StartsWith("color="))
 			{
 				colorStack.Insert(color);
 				color = ParseColorSpec(tag.Substring(6, tag.Length() - 6));
-				s = after;
 			}
 			else if (tag == "/color")
 			{
@@ -326,7 +370,6 @@ class PS_RichTextFlowRenderer
 				{
 					color = COL_TEXT;
 				}
-				s = after;
 			}
 			else if (tag.StartsWith("image="))
 			{
@@ -343,15 +386,7 @@ class PS_RichTextFlowRenderer
 					imgRun.m_sFocusName = focusName;
 					runs.Insert(imgRun);
 				}
-				s = ConsumeLeadingNewline(after);
-			}
-			else if (tag == "/image")
-			{
-				s = after;
-			}
-			else
-			{
-				s = after;
+				pos = SkipLeadingNewline(markup, pos, len);
 			}
 		}
 	}
@@ -400,17 +435,6 @@ class PS_RichTextFlowRenderer
 		run.m_iFontSize = fontSize;
 		run.m_iColor = color;
 		runs.Insert(run);
-	}
-
-	protected string ConsumeLeadingNewline(string s)
-	{
-		int len = s.Length();
-		int i = 0;
-		if (i < len && s.Get(i) == "\r")
-			i++;
-		if (i < len && s.Get(i) == "\n")
-			return s.Substring(i + 1, len - i - 1);
-		return s;
 	}
 
 	protected void EnsureLineStart(array<ref PS_RichTextRun> runs)
@@ -728,9 +752,16 @@ class PS_RichTextFlowRenderer
 			}
 			if (lw.m_wButton)
 			{
+				float btnX = x;
+				float btnW = w;
+				if (lw.m_bLinkCont && !wrapped)
+				{
+					btnX = x - adv;
+					btnW = w + adv;
+				}
 				FrameSlot.SetAlignment(lw.m_wButton, 0, 0);
-				FrameSlot.SetPos(lw.m_wButton, x, y);
-				FrameSlot.SetSize(lw.m_wButton, w, h);
+				FrameSlot.SetPos(lw.m_wButton, btnX, y);
+				FrameSlot.SetSize(lw.m_wButton, btnW, h);
 			}
 
 			if (h > curLineH)
@@ -750,6 +781,18 @@ class PS_RichTextFlowRenderer
 		{
 			FrameSlot.SetSize(m_wFrame, m_fMaxWidth, y);
 		}
+
+		if (m_fPendingScrollY >= 0 && m_wRoot)
+		{
+			ScrollLayoutWidget scroll = ScrollLayoutWidget.Cast(m_wRoot.GetParent());
+			if (scroll)
+			{
+				float sx, sy;
+				scroll.GetSliderPosPixels(sx, sy);
+				scroll.SetSliderPosPixels(sx, m_fPendingScrollY);
+			}
+			m_fPendingScrollY = -1;
+		}
 	}
 
 	protected float LineAdvance(float curLineH)
@@ -759,33 +802,59 @@ class PS_RichTextFlowRenderer
 		return m_fLineHeight;
 	}
 
+	protected static void AppendRawRange(inout string output, string source, int start, int length)
+	{
+		int cursor = start;
+		int end = start + length;
+		while (cursor < end)
+		{
+			int chunkEnd = end;
+			if (end - cursor > SAFE_SLICE_LIMIT)
+				chunkEnd = FindChunkSplitEnd(source, cursor, cursor + SAFE_SLICE_LIMIT);
+			output += source.Substring(cursor, chunkEnd - cursor);
+			cursor = chunkEnd;
+		}
+	}
+
 	static string StripUnknownTags(string markup)
 	{
 		if (!markup.Contains("<"))
 			return markup;
 
 		string output = "";
-		for (int i = 0; i < markup.Length(); i++)
+		int len = markup.Length();
+		int pos = 0;
+		while (pos < len)
 		{
-			string current = markup.Substring(i, 1);
-			if (current != "<")
+			int lt = markup.IndexOfFrom(pos, "<");
+			if (lt < 0)
 			{
-				output += current;
-				continue;
+				AppendRawRange(output, markup, pos, len - pos);
+				break;
 			}
 
-			string rest = markup.Substring(i, markup.Length() - i);
-			int close = rest.IndexOf(">");
+			if (lt > pos)
+				AppendRawRange(output, markup, pos, lt - pos);
+
+			int close = markup.IndexOfFrom(lt + 1, ">");
 			if (close < 0)
 			{
-				output += current;
+				AppendRawRange(output, markup, lt, len - lt);
+				break;
+			}
+
+			int tagLen = close - lt - 1;
+			if (tagLen > SAFE_SLICE_LIMIT)
+			{
+				output += "<";
+				pos = lt + 1;
 				continue;
 			}
 
-			string tag = rest.Substring(1, close - 1).Trim();
+			string tag = markup.Substring(lt + 1, tagLen).Trim();
 			if (IsVanillaRichTextTag(tag))
-				output += rest.Substring(0, close + 1);
-			i += close;
+				output += markup.Substring(lt, close - lt + 1);
+			pos = close + 1;
 		}
 		return output;
 	}

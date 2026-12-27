@@ -138,11 +138,20 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		if (mode)
 			mode.GetOnGameStateChange().Remove(OnGameStateChanged_S);
 
+		PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+		if (playableManager)
+		{
+			playableManager.GetOnPlayableRegistered().Remove(OnPlayableRegistryChanged_S);
+			playableManager.GetOnPlayableUnregistered().Remove(OnPlayableRegistryChanged_S);
+			playableManager.GetOnPlayableChangeGroup().Remove(OnPlayableGroupChanged_S);
+		}
+
 		UnhookMapEntity_C();
 		CloseOnMap_C();
 		GetGame().GetCallqueue().Remove(SubscribeToState);
 		GetGame().GetCallqueue().Remove(HookMapEntity_C);
 		GetGame().GetCallqueue().Remove(BuildMarkers_S);
+		GetGame().GetCallqueue().Remove(RefreshPreGameOrBriefing_S);
 		GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
 
 		super.OnDelete(owner);
@@ -156,6 +165,14 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 			mode.GetOnGameStateChange().Insert(OnGameStateChanged_S);
 			if (Replication.IsServer())
 			{
+				PS_PlayableManager playableManager = PS_PlayableManager.GetInstance();
+				if (playableManager)
+				{
+					playableManager.GetOnPlayableRegistered().Insert(OnPlayableRegistryChanged_S);
+					playableManager.GetOnPlayableUnregistered().Insert(OnPlayableRegistryChanged_S);
+					playableManager.GetOnPlayableChangeGroup().Insert(OnPlayableGroupChanged_S);
+				}
+
 				EnsureBriefingRosterPage_S();
 				SCR_EGameModeState currentState = mode.GetState();
 				if (currentState == SCR_EGameModeState.BRIEFING || currentState == SCR_EGameModeState.GAME)
@@ -163,7 +180,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 				else if (currentState == SCR_EGameModeState.PREGAME)
 					GetGame().GetCallqueue().CallLater(BuildMarkers_S, 200, false);
 
-				if (currentState == SCR_EGameModeState.GAME)
+				if (currentState == SCR_EGameModeState.PREGAME || currentState == SCR_EGameModeState.BRIEFING)
 					GetGame().GetCallqueue().CallLater(RefreshSquadPositions_S, 3000, true);
 			}
 		}
@@ -203,15 +220,54 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		if (s == SCR_EGameModeState.PREGAME || s == SCR_EGameModeState.BRIEFING || s == SCR_EGameModeState.GAME)
 		{
 			GetGame().GetCallqueue().Remove(BuildMarkers_S);
+			GetGame().GetCallqueue().Remove(RefreshPreGameOrBriefing_S);
 			GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
 			BuildMarkers_S();
-			if (s == SCR_EGameModeState.GAME)
+			if (s == SCR_EGameModeState.PREGAME || s == SCR_EGameModeState.BRIEFING)
 				GetGame().GetCallqueue().CallLater(RefreshSquadPositions_S, 3000, true);
 		}
 		else
 		{
 			GetGame().GetCallqueue().Remove(RefreshSquadPositions_S);
 		}
+	}
+
+	protected void OnPlayableRegistryChanged_S(RplId id, PS_PlayableContainer playableContainer)
+	{
+		ScheduleSquadRefresh_S();
+	}
+
+	protected void OnPlayableGroupChanged_S(RplId id, PS_PlayableContainer playableContainer, SCR_AIGroup aiGroup)
+	{
+		ScheduleSquadRefresh_S();
+	}
+
+	protected void ScheduleSquadRefresh_S()
+	{
+		if (!Replication.IsServer() || !GetGame() || !GetGame().GetCallqueue())
+			return;
+
+		GetGame().GetCallqueue().Remove(RefreshPreGameOrBriefing_S);
+		GetGame().GetCallqueue().CallLater(RefreshPreGameOrBriefing_S, 200, false);
+	}
+
+	protected void RefreshPreGameOrBriefing_S()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		PS_GameModeCoop mode = PS_GameModeCoop.Cast(GetGame().GetGameMode());
+		if (!mode)
+			return;
+
+		SCR_EGameModeState s = mode.GetState();
+		if (s != SCR_EGameModeState.PREGAME && s != SCR_EGameModeState.SLOTSELECTION && s != SCR_EGameModeState.BRIEFING)
+			return;
+
+		if ((s == SCR_EGameModeState.PREGAME || s == SCR_EGameModeState.BRIEFING) && m_bEnabled && !m_bSuppressed)
+			BuildMarkers_S();
+		else
+			RefreshSquadPositions_S();
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -255,8 +311,8 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 
 	protected bool BuildSquadPositions_S(notnull PS_PlayableManager playableManager)
 	{
-		array<PS_PlayableContainer> sorted = playableManager.GetPlayablesSorted();
-		if (!sorted)
+		map<RplId, ref PS_PlayableContainer> playables = playableManager.GetPlayables();
+		if (!playables)
 			return false;
 
 		ref map<int, vector> aliveSums = new map<int, vector>();
@@ -265,7 +321,7 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		ref map<int, int> anyCounts = new map<int, int>();
 		array<int> groupIds = {};
 
-		foreach (PS_PlayableContainer slot : sorted)
+		foreach (RplId pid, PS_PlayableContainer slot : playables)
 		{
 			if (!slot)
 				continue;
@@ -1350,8 +1406,28 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 		if (!playableManager)
 			return "";
 
-		array<PS_PlayableContainer> sorted = playableManager.GetPlayablesSorted();
-		if (!sorted || sorted.Count() == 0)
+		array<PS_PlayableContainer> sorted = {};
+		array<PS_PlayableContainer> cachedSorted = playableManager.GetPlayablesSorted();
+		if (cachedSorted)
+		{
+			foreach (PS_PlayableContainer entry : cachedSorted)
+			{
+				if (entry)
+					sorted.Insert(entry);
+			}
+		}
+
+		map<RplId, ref PS_PlayableContainer> allPlayables = playableManager.GetPlayables();
+		if (allPlayables && sorted.Count() < allPlayables.Count())
+		{
+			foreach (RplId pid, PS_PlayableContainer entry : allPlayables)
+			{
+				if (entry && !sorted.Contains(entry))
+					sorted.Insert(entry);
+			}
+		}
+
+		if (sorted.Count() == 0)
 			return "";
 
 		array<ref array<PS_PlayableContainer>> groupedSlots = {};
@@ -1502,7 +1578,11 @@ class PS_SpawnMarkersComponent : SCR_BaseGameModeComponent
 				}
 			}
 
-			string header = string.Format("<link=squad:%1>%2</link>", group.GetGroupID(), callsign);
+			string header;
+			if (mode.GetState() == SCR_EGameModeState.GAME)
+				header = string.Format("<color=%1>%2</color>", COL_SQUAD, callsign);
+			else
+				header = string.Format("<link=squad:%1>%2</link>", group.GetGroupID(), callsign);
 
 			text += header + "<gap/>" + body + "<br/>";
 		}
