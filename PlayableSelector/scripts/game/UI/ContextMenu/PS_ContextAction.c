@@ -115,3 +115,15 @@ class PS_ContextActionDataPosition : PS_ContextActionData {
 		return m_vPosition;
 	}
 }
+class PS_ContextActionDataFaction : PS_ContextActionData {
+	protected FactionKey m_sFactionKey;
+	void PS_ContextActionDataFaction(FactionKey factionKey)
+	{
+		m_sFactionKey = factionKey;
+	}
+
+	FactionKey GetFactionKey()
+	{
+		return m_sFactionKey;
+	}
+}

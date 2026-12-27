@@ -3357,6 +3357,51 @@ StringTable {
    Author "Qualia"
    LastChanged "Qualia"
   }
+  CustomStringTableItem "{6B10D20100000201}" {
+   Id "PS-ContextAction_SetDefenseFaction"
+   Target_en_us "Designate as defense"
+   Target_ru_ru "Определить как оборону"
+   Target_uk_ua "Визначити як оборону"
+   Modified 1798300200
+   Author "Antigravity"
+   LastChanged "Antigravity"
+  }
+  CustomStringTableItem "{6B10D20100000202}" {
+   Id "PS-ContextAction_ClearDefenseFaction"
+   Target_en_us "Remove from defense"
+   Target_ru_ru "Убрать из обороны"
+   Target_uk_ua "Прибрати з оборони"
+   Modified 1798300200
+   Author "Antigravity"
+   LastChanged "Antigravity"
+  }
+  CustomStringTableItem "{6B10D20100000203}" {
+   Id "PS-ContextAction_ResetManualDefense"
+   Target_en_us "Reset manual defense"
+   Target_ru_ru "Сбросить ручную оборону"
+   Target_uk_ua "Скинути ручну оборону"
+   Modified 1798300200
+   Author "Antigravity"
+   LastChanged "Antigravity"
+  }
+  CustomStringTableItem "{6B10D20100000204}" {
+   Id "PS-Lobby_DefenseBadge"
+   Target_en_us "DEFENSE"
+   Target_ru_ru "ОБОРОНА"
+   Target_uk_ua "ОБОРОНА"
+   Modified 1798300200
+   Author "Antigravity"
+   LastChanged "Antigravity"
+  }
+  CustomStringTableItem "{6B10D20100000205}" {
+   Id "PS-Lobby_AttackBadge"
+   Target_en_us "ATTACK"
+   Target_ru_ru "АТАКА"
+   Target_uk_ua "АТАКА"
+   Modified 1798300300
+   Author "Antigravity"
+   LastChanged "Antigravity"
+  }
   CustomStringTableItem "{6E4A7B203000001E}" {
    Id "PS-Briefing_PlansClose"
    Target_en_us "Close"

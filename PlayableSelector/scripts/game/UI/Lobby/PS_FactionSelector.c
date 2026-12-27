@@ -25,6 +25,8 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 	protected TextWidget m_wFactionCounter;
 	protected ImageWidget m_wLockImage;
 	protected Widget m_wOverlay;
+	protected Widget m_wDefenseBadge;
+	protected Widget m_wAttackBadge;
 	
 	override void HandlerAttached(Widget w)
 	{
@@ -34,7 +36,8 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		m_GameModeCoop = PS_GameModeCoop.Cast(GetGame().GetGameMode());
 		m_PlayableManager = PS_PlayableManager.GetInstance();
 		m_PlayerController = GetGame().GetPlayerController();
-		m_iCurrentPlayerId = m_PlayerController.GetPlayerId();
+		if (m_PlayerController)
+			m_iCurrentPlayerId = m_PlayerController.GetPlayerId();
 		
 		// Widgets
 		m_wFactionFlag = ImageWidget.Cast(w.FindAnyWidget("FactionFlag"));
@@ -43,6 +46,15 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		m_wFactionCounter = TextWidget.Cast(w.FindAnyWidget("FactionCounter"));
 		m_wLockImage = ImageWidget.Cast(w.FindAnyWidget("LockImage"));
 		m_wOverlay = w.FindAnyWidget("Overlay");
+		m_wDefenseBadge = w.FindAnyWidget("DefenseBadge");
+		m_wAttackBadge = w.FindAnyWidget("AttackBadge");
+		if (GetGame().InPlayMode())
+		{
+			if (m_wDefenseBadge)
+				m_wDefenseBadge.SetVisible(false);
+			if (m_wAttackBadge)
+				m_wAttackBadge.SetVisible(false);
+		}
 		
 		// Buttons
 		m_OnClicked.Insert(OnClicked);
@@ -58,6 +70,29 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 		m_wFactionName.SetText(m_faction.GetFactionName());
 		m_wFactionColor.SetColor(m_faction.GetOutlineFactionColor());
 		m_wFactionFlag.LoadImageTexture(0, uiInfo.GetIconPath());
+		UpdateBadges();
+	}
+
+	void UpdateBadges()
+	{
+		if (!m_faction)
+		{
+			if (m_wDefenseBadge)
+				m_wDefenseBadge.SetVisible(false);
+			if (m_wAttackBadge)
+				m_wAttackBadge.SetVisible(false);
+			return;
+		}
+
+		FactionKey factionKey = m_faction.GetFactionKey();
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		bool isDefense = manager && manager.IsDefenseFaction(factionKey);
+		bool isAttack = manager && manager.IsAttackFaction(factionKey);
+
+		if (m_wDefenseBadge)
+			m_wDefenseBadge.SetVisible(isDefense);
+		if (m_wAttackBadge)
+			m_wAttackBadge.SetVisible(isAttack);
 	}
 	
 	void SetCount(int count)
@@ -151,6 +186,49 @@ class PS_FactionSelector : SCR_ButtonBaseComponent
 	
 	// --------------------------------------------------------------------------------------------------------------------------------
 	// Buttons
+	override bool OnClick(Widget w, int x, int y, int button)
+	{
+		if (button == 1)
+		{
+			OpenContext();
+			return false;
+		}
+
+		return super.OnClick(w, x, y, button);
+	}
+
+	void OpenContext()
+	{
+		if (!PS_PlayersHelper.IsAdminOrServer() || !m_faction || !m_CoopLobby)
+			return;
+
+		PS_DefenseRotationManager manager = PS_DefenseRotationManager.GetInstance();
+		if (!manager)
+			return;
+
+		FactionKey factionKey = m_faction.GetFactionKey();
+		if (factionKey == "")
+			return;
+
+		bool isDefense = manager.IsManualDefenseFaction(factionKey);
+		bool canMarkDefense = !isDefense && manager.CanSetManualDefenseFaction(factionKey, true);
+		bool hasManual = manager.HasManualDefenseFactions();
+		if (!isDefense && !canMarkDefense && !hasManual)
+			return;
+
+		PS_ContextMenu contextMenu = PS_ContextMenu.CreateContextMenuOnMousePosition(m_CoopLobby.GetRootWidget(), m_faction.GetFactionName());
+		if (!contextMenu)
+			return;
+
+		if (isDefense)
+			contextMenu.ActionClearDefenseFaction(factionKey);
+		else if (canMarkDefense)
+			contextMenu.ActionSetDefenseFaction(factionKey);
+
+		if (hasManual)
+			contextMenu.ActionResetManualDefense();
+	}
+
 	void OnClicked()
 	{
 		m_CoopLobby.SwitchCurrentFaction(m_faction);

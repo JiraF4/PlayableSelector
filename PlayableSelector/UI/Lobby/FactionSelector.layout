@@ -187,6 +187,114 @@ ButtonWidgetClass {
       }
      }
     }
+    OverlayWidgetClass "{6B10D20100000101}" {
+     Name "DefenseBadge"
+     Slot OverlayWidgetSlot "{6B10D20100000102}" {
+      HorizontalAlign 3
+      VerticalAlign 0
+      Padding 4 4 4 0
+     }
+     {
+      ImageWidgetClass "{6B10D20100000103}" {
+       Name "DefenseBadgeBg"
+       Slot OverlayWidgetSlot "{6B10D20100000104}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.05 0.05 0.05 0.88
+      }
+      HorizontalLayoutWidgetClass "{6B10D20100000105}" {
+       Name "DefenseBadgeContent"
+       Slot OverlayWidgetSlot "{6B10D20100000106}" {
+        HorizontalAlign 1
+        VerticalAlign 1
+        Padding 6 3 6 3
+       }
+       {
+        ImageWidgetClass "{6B10D20100000107}" {
+         Name "DefenseBadgeIcon"
+         Slot LayoutSlot "{6B10D20100000108}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         Color 0.95 0.72 0.25 1
+         Texture "{2EFEA2AF1F38E7F0}UI/Textures/Icons/icons_wrapperUI-64.imageset"
+         Image "defendCommand"
+         Size 20 20
+        }
+        TextWidgetClass "{6B10D20100000109}" {
+         Name "DefenseBadgeText"
+         Slot LayoutSlot "{6B10D2010000010A}" {
+          VerticalAlign 1
+         }
+         Color 0.95 0.72 0.25 1
+         Text "#PS-Lobby_DefenseBadge"
+         "Font Size" 16
+         "Min Font Size" 14
+         "Horizontal Alignment" Center
+         "Vertical Alignment" Center
+         FontProperties FontProperties "{6B10D2010000010B}" {
+          Bold 1
+         }
+        }
+       }
+      }
+     }
+    }
+    OverlayWidgetClass "{6B10D20100000301}" {
+     Name "AttackBadge"
+     Slot OverlayWidgetSlot "{6B10D20100000302}" {
+      HorizontalAlign 3
+      VerticalAlign 0
+      Padding 4 4 4 0
+     }
+     {
+      ImageWidgetClass "{6B10D20100000303}" {
+       Name "AttackBadgeBg"
+       Slot OverlayWidgetSlot "{6B10D20100000304}" {
+        HorizontalAlign 3
+        VerticalAlign 3
+       }
+       Color 0.05 0.05 0.05 0.88
+      }
+      HorizontalLayoutWidgetClass "{6B10D20100000305}" {
+       Name "AttackBadgeContent"
+       Slot OverlayWidgetSlot "{6B10D20100000306}" {
+        HorizontalAlign 1
+        VerticalAlign 1
+        Padding 6 3 6 3
+       }
+       {
+        ImageWidgetClass "{6B10D20100000307}" {
+         Name "AttackBadgeIcon"
+         Slot LayoutSlot "{6B10D20100000308}" {
+          VerticalAlign 1
+          Padding 0 0 4 0
+         }
+         Color 0.95 0.35 0.25 1
+         Texture "{2EFEA2AF1F38E7F0}UI/Textures/Icons/icons_wrapperUI-64.imageset"
+         Image "searchAndDestroyCommand"
+         Size 20 20
+        }
+        TextWidgetClass "{6B10D20100000309}" {
+         Name "AttackBadgeText"
+         Slot LayoutSlot "{6B10D2010000030A}" {
+          VerticalAlign 1
+         }
+         Color 0.95 0.35 0.25 1
+         Text "#PS-Lobby_AttackBadge"
+         "Font Size" 16
+         "Min Font Size" 14
+         "Horizontal Alignment" Center
+         "Vertical Alignment" Center
+         FontProperties FontProperties "{6B10D2010000030B}" {
+          Bold 1
+         }
+        }
+       }
+      }
+     }
+    }
    }
   }
  }

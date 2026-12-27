@@ -460,6 +460,64 @@ class PS_ContextMenu : SCR_ScriptedWidgetComponent
 			new PS_ContextActionData()
 		).GetOnOnContextAction();
 	}
+
+	// Actions faction
+	void ActionSetDefenseFaction(FactionKey factionKey)
+	{
+		if (!PS_PlayersHelper.IsAdminOrServer() || factionKey == "")
+			return;
+
+		AddAction(IMAGESET, "defendCommand", "#PS-ContextAction_SetDefenseFaction", "",
+			new PS_ContextActionDataFaction(factionKey)
+		).GetOnOnContextAction().Insert(OnActionSetDefenseFaction);
+	}
+	void OnActionSetDefenseFaction(PS_ContextAction contextAction, PS_ContextActionDataFaction contextActionDataFaction)
+	{
+		if (!contextActionDataFaction)
+			return;
+
+		SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FILTER_ON");
+		PS_PlayableControllerComponent playableController = PS_PlayableManager.GetPlayableController();
+		if (playableController)
+			playableController.SetManualDefenseFaction_C(contextActionDataFaction.GetFactionKey(), true);
+	}
+
+	void ActionClearDefenseFaction(FactionKey factionKey)
+	{
+		if (!PS_PlayersHelper.IsAdminOrServer() || factionKey == "")
+			return;
+
+		AddAction(IMAGESET, "defendCommand", "#PS-ContextAction_ClearDefenseFaction", "",
+			new PS_ContextActionDataFaction(factionKey)
+		).GetOnOnContextAction().Insert(OnActionClearDefenseFaction);
+	}
+	void OnActionClearDefenseFaction(PS_ContextAction contextAction, PS_ContextActionDataFaction contextActionDataFaction)
+	{
+		if (!contextActionDataFaction)
+			return;
+
+		SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FILTER_OFF");
+		PS_PlayableControllerComponent playableController = PS_PlayableManager.GetPlayableController();
+		if (playableController)
+			playableController.SetManualDefenseFaction_C(contextActionDataFaction.GetFactionKey(), false);
+	}
+
+	void ActionResetManualDefense()
+	{
+		if (!PS_PlayersHelper.IsAdminOrServer())
+			return;
+
+		AddAction(IMAGESET_PS, "Unlocked", "#PS-ContextAction_ResetManualDefense", "",
+			new PS_ContextActionData()
+		).GetOnOnContextAction().Insert(OnActionResetManualDefense);
+	}
+	void OnActionResetManualDefense(PS_ContextAction contextAction, PS_ContextActionData contextActionData)
+	{
+		SCR_UISoundEntity.SoundEvent("SOUND_FE_BUTTON_FILTER_OFF");
+		PS_PlayableControllerComponent playableController = PS_PlayableManager.GetPlayableController();
+		if (playableController)
+			playableController.ClearManualDefenseFactions_C();
+	}
 	
 	// Util
 	string GetPlayerName(int playerId)

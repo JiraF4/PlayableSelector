@@ -185,6 +185,9 @@ class PS_CoopLobby : MenuBase
 		m_PlayersSearchBox.m_OnWriteModeEnter.Insert(OnPlayersSearchWriteModeEnter);
 		m_PlayersSearchBox.m_OnWriteModeLeave.Insert(OnPlayersSearchWriteModeLeave);
 		PS_AllianceManagerComponent.GetOnAlliancesReady().Insert(OnAlliancesReady);
+		PS_DefenseRotationManager defenseRotationMgr = PS_DefenseRotationManager.GetInstance();
+		if (defenseRotationMgr)
+			defenseRotationMgr.GetOnManualDefenseFactionsChanged().Insert(OnDefenseRotationChanged);
 		
 		// Body-less voice: push-to-talk is owned by PS_MenuVoN (binds VONDirect while the local
 		// player is a menu speaker). No per-menu VoN bindings - they drove the removed body VoN.
@@ -209,6 +212,9 @@ class PS_CoopLobby : MenuBase
 	override void OnMenuClose()
 	{
 		PS_AllianceManagerComponent.GetOnAlliancesReady().Remove(OnAlliancesReady);
+		PS_DefenseRotationManager defenseRotationMgr = PS_DefenseRotationManager.GetInstance();
+		if (defenseRotationMgr)
+			defenseRotationMgr.GetOnManualDefenseFactionsChanged().Remove(OnDefenseRotationChanged);
 		foreach (string id, PS_AllianceHeader header : m_mAllianceHeaders)
 		{
 			if (header && header.GetRootWidget())
@@ -230,6 +236,21 @@ if (m_PlayableManager)
 	protected void OnAlliancesReady(PS_AllianceManagerComponent manager)
 	{
 		RefreshFactionGrouping();
+		RefreshFactionBadges();
+	}
+
+	protected void OnDefenseRotationChanged()
+	{
+		RefreshFactionBadges();
+	}
+
+	void RefreshFactionBadges()
+	{
+		foreach (SCR_Faction faction, PS_FactionSelector selector : m_mFactions)
+		{
+			if (selector)
+				selector.UpdateBadges();
+		}
 	}
 
 	// --------------------------------------------------------------------------------------------------------------------------------
