@@ -3,6 +3,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 	protected TextWidget m_wFreezeTimeCounterText;
 	protected TextWidget m_wFreezeTimeText;
 	protected SizeLayoutWidget m_wSizeLayout;
+	protected VerticalLayoutWidget m_wVerticalLayout;
 	
 	protected ImageWidget m_wFill;
 	protected ImageWidget m_wEmpty;
@@ -14,7 +15,11 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 	protected bool m_bLastResumeHoldLayout = false;
 	protected PS_EFreezePhase m_eLastFreezePhase = PS_EFreezePhase.NOT_STARTED;
 	protected string m_sLastTitleText = "";
+	protected string m_sLastHoldBodyText = "";
+	protected int m_iLastHoldReturned = -1;
+	protected int m_iLastHoldTotal = -1;
 	protected ref Color m_ColorOrange;
+	protected ref Color m_ColorHoldText;
 
 	override void HandlerAttached(Widget w)
 	{
@@ -23,11 +28,13 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		m_wFreezeTimeCounterText = TextWidget.Cast(w.FindAnyWidget("FreezeTimeCounterText"));
 		m_wFreezeTimeText = TextWidget.Cast(w.FindAnyWidget("FreezeTimeText"));
 		m_wSizeLayout = SizeLayoutWidget.Cast(w.FindAnyWidget("SizeLayout0"));
+		m_wVerticalLayout = VerticalLayoutWidget.Cast(w.FindAnyWidget("VerticalLayout0"));
 		
 		m_wEmpty = ImageWidget.Cast(w.FindAnyWidget("Fill"));
 		m_wFill = ImageWidget.Cast(w.FindAnyWidget("Empty"));
 
 		m_ColorOrange = new Color(0.760998, 0.386007, 0.078004, 1.000000);
+		m_ColorHoldText = new Color(0.85, 0.85, 0.85, 1.0);
 		ResetSmoothState();
 
 		UpdateDisplay();
@@ -53,6 +60,9 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		m_bLastResumeHoldLayout = false;
 		m_eLastFreezePhase = PS_EFreezePhase.NOT_STARTED;
 		m_sLastTitleText = "";
+		m_sLastHoldBodyText = "";
+		m_iLastHoldReturned = -1;
+		m_iLastHoldTotal = -1;
 	}
 
 	protected void ApplyLayoutMode(bool resumeHold)
@@ -65,21 +75,39 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		{
 			if (m_wSizeLayout)
 			{
-				m_wSizeLayout.SetWidthOverride(700);
-				m_wSizeLayout.SetHeightOverride(128);
+				m_wSizeLayout.EnableWidthOverride(true);
+				m_wSizeLayout.SetWidthOverride(720);
+				// Disable height override so Overlay (SizeToContent) expands vertically to fit wrapped lines.
+				m_wSizeLayout.EnableHeightOverride(false);
 			}
+			if (m_wVerticalLayout)
+				AlignableSlot.SetPadding(m_wVerticalLayout, 24, 14, 24, 14);
 			if (m_wFreezeTimeCounterText)
+			{
 				m_wFreezeTimeCounterText.SetExactFontSize(22);
+				m_wFreezeTimeCounterText.SetTextWrapping(true);
+				m_wFreezeTimeCounterText.SetOutline(2, 0xFF000000);
+				AlignableSlot.SetHorizontalAlign(m_wFreezeTimeCounterText, LayoutHorizontalAlign.Stretch);
+			}
 		}
 		else
 		{
 			if (m_wSizeLayout)
 			{
+				m_wSizeLayout.EnableWidthOverride(true);
 				m_wSizeLayout.SetWidthOverride(240);
+				m_wSizeLayout.EnableHeightOverride(true);
 				m_wSizeLayout.SetHeightOverride(114);
 			}
+			if (m_wVerticalLayout)
+				AlignableSlot.SetPadding(m_wVerticalLayout, 30, 10, 30, 10);
 			if (m_wFreezeTimeCounterText)
+			{
 				m_wFreezeTimeCounterText.SetExactFontSize(48);
+				m_wFreezeTimeCounterText.SetTextWrapping(false);
+				m_wFreezeTimeCounterText.SetOutline(0);
+				AlignableSlot.SetHorizontalAlign(m_wFreezeTimeCounterText, LayoutHorizontalAlign.Center);
+			}
 		}
 	}
 	
@@ -97,6 +125,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 
 		bool isHardFreeze = freezeManager.IsHardFreezeActive();
 		PS_EFreezePhase phase = freezeManager.GetFreezePhase();
+		bool wasResumeHold = m_bLastResumeHoldLayout;
 
 		if (isHardFreeze)
 		{
@@ -106,12 +135,15 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 			if (remSec < 0)
 			{
 				ApplyLayoutMode(true);
-				if (!m_bLastHardFreeze || m_eLastFreezePhase != phase)
+				if (!wasResumeHold || !m_bLastHardFreeze || m_eLastFreezePhase != phase)
 				{
 					m_bLastHardFreeze = true;
 					m_eLastFreezePhase = phase;
+					m_sLastHoldBodyText = "";
+					m_iLastHoldReturned = -1;
+					m_iLastHoldTotal = -1;
 					if (m_wFreezeTimeCounterText)
-						m_wFreezeTimeCounterText.SetColor(Color.Red);
+						m_wFreezeTimeCounterText.SetColor(m_ColorHoldText);
 					if (m_wEmpty)
 						m_wEmpty.SetColor(Color.Red);
 				}
@@ -145,11 +177,18 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 				if (pm)
 					pm.GetResumeReturnProgress(returnedCount, totalCount);
 
-				if (m_wFreezeTimeCounterText)
-					m_wFreezeTimeCounterText.SetText(WidgetManager.Translate("#PS-Resume_HoldBody", snapTimeStr, returnedCount, totalCount) + "\n" + WidgetManager.Translate("#PS-Resume_HoldLimits"));
-
-				if (m_wEmpty && m_wFill)
+				string bodyText = WidgetManager.Translate("#PS-Resume_HoldBody", snapTimeStr, returnedCount, totalCount) + "\n" + WidgetManager.Translate("#PS-Resume_HoldLimits");
+				if (bodyText != m_sLastHoldBodyText)
 				{
+					m_sLastHoldBodyText = bodyText;
+					if (m_wFreezeTimeCounterText)
+						m_wFreezeTimeCounterText.SetText(bodyText);
+				}
+
+				if (m_wEmpty && m_wFill && (returnedCount != m_iLastHoldReturned || totalCount != m_iLastHoldTotal))
+				{
+					m_iLastHoldReturned = returnedCount;
+					m_iLastHoldTotal = totalCount;
 					float percent = 1.0;
 					if (totalCount > 0)
 					{
@@ -163,7 +202,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 			}
 
 			ApplyLayoutMode(false);
-			if (!m_bLastHardFreeze || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
+			if (wasResumeHold || !m_bLastHardFreeze || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
 			{
 				m_fSmoothRemaining = remSec;
 				m_fLastServerRemaining = remSec;
@@ -207,7 +246,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 			float remSec = remMs / 1000.0;
 			float durSec = freezeManager.GetEffectiveFreezeTime() / 1000.0;
 
-			if (m_bLastHardFreeze || m_eLastFreezePhase != PS_EFreezePhase.ORDINARY || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
+			if (wasResumeHold || m_bLastHardFreeze || m_eLastFreezePhase != PS_EFreezePhase.ORDINARY || m_fSmoothRemaining < 0 || m_fLastServerRemaining < 0)
 			{
 				m_fSmoothRemaining = remSec;
 				m_fLastServerRemaining = remSec;
