@@ -3305,9 +3305,9 @@ StringTable {
   }
   CustomStringTableItem "{68B1D00000000003}" {
    Id "PS-Resume_HoldLimits"
-   Target_en_us "Waiting for players. Movement, damage and vehicles are locked (/hf 0 to release)"
-   Target_ru_ru "Ожидание игроков. Движение, урон и техника заблокированы (/hf 0 — снять)"
-   Target_uk_ua "Очікування гравців. Рух, шкода та техніка заблоковані (/hf 0 — зняти)"
+   Target_en_us "Waiting for players. Movement, damage and vehicles are locked"
+   Target_ru_ru "Ожидание игроков. Движение, урон и техника заблокированы"
+   Target_uk_ua "Очікування гравців. Рух, шкода та техніка заблоковані"
    Modified 1798300000
    Author "Qualia"
    LastChanged "Qualia"

@@ -18,6 +18,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 	protected string m_sLastHoldBodyText = "";
 	protected int m_iLastHoldReturned = -1;
 	protected int m_iLastHoldTotal = -1;
+	protected float m_fLastHoldHeight = -1.0;
 	protected ref Color m_ColorOrange;
 	protected ref Color m_ColorHoldText;
 
@@ -63,6 +64,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 		m_sLastHoldBodyText = "";
 		m_iLastHoldReturned = -1;
 		m_iLastHoldTotal = -1;
+		m_fLastHoldHeight = -1.0;
 	}
 
 	protected void ApplyLayoutMode(bool resumeHold)
@@ -77,8 +79,10 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 			{
 				m_wSizeLayout.EnableWidthOverride(true);
 				m_wSizeLayout.SetWidthOverride(720);
-				// Disable height override so Overlay (SizeToContent) expands vertically to fit wrapped lines.
-				m_wSizeLayout.EnableHeightOverride(false);
+				// Start with roomy height so wrapped text is never clipped before FitResumeHoldHeight measures it.
+				m_wSizeLayout.EnableHeightOverride(true);
+				m_fLastHoldHeight = 180.0;
+				m_wSizeLayout.SetHeightOverride(m_fLastHoldHeight);
 			}
 			if (m_wVerticalLayout)
 				AlignableSlot.SetPadding(m_wVerticalLayout, 24, 14, 24, 14);
@@ -97,6 +101,7 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 				m_wSizeLayout.EnableWidthOverride(true);
 				m_wSizeLayout.SetWidthOverride(240);
 				m_wSizeLayout.EnableHeightOverride(true);
+				m_fLastHoldHeight = -1.0;
 				m_wSizeLayout.SetHeightOverride(114);
 			}
 			if (m_wVerticalLayout)
@@ -109,6 +114,32 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 				AlignableSlot.SetHorizontalAlign(m_wFreezeTimeCounterText, LayoutHorizontalAlign.Center);
 			}
 		}
+	}
+
+	// Measured via GetScreenSize + DPIUnscale (like LL_HardFreezeHud.FitBanner) because
+	// Enfusion SizeToContent does not reliably expand upward around wrapped TextWidgets.
+	protected void FitResumeHoldHeight()
+	{
+		if (!m_wSizeLayout || !GetGame() || !GetGame().GetWorkspace())
+			return;
+
+		float w, titleH, bodyH;
+		if (m_wFreezeTimeText)
+			m_wFreezeTimeText.GetScreenSize(w, titleH);
+		if (m_wFreezeTimeCounterText)
+			m_wFreezeTimeCounterText.GetScreenSize(w, bodyH);
+
+		float contentH = GetGame().GetWorkspace().DPIUnscale(titleH + bodyH);
+		if (contentH <= 0)
+			return;
+
+		// VerticalLayout0 padding (14 + 14) + FreezeTimeText bottom padding (6) + 4px breathing room.
+		float targetH = Math.Max(114.0, contentH + 38.0);
+		if (Math.AbsFloat(targetH - m_fLastHoldHeight) < 1.0)
+			return;
+
+		m_fLastHoldHeight = targetH;
+		m_wSizeLayout.SetHeightOverride(targetH);
 	}
 	
 	protected void UpdateDisplay()
@@ -198,6 +229,8 @@ class PS_FreezeTimeCounter : SCR_ScriptedWidgetComponent
 					HorizontalLayoutSlot.SetFillWeight(m_wEmpty, percent);
 					HorizontalLayoutSlot.SetFillWeight(m_wFill, 1.0 - percent);
 				}
+
+				FitResumeHoldHeight();
 				return;
 			}
 
