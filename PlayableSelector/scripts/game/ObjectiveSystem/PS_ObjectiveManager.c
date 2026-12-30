@@ -254,38 +254,23 @@ class PS_ObjectiveManager : ScriptComponent
 	
 	PS_ObjectiveLevel GetFactionScoreLevel(FactionKey factionKey)
 	{
-		int completedScore = 0;
-		int maxScore = 0;
+		int score = 0;
 		foreach (PS_Objective objective : m_aObjectives)
 		{
-			if (objective.GetFactionKey() != factionKey)
-				continue;
-
-			int objectiveScore = objective.GetScore();
-			maxScore += objectiveScore;
-			if (objective.GetCompleted())
-				completedScore += objectiveScore;
+			if (objective.GetFactionKey() == factionKey && objective.GetCompleted())
+				score += objective.GetScore();
 		}
-
-		int normalizedScore = 0;
-		if (maxScore > 0)
-			normalizedScore = Math.Round((completedScore * 100.0) / maxScore);
-
-		return GetObjectiveLevelByScore(normalizedScore);
+		return GetObjectiveLevelByScore(score);
 	}
 	
 	PS_ObjectiveLevel GetObjectiveLevelByScore(int score)
 	{
-		if (!m_aObjectiveLavels || m_aObjectiveLavels.IsEmpty())
-			return null;
-
-		PS_ObjectiveLevel bestLevel = m_aObjectiveLavels[0];
 		foreach (PS_ObjectiveLevel objectiveLevel : m_aObjectiveLavels)
 		{
-			if (objectiveLevel.GetScore() <= score && objectiveLevel.GetScore() >= bestLevel.GetScore())
-				bestLevel = objectiveLevel;
+			if (objectiveLevel.GetScore() >= score)
+				return objectiveLevel;
 		}
-		return bestLevel;
+		return m_aObjectiveLavels[m_aObjectiveLavels.Count() - 1];
 	}
 
 	static string GetObjectivePersistenceKey(notnull PS_Objective objective, int fallbackIndex = 0)
